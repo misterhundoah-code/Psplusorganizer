@@ -10,7 +10,7 @@ locally with `python3 tools/build_pages.py`. It needs nothing but the data files
   index.html          the block between <!-- guides:start --> and <!-- guides:end --> (leaving soon,
                       the lists, and the FAQ) and the structured data between <!-- ld:start --> and
                       <!-- ld:end --> in <head>
-  sitemap.xml         the home page, the lists and the legal pages
+  sitemap.xml         the home page, the lists, the shop and the legal pages
 
 Every number on these pages is computed from the data each run, so nothing goes stale. Availability is
 for Canada and the US (the site's base data); each page says so and the wall shows other countries.
@@ -848,7 +848,7 @@ def build():
             old.unlink()
 
     update_index(lv, when_txt)
-    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history", f"{SITE}/about", f"{SITE}/faq"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
+    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history", f"{SITE}/about", f"{SITE}/faq", f"{SITE}/store/"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><changefreq>weekly</changefreq></url>" for u in urls]
     sm += [f"  <url><loc>{SITE}/{p}</loc><changefreq>yearly</changefreq></url>" for p in ("privacy", "terms")]
