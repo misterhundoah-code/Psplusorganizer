@@ -148,6 +148,34 @@ def slim(g):
     return {k: v for k, v in out.items() if v not in (None, "")}
 
 
+JUNK = re.compile(r"\b(upgrade|pack|content|showcase|scenarios?|soundtrack|season pass|gift|currency|coins|points|"
+                  r"pre-?order|bonus|add-?on|expansion|trial|demo|vc|virtual currency)\b", re.I)
+SANE = range(0, 1_000_000)   # PlatPrices uses -1 and 8388607 for prices it doesn't have
+
+
+def pick(g, title):
+    """A grouped card's representative product isn't always the game itself (it can be an upgrade, a gift pack or a
+    bundle), so choose the edition that best fits the wall's title: same name first, then the base edition, then
+    the cheapest full game. Returns a game object, or None when nothing sensible has a price."""
+    rep_ok = lambda e: not e.get("IsDLC") and e.get("BasePrice") in SANE and not JUNK.search(e.get("ProductName") or "")
+    eds = [e for e in (g.get("editions") or []) if rep_ok(e)]
+    if not g.get("editions") and rep_ok(g):
+        eds = [g]
+    if not eds:
+        return None
+    want = norm(title, True)
+    best = next((e for e in eds if norm(e.get("ProductName"), True) == want), None) \
+        or next((e for e in eds if e.get("edition_role") == "base" and e.get("BasePrice")), None) \
+        or min((e for e in eds if e.get("BasePrice")), key=lambda e: e["BasePrice"], default=None) or eds[0]
+    if best.get("PSNID") == g.get("PSNID"):
+        return g
+    out = {k: v for k, v in g.items() if not k.startswith("LowestEver") and k not in ("DiscountedUntil", "LastDiscounted")}
+    out.update({k: best.get(k) for k in ("PSNID", "PPID", "ProductName", "BasePrice", "SalePrice", "PlusPrice", "DiscPerc")})
+    if best.get("DiscPerc") == g.get("DiscPerc"):
+        out["DiscountedUntil"], out["LastDiscounted"] = g.get("DiscountedUntil"), g.get("LastDiscounted")
+    return out
+
+
 def status_left():
     st, s = call("/status")
     d = s.get("data") or {}
@@ -222,7 +250,11 @@ def refresh():
     def take(wid, g, how):
         if wid not in wall:
             return
-        mp["psnid"].setdefault(wid, {"id": g.get("PSNID"), "how": how})
+        g = pick(g, wall[wid]["t"])
+        if not g:
+            mp["miss"][wid] = today
+            return False
+        mp["psnid"][wid] = {"id": g.get("PSNID"), "how": how}
         mp["miss"].pop(wid, None)
         pg[wid] = {**slim(g), "t": today}
         if (g.get("DiscPerc") or 0) > 0 and g.get("LastDiscounted"):
@@ -230,6 +262,7 @@ def refresh():
             hist = log.setdefault(wid, [])
             if not hist or hist[-1][0] != seen:
                 hist.append([seen, g.get("DiscPerc"), g.get("SalePrice"), g.get("PlusPrice"), pg[wid].get("u")])
+        return True
 
     def match(g):
         c = str(g.get("ConceptID") or "")
@@ -251,8 +284,7 @@ def refresh():
     for tier in ("extra", "premium", "essential"):
         for g in page_list(tier, budget):
             wid, how = match(g)
-            if wid:
-                take(wid, g, how)
+            if wid and take(wid, g, how):
                 hit.add(wid)
     print(f"Catalogue lists matched {len(hit)} wall games ({USED['n']} requests so far)")
 
@@ -269,8 +301,7 @@ def refresh():
         back = {g.get("PSNID"): g for g in out.get("data") or []}
         for w in chunk:
             g = back.get(mp["psnid"][w]["id"])
-            if g:
-                take(w, g, mp["psnid"][w]["how"])
+            if g and take(w, g, mp["psnid"][w]["how"]):
                 hit.add(w)
 
     # 3. a few more by name each run, newest monthly games first
@@ -282,12 +313,12 @@ def refresh():
         if USED["n"] >= budget:
             break
         st, out = call("/games/search", {"q": g["t"], "region": REGION.lower()})
-        cands = [c for c in (out.get("data") or []) if not c.get("IsDLC") and not c.get("IsDemoOrSoundtrack")]
+        cands = [c for c in (out.get("data") or []) if not c.get("IsDLC") and not c.get("IsDemoOrSoundtrack")
+                 and c.get("BasePrice") in SANE and not JUNK.search(c.get("ProductName") or "")]
         want, loose = norm(g["t"]), norm(g["t"], True)
         best = next((c for c in cands if norm(c.get("ProductName")) == want or norm(c.get("GameName")) == want), None) \
             or next((c for c in cands if norm(c.get("GameName"), True) == loose or norm(c.get("ProductName"), True) == loose), None)
-        if best and best.get("BasePrice") is not None:
-            take(g["id"], best, "search")
+        if best and take(g["id"], best, "search"):
             hit.add(g["id"])
             found += 1
         else:
@@ -295,7 +326,7 @@ def refresh():
     print(f"Name lookups: {found} of {min(len(todo), SEARCHES)} found; {len(todo) - min(len(todo), SEARCHES)} still to try")
 
     # games no longer on the wall drop out of the price file; the map and the sale log keep them for the predictor
-    pg = {k: v for k, v in pg.items() if k in wall}
+    pg = {k: v for k, v in pg.items() if k in wall and v.get("b") in SANE and not JUNK.search(v.get("n") or "")}
     OUT.mkdir(parents=True, exist_ok=True)
     (ROOT / "data/prices.json").write_text(json.dumps({"asOf": today, "region": REGION, "currency": "USD",
         "source": "PlatPrices", "g": dict(sorted(pg.items()))}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
