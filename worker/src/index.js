@@ -263,7 +263,7 @@ async function price(url, env, ctx) {
     ids = r.ok ? await r.json() : {};
   } catch { ids = {}; }
   const ppid = ids[id];
-  if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: "unlisted" }, 21600);
+  if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: Object.keys(ids).length ? "unlisted" : "later" }, 600);
 
   // today's allowance: claim one lookup, or give the last price we have
   const day = await env.DB.prepare("INSERT INTO price_calls (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n")
