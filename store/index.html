@@ -40,10 +40,12 @@ body.night #stage canvas{cursor:crosshair}
 .tabtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .tab h1{margin:0;font:400 19px/1.1 Bungee,"Arial Black",sans-serif}
 .tab .back{color:#fff;font-size:14px;font-weight:700}
+#tabmin{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink,#0E1636);background:var(--yellow);border:0;border-radius:3px;padding:2px 8px;cursor:pointer;min-height:26px}
+body.tabmin .tab>:not(.tabtop){display:none!important}body.tabmin .tab{width:auto;padding-bottom:8px}
 #snd{margin-left:auto;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}#snd[aria-pressed=false]{opacity:.7}
 .stock{display:flex;gap:6px;margin-top:8px}
-.stock button,.aisle button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:3px;padding:5px 10px;min-height:36px;cursor:pointer}
-.stock button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.stock button:not(#help),.aisle button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:3px;padding:5px 10px;min-height:36px;cursor:pointer}
+.stock button:not(#help)[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
 #stocknote{margin:6px 0 0;font-size:13px;color:#dfe5ff}
 .aisle{display:flex;gap:6px;align-items:center;margin-top:8px}
 .aisle select{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:4px 8px;border:2px solid var(--yellow);background:#fff;color:var(--ink);border-radius:3px}
@@ -94,6 +96,12 @@ body.night .stock,body.night #stocknote,body.night .aisle,body.night .aislemeta{
 .over div{background:#f4f6fb;color:var(--ink);border-top:6px solid var(--red);padding:18px 20px;max-width:420px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .over h2{margin:0 0 6px;font:400 24px Bungee,sans-serif;color:var(--red)}
 .over p{margin:0 0 14px}
+#welcome{background:rgba(6,10,30,.62)}
+#welcome>div{border-top-color:var(--yellow);text-align:left;max-width:460px;max-height:calc(100vh - 40px);overflow:auto}
+#welcome h2{color:var(--blue);font-size:22px}
+#welcome ul{margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.45}#welcome li{margin:0 0 6px}
+#help{font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:auto;align-self:center;min-height:30px}
+
 #arcade{position:fixed;inset:0;z-index:20;background:#05061a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 #arcade[hidden]{display:none!important}
 .arctop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100vw - 16px,calc((100dvh - 120px)*4/3))}
@@ -125,15 +133,26 @@ body.mgpop #cross{display:block}
 <div id="stage" aria-label="A 3D video shop full of game boxes. Walk with WASD or the arrow keys, drag to look around, and click a box to pick it up. The section list jumps to a genre."></div>
 <div id="loading">Opening the shop…</div>
 <header class="tab">
-  <div class="tabtop"><h1>Wall of PS Plus</h1><button type="button" id="snd" aria-pressed="true">Sound on</button><a class="back" href="/">Back to the wall</a></div>
+  <div class="tabtop"><h1>Wall of PS Plus</h1><button type="button" id="snd" aria-pressed="true">Sound on</button><button type="button" id="tabmin" aria-expanded="true">Hide menu</button><a class="back" href="/">Back to the wall</a></div>
   <div class="stock" role="group" aria-label="Stock the shop with">
     <button type="button" data-stock="all" aria-pressed="true">Every game</button>
     <button type="button" data-stock="wall" id="wallstock" aria-pressed="false" hidden>My wall's filters</button>
+    <button type="button" id="help">How it works</button>
   </div>
   <p id="stocknote"></p>
   <div class="aisle"><select id="secsel" aria-label="Go to a section"></select></div>
   <div class="aislemeta"><span id="controls"></span><label class="qual">Graphics <select id="qualsel"><option value="auto">Auto</option><option value="lite">Lighter</option><option value="full">Richer</option></select></label><span id="engine"></span></div>
 </header>
+<div class="over" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="welcometitle"><h2 id="welcometitle">Welcome to the store</h2>
+  <p>Every game in the PS Plus catalogue is on these shelves, so take your time and have a browse.</p>
+  <ul>
+    <li id="wmove">Walk around with WASD or the arrow keys, and drag the mouse to look around.</li>
+    <li>Games are shelved by genre, with the sign above each aisle telling you what's in it. Within each section they run from A to Z, and the yellow letter flags show where each letter starts.</li>
+    <li>If you know what you're after, the section list in the menu will take you straight to that aisle.</li>
+    <li id="wpick">Click any box to pick it up. From there you can turn it over to read the back, watch the trailer on the TV, or find the game on the wall.</li>
+    <li>You start behind the counter. Ring the bell to serve a customer, or try the popcorn machine. There's an arcade machine somewhere in the shop too, and a big red button we'd rather you didn't press.</li>
+  </ul>
+  <button type="button" id="welcomego">Start browsing</button></div></div>
 <div id="hint"></div>
 <div id="stick" hidden><span id="knob"></span></div>
 <div id="stickhint" aria-hidden="true">Walk</div>
@@ -170,6 +189,14 @@ body.mgpop #cross{display:block}
 <div class="over" id="over" hidden><div role="dialog" aria-labelledby="overtitle"><h2 id="overtitle">The shop's overrun</h2><p id="overtext"></p>
   <button type="button" id="again">Try again</button> <button type="button" id="lightson2" class="plain">Lights back on</button></div></div>
 <script>{const t=matchMedia("(pointer:coarse)").matches;document.getElementById("hint").textContent=t?"You're behind the counter. Ring the bell to serve a customer, tap the popcorn machine to feed a clerk, or walk out with the stick and tap any box.":"You're behind the counter. Ring the bell to serve a customer, click the popcorn machine to feed a clerk, or walk out with WASD and click any box.";document.getElementById("controls").textContent=t?"":"WASD to walk, drag to look";}
+{const w=document.getElementById("welcome"),t=matchMedia("(pointer:coarse)").matches;
+if(t){document.getElementById("wmove").textContent="Walk around with the stick in the bottom corner, and drag anywhere else to look around.";document.getElementById("wpick").textContent=document.getElementById("wpick").textContent.replace("Click","Tap");}
+const open=()=>{w.hidden=false;document.getElementById("welcomego").focus();},close=()=>{w.hidden=true;try{localStorage.setItem("psplus-shop-welcomed","1")}catch(e){}};
+document.getElementById("welcomego").addEventListener("click",close);
+w.addEventListener("click",e=>{if(e.target===w)close();});
+addEventListener("keydown",e=>{if(!w.hidden){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();close();}e.stopPropagation();}},true);
+document.getElementById("help").addEventListener("click",open);
+let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}if(!seen)open();}
 new MutationObserver(()=>{const n=document.body.classList.contains("night");document.getElementById("throwbtn").hidden=!n||!matchMedia("(pointer:coarse)").matches;}).observe(document.body,{attributes:true,attributeFilter:["class"]});</script>
 <script type="module" src="store.js"></script>
 </body>

@@ -238,8 +238,18 @@ function boxBack(g) {
 // Static scenery is merged into one mesh per material, so the whole shop is a handful of draw calls.
 class Merger {
   constructor() { this.parts = new Map(); }
-  box(mat, w, h, d, x, y, z, ry = 0) { this.add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, ry); }
-  plane(mat, w, h, x, y, z, ry = 0, rx = 0) { const g = new THREE.PlaneGeometry(w, h); if (rx) g.rotateX(rx); this.add(mat, g, x, y, z, ry); }
+  // Texture coordinates are stretched to each face's size in metres, so a repeating texture (pegboard,
+  // wallpaper, ceiling tiles) comes out the same size on every surface instead of squashed to fit.
+  box(mat, w, h, d, x, y, z, ry = 0) {
+    const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+    for (let f = 0; f < 6; f++) for (let v = f * 4; v < f * 4 + 4; v++) uv.setXY(v, uv.getX(v) * dims[f][0], uv.getY(v) * dims[f][1]);
+    this.add(mat, g, x, y, z, ry);
+  }
+  plane(mat, w, h, x, y, z, ry = 0, rx = 0) {
+    const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+    for (let v = 0; v < uv.count; v++) uv.setXY(v, uv.getX(v) * w, uv.getY(v) * h);
+    if (rx) g.rotateX(rx); this.add(mat, g, x, y, z, ry);
+  }
   add(mat, g, x, y, z, ry) {
     if (ry) g.rotateY(ry);
     g.translate(x, y, z);
@@ -263,13 +273,16 @@ class Merger {
   }
 }
 
+// Shelved the way a shop does it: "The Last of Us" under L, numbers under #.
+const shelfKey = (t) => t.replace(/^(the|a|an)\s+/i, "").toLowerCase();
+const letterOf = (t) => { const c = shelfKey(t).replace(/[^a-z0-9]/g, "")[0] || "#"; return /[a-z]/.test(c) ? c.toUpperCase() : "#"; };
 function shelve(games, keepOrder) {
   const buckets = SECTIONS.map(([name, gs]) => ({ name, gs, games: [] }));
   for (const g of games) (buckets.find((b) => b.gs.some((x) => (g.g || []).includes(x))) || buckets[5]).games.push(g);
   const list = [], starts = [];
   for (const b of buckets) {
     if (!b.games.length) continue;
-    if (!keepOrder) b.games.sort((a, c) => (c.m || 0) - (a.m || 0) || a.t.localeCompare(c.t));
+    if (!keepOrder) b.games.sort((a, c) => shelfKey(a.t).localeCompare(shelfKey(c.t)));   // A to Z, like a real shop
     starts.push({ name: b.name, at: list.length, n: b.games.length });
     b.games.forEach((g) => list.push({ g, sec: b.name }));
   }
@@ -338,6 +351,39 @@ async function start() {
     }
   });
   carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping;
+  // Surface textures, drawn here rather than downloaded (about 1.5 MB of graphics memory in all). Each tile is a
+  // set size in metres; the merged scenery's texture coordinates are in metres too (see Merger).
+  const tile = (size, metres, draw) => { const t = canvasTex(size, size, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres); return t; };
+  let ts = 11; const tr = () => ((ts = (ts * 9301 + 49297) % 233280) / 233280);
+  const grain = (x, w, h, n, a) => { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${tr() < 0.5 ? "0,0,0" : "255,255,255"},${tr() * a})`; x.fillRect(tr() * w, tr() * h, 1 + tr() * 2, 1 + tr() * 2); } };
+  // the gondolas: blue pegboard, holes every 2.5 cm
+  M.wood.map = tile(256, 0.4, (x, w, h) => {
+    x.fillStyle = "#2a3a8a"; x.fillRect(0, 0, w, h); grain(x, w, h, 1400, 0.06);
+    x.fillStyle = "#131c4a"; for (let i = 8; i < w; i += 16) for (let j = 8; j < h; j += 16) { x.beginPath(); x.arc(i, j, 2.6, 0, 6.3); x.fill(); }
+  }); M.wood.color.set("#ffffff");
+  // the walls: 90s wallpaper, a faint stripe and a speckle
+  M.wall.map = tile(256, 0.8, (x, w, h) => {
+    x.fillStyle = "#1c2a66"; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < w; i += 32) { x.fillStyle = "rgba(255,255,255,.035)"; x.fillRect(i, 0, 12, h); x.fillStyle = "rgba(255,201,37,.05)"; x.fillRect(i + 20, 0, 2, h); }
+    grain(x, w, h, 2200, 0.08);
+  }); M.wall.color.set("#ffffff");
+  // the ceiling: acoustic tiles in a metal grid
+  M.ceil.map = tile(256, 1.2, (x, w, h) => {
+    x.fillStyle = "#1d2244"; x.fillRect(0, 0, w, h); grain(x, w, h, 3000, 0.12);
+    x.fillStyle = "#3a4068"; x.fillRect(0, 0, w, 4); x.fillRect(0, h / 2 - 2, w, 4); x.fillRect(0, 0, 4, h); x.fillRect(w / 2 - 2, 0, 4, h);
+  }); M.ceil.color.set("#ffffff");
+  // the counter: red laminate with a fleck
+  M.counter.map = tile(128, 0.5, (x, w, h) => { x.fillStyle = "#d7263d"; x.fillRect(0, 0, w, h); grain(x, w, h, 900, 0.12); }); M.counter.color.set("#ffffff");
+  // letter tabs for the shelves: one sheet of #, A to Z
+  const LETTERS = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const tabTex = canvasTex(512, 256, (x, w, h) => {
+    for (let i = 0; i < LETTERS.length; i++) {
+      const cx = (i % 8) * 64, cy = Math.floor(i / 8) * 64;
+      x.fillStyle = YELLOW; x.fillRect(cx + 2, cy + 2, 60, 60); x.strokeStyle = "#0E1636"; x.lineWidth = 4; x.strokeRect(cx + 4, cy + 4, 56, 56);
+      x.fillStyle = "#0E1636"; x.font = "42px Bungee, 'Arial Black', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(LETTERS[i], cx + 32, cy + 35);
+    }
+  });
+  const tabMat = new THREE.MeshStandardMaterial({ map: tabTex, side: THREE.DoubleSide, roughness: 0.5, emissive: "#ffffff", emissiveMap: tabTex, emissiveIntensity: 0.25 });
   const TVTEX = (() => { const c = document.createElement("canvas"); c.width = 160; c.height = 120; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t, ctx: c.getContext("2d") }; })();
   const tvMat = new THREE.MeshBasicMaterial({ map: TVTEX.t });
   let tvLabel = ["CH 3", "PICK UP A BOX"];
@@ -481,7 +527,7 @@ async function start() {
     flat(walkMat, W, zW - zFront, -0.01, (zFront + zW) / 2);
     flat(walkMat, W, zF - zR, -0.01, (zR + zF) / 2);
     flat(roadMat, W, zR - zW, -0.14, (zW + zR) / 2);
-    for (const z of [zW, zR]) { const c = new THREE.Mesh(own(new THREE.BoxGeometry(W, 0.14, 0.18)), OUT.curb); c.position.set(0, -0.07, z); street.add(c); }
+    for (const z of [zW, zR]) { const c = new THREE.Mesh(own(new THREE.BoxGeometry(W, 0.2, 0.18)), OUT.curb); c.position.set(0, -0.07, z); street.add(c); }   // top at +0.03 and bottom at -0.17, clear of the paving (-0.01) and the road (-0.14), so nothing flickers
     const fac = new THREE.Mesh(own(new THREE.PlaneGeometry(48, 18)), OUT.facade); fac.scale.x = W / 48; fac.position.set(0, 9 - 0.02, zF); fac.rotation.y = Math.PI; street.add(fac);
     // the sky above the rooftops and the ends of the street, so nothing shows the void
     const skyMat = own(new THREE.MeshBasicMaterial({ color: "#060818", fog: false, side: THREE.DoubleSide }));
@@ -491,7 +537,7 @@ async function start() {
       const post = new THREE.Mesh(own(new THREE.BoxGeometry(0.12, 4.2, 0.12)), OUT.post); post.position.set(lx, 2.1, zW - 0.4);
       const arm = new THREE.Mesh(own(new THREE.BoxGeometry(0.08, 0.08, 1.1)), OUT.post); arm.position.set(lx, 4.15, zW + 0.1);
       const head = new THREE.Mesh(own(new THREE.BoxGeometry(0.5, 0.12, 0.3)), OUT.lamp); head.position.set(lx, 4.08, zW + 0.6);
-      const pool = flat(OUT.pool, 5.5, 5.5, 0.0, zW + 0.4); pool.position.x = lx;
+      const pool = flat(OUT.pool, 5.5, 5.5, 0.04, zW + 0.4); pool.position.x = lx;
       street.add(post, arm, head); lamps.push({ head, pool, post, arm, x: lx, z: zW - 0.4 });
     }
     group.add(street);
@@ -804,7 +850,7 @@ async function start() {
     const G = Math.max(4, Math.ceil(list.length / (PER_FACE * 2))), C = Math.ceil(G / 2);
     const halfW = ((C - 1) / 2) * PX + GD / 2 + 2.2;
     const zBack = -ROWZ - GL / 2 - 2.4, zFront = ROWZ + GL / 2 + 5.5;
-    const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [];
+    const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [], tabs = [], alpha = kind !== "wall";
     const own = (o) => { dispose.push(o); return o; };
     // floor, ceiling, walls
     const ft = own(carpetTex.clone()); ft.repeat.set((halfW * 2) / 1.8, (zFront - zBack) / 1.8); ft.needsUpdate = true;
@@ -836,8 +882,13 @@ async function start() {
           const m = new THREE.Mesh(own(new THREE.PlaneGeometry(2.6, 0.5)), own(new THREE.MeshBasicMaterial({ map: tx })));
           m.position.set(x + s * (GD / 2 + 0.005), 2.42, z); m.rotation.y = s * Math.PI / 2; group.add(m);
         }
+        let prevL = null;
         items.forEach((it, j) => {
           const r = Math.floor(j / COLS), c = j % COLS;
+          // a letter tab sticking out from the shelf where each letter (or section) starts
+          const L = letterOf(it.g.t), newSec = j > 0 && items[j - 1].sec !== it.sec;
+          if (alpha && (L !== prevL || newSec)) tabs.push({ L, x: x + s * (GD / 2 + 0.075), y: SHELF_Y[ROWS - 1 - r] + 0.09, z: z + (c - (COLS - 1) / 2) * SP * (s > 0 ? -1 : 1) - (s > 0 ? -1 : 1) * SP / 2 });
+          prevL = L;
           const backMat = new THREE.MeshStandardMaterial({ color: "#e9ecf5", roughness: 0.6 });
           const th = TH.get(it.g.id) || NOTH;
           let geo = M.boxGeo;
@@ -862,6 +913,24 @@ async function start() {
         const m = new THREE.Mesh(own(new THREE.PlaneGeometry(GD + 0.3, 0.2)), own(new THREE.MeshBasicMaterial({ map: tx })));
         m.position.set(x, 2.3, z + end * (GL / 2 + 0.075)); m.rotation.y = end > 0 ? 0 : Math.PI; group.add(m);
       }
+    }
+    // all the letter tabs as one mesh: a small double-sided flag per tab, its letter picked from the tab sheet
+    if (tabs.length) {
+      const pos = [], uvs = [], nor = [], T = 0.13, H2 = 0.13;
+      for (const t of tabs) {
+        const i = LETTERS.indexOf(t.L), u0 = (i % 8) / 8, v1 = 1 - Math.floor(i / 8) / 4, u1 = u0 + 1 / 8, v0 = v1 - 1 / 4;
+        const sx = Math.sign(t.x), x0 = t.x - sx * T / 2, x1 = t.x + sx * T / 2, y0 = t.y, y1 = t.y + H2;
+        for (const side of [1, -1]) {   // one face looking each way down the aisle, both reading the right way round
+          const zz = t.z + side * 0.002, a = side * sx > 0 ? [x0, x1] : [x1, x0];
+          const q = [[a[0], y0], [a[1], y0], [a[1], y1], [a[0], y0], [a[1], y1], [a[0], y1]], qu = [[u0, v0], [u1, v0], [u1, v1], [u0, v0], [u1, v1], [u0, v1]];
+          const flip = (a[1] - a[0]) * side > 0;   // keep the triangles facing outward
+          const ord = flip ? [0, 1, 2, 3, 4, 5] : [0, 2, 1, 3, 5, 4];
+          for (const o of ord) { pos.push(q[o][0], q[o][1], zz); uvs.push(qu[o][0], qu[o][1]); nor.push(0, 0, side); }
+        }
+      }
+      const g = own(new THREE.BufferGeometry());
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+      group.add(new THREE.Mesh(g, tabMat));
     }
     // TVs hang from the ceiling over the cross aisle and the front of the shop, two screens back to back
     const tvSpots = [];
@@ -945,7 +1014,7 @@ async function start() {
     S = { group, dispose, boxes, obstacles, tvs, faces, starts, list, halfW, zBack, zFront, lights, lever, switchObjs: [plate, lever, staff], doors,
       grid: { cell, gw, gh, blocked, dist: new Int32Array(gw * gh) }, counter: { x: cx, z: cz }, street, deco, own, popHit, bell, bellHit, btnMat, staffSpot: { x: cx - 0.3, z: cz + 2.2 } };
     $("secsel").innerHTML = `<option value="">Go to a section…</option>` + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("");
-    $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}` : "Stocked from your wall's filters") : `Every game, ${GAMES.length} in all, shelved by genre`;
+    $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}` : "Stocked from your wall's filters") : `Every game, ${GAMES.length} in all, shelved by genre from A to Z`;
     document.querySelectorAll("[data-stock]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stock === kind)));
     P.x = cx - 0.3; P.z = cz + 2.2; P.yaw = 0; P.pitch = -0.2;   // start behind the counter, facing the shop
     camera.position.set(P.x, EYE, P.z);
@@ -1756,6 +1825,10 @@ async function start() {
   // browsers only allow sound after a tap or key press, so the first one starts it
   for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, audioStart, true);
   $("snd").addEventListener("click", () => setSound(!SND.on));
+  // the menu box folds down to its title bar, and stays that way next visit
+  const setMin = (on) => { document.body.classList.toggle("tabmin", on); const b = $("tabmin"); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "Show menu" : "Hide menu"; try { localStorage.setItem("psplus-shop-tabmin", on ? "1" : ""); } catch (e) {} };
+  $("tabmin").addEventListener("click", () => setMin(!document.body.classList.contains("tabmin")));
+  try { if (localStorage.getItem("psplus-shop-tabmin")) setMin(true); } catch (e) {}
   setSound(SND.on);
   $("qualsel").addEventListener("change", (e) => {
     qPick = e.target.value; try { localStorage.setItem("psplus-shop-quality", qPick); } catch (x) {}
