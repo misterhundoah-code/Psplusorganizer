@@ -6,7 +6,15 @@ Runs in GitHub Actions (see .github/workflows/added.yml). Writes data/added.json
   {"asOf": "2026-11-28",
    "d": {wall id: "2024-05-21"},   the date the game (most recently) joined, or "2024-05" when only the month is known
    "src": {wall id: "blog"|"seen"}, where the date came from
-   "seen": [every wall id the script has ever seen]}
+   "seen": [every wall id the script has ever seen],
+   "due": {wall id: "2026-12-15"},  every leaving date Sony has announced (from data/catalogue.json), kept after it passes
+   "out": {wall id: {"t": title, "left": "2026-12-15", "joined": "2024-05-21" or null}},  games that have left and not come back
+   "back": {wall id: [{"left": date, "returned": date}]}}  games that left and later returned, for the predictor
+
+Departures: a game counts as gone when it drops off the wall. It's dated by Sony's leaving date when one was
+announced and has passed, and otherwise by the day the script noticed. The title and the date it joined are kept,
+since the game's entry in data/games.json is gone by then. If it comes back, the stint is moved to "back" and the
+game is dated as newly added.
 
 Two ways of knowing:
   * Sony's announcements. With --backfill the script reads every "PlayStation Plus Game Catalog" post on the
@@ -150,7 +158,18 @@ def main():
     games = load_games()
     ids = [g["id"] for g in games]
     data = load()
+    for k in ("due", "out", "back"):
+        data.setdefault(k, {})
     today = date.today().isoformat()
+    titles = {g["id"]: g["t"] for g in games}
+    try:
+        cat = json.loads((ROOT / "data/catalogue.json").read_text(encoding="utf-8"))
+    except Exception:
+        cat = {}
+    for wid, when in (cat.get("leaving") or {}).items():
+        if isinstance(when, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", when):
+            data["due"][wid] = when
+    old_d, old_seen, prev_titles = dict(data["d"]), set(data["seen"]), data.get("titles", {})
     first_run = not data["seen"]
     posts = [(u, t, b, d) for u, (t, b, d) in feed_items().items()]   # the latest few announcements, every run
     if a.backfill:
@@ -178,8 +197,25 @@ def main():
         for wid in ids:
             if wid not in data["seen"] and wid not in data["d"]:
                 data["d"][wid] = today; data["src"][wid] = "seen"
+        # departures: on the wall last run, gone now
+        here = set(ids)
+        for wid in sorted((old_seen - here) - set(data["out"])):
+            if wid not in prev_titles and wid not in old_d and wid not in data["due"]:
+                continue   # gone before departures were logged, so there's no telling when
+            due = data["due"].get(wid)
+            data["out"][wid] = {"t": prev_titles.get(wid, wid), "left": due if due and due <= today else today,
+                                "joined": old_d.get(wid)}
+            print(f"Left: {wid} ({data['out'][wid]['left']})")
+        # returns: logged as gone, back on the wall now
+        for wid in sorted(set(data["out"]) & here):
+            stint = data["out"].pop(wid)
+            data["back"].setdefault(wid, []).append({"left": stint["left"], "returned": today})
+            if data["d"].get(wid, "") < stint["left"]:
+                data["d"][wid] = today; data["src"][wid] = "seen"
+            print(f"Back: {wid} (left {stint['left']})")
     data["seen"] = sorted(set(data["seen"]) | set(ids))
     data["asOf"] = today
+    data["titles"] = {k: titles[k] for k in sorted(titles)}   # so a game that leaves can still be named
     # keep only games still on the wall in the dates, but remember everything seen
     data["d"] = {k: v for k, v in sorted(data["d"].items()) if k in set(ids)}
     data["src"] = {k: v for k, v in sorted(data["src"].items()) if k in data["d"]}
