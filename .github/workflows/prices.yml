@@ -3,12 +3,9 @@ name: PlatPrices
 # PlayStation Store prices from PlatPrices (tools/fetch_prices.py). Uses the PLATPRICES_KEY secret.
 # Free plan: 1,000 requests a month and 250 a day. A weekly run uses about 70 for prices plus up to 120 name
 # lookups for wall games outside the catalogue, until those have all been found.
+# Paused 30 Nov 2026 after PlatPrices' automated fair-use warning: the free plan is for live lookups, not copying
+# the catalogue. Only runs by hand until we've settled how to use it.
 on:
-  push:
-    branches: [main]
-    paths: ["tools/fetch_prices.py"]
-  schedule:
-    - cron: "23 9 * * 2"
   workflow_dispatch:
 
 permissions:
