@@ -1,0 +1,3253 @@
+{
+"miss": {
+"destiny-2-beyond-light": "2026-11-30",
+"destiny-2-lightfall": "2026-11-30",
+"destiny-2-the-final-shape": "2026-11-30",
+"destiny-2-the-witch-queen": "2026-11-30",
+"divine-knockout": "2026-11-30",
+"ea-sports-wrc": "2026-11-30",
+"fifa-22": "2026-11-30",
+"hitman-2": "2026-11-30",
+"hood-outlaws-legends": "2026-11-30",
+"knockout-city": "2026-11-30",
+"little-nightmares": "2026-11-30",
+"nba-2k23": "2026-11-30",
+"nhl-24": "2026-11-30",
+"rocket-arena": "2026-11-30",
+"tomb-raider-i-iii-remastered": "2026-11-30"
+},
+"psnid": {
+"2xtreme": {
+"how": "concept",
+"id": "UP9000-PPSA14435_00-SCUS945080000000"
+},
+"a-hat-in-time": {
+"how": "concept",
+"id": "UP3864-CUSA09267_00-AHATINTIMEPS4000"
+},
+"a-little-to-the-left": {
+"how": "concept",
+"id": "UP7076-PPSA17847_00-ALITTLETOTHELEFT"
+},
+"a-plague-tale-innocence": {
+"how": "search",
+"id": "UP4133-PPSA02388_00-APLAGUETALEGAME0"
+},
+"a-plague-tale-requiem": {
+"how": "search",
+"id": "UP4133-PPSA05366_00-APLAGUEOUTBURST0"
+},
+"a-quiet-place-the-road-ahead": {
+"how": "concept",
+"id": "UP6856-PPSA19006_00-AQPBASEGAME00000"
+},
+"a-space-for-the-unbound": {
+"how": "concept",
+"id": "UP5258-CUSA39156_00-2309302412658525"
+},
+"a-train-express": {
+"how": "concept",
+"id": "UP1056-CUSA13691_00-ATRAINEXPRESS000"
+},
+"abiotic-factor": {
+"how": "concept",
+"id": "EP3495-PPSA26012_00-0867930864684348"
+},
+"ace-combat-7-skies-unknown": {
+"how": "name",
+"id": "UP0700-CUSA05636_00-0000000000000000"
+},
+"adventure-time-pirates-of-the-enchiridion": {
+"how": "concept",
+"id": "UP3824-CUSA11071_00-ADPOFE0000000001"
+},
+"aew-fight-forever": {
+"how": "search",
+"id": "UP4389-PPSA09351_00-AEWRESTLINGPS5US"
+},
+"age-of-wonders-planetfall": {
+"how": "concept",
+"id": "UP4139-CUSA13583_00-AOWPLANETFALL000"
+},
+"alan-wake-2": {
+"how": "search",
+"id": "UP1477-PPSA02571_00-ALANWAKE20000000"
+},
+"alan-wake-remastered": {
+"how": "search",
+"id": "UP1477-PPSA01924_00-AWREMASTERED0001"
+},
+"alienation": {
+"how": "concept",
+"id": "UP9000-CUSA04181_00-ALIENATIONGAMEUS"
+},
+"aliens-dark-descent": {
+"how": "search",
+"id": "UP4133-PPSA08313_00-ALIENSDARKDESCEN"
+},
+"aliens-fireteam-elite": {
+"how": "search",
+"id": "UP6951-PPSA03393_00-ALIENSFIRETEAMUS"
+},
+"alone-in-the-dark": {
+"how": "search",
+"id": "UP4389-PPSA08240_00-ALONEINTHEDARKUS"
+},
+"alone-in-the-dark-2-1996": {
+"how": "concept",
+"id": "EP4389-PPSA24515_00-EMUPS1ALONEDARK2"
+},
+"alone-in-the-dark-the-new-nightmare": {
+"how": "concept",
+"id": "UP4389-PPSA18070_00-AITDNEWNIGHTMARE"
+},
+"among-us": {
+"how": "search",
+"id": "UP7032-PPSA03595_00-AMONGUS5SIEA0001"
+},
+"anno-1800": {
+"how": "concept",
+"id": "UP0001-PPSA04716_00-ANNO1800PS000000"
+},
+"anno-mutationem-collector-s-edition": {
+"how": "concept",
+"id": "UP6305-PPSA05925_00-7392023519013002"
+},
+"anodyne": {
+"how": "concept",
+"id": "UP4352-CUSA05869_00-NNANODYNEGAME0US"
+},
+"another-crab-s-treasure": {
+"how": "concept",
+"id": "UP7131-PPSA20422_00-ANOTHERCRABS4US5"
+},
+"ao-tennis-2": {
+"how": "concept",
+"id": "UP4008-CUSA17121_00-AO2SIEA000000000"
+},
+"ape-academy": {
+"how": "name",
+"id": "UP9000-CUSA33020_00-UCUS986190000000"
+},
+"ape-academy-2": {
+"how": "name",
+"id": "UP9000-CUSA37900_00-UCES003020000000"
+},
+"ape-escape": {
+"how": "name",
+"id": "UP9000-CUSA31964_00-SCUS944230000000"
+},
+"ape-escape-2": {
+"how": "concept",
+"id": "UP9000-CUSA02194_00-SCES508850000001"
+},
+"ape-escape-p": {
+"how": "concept",
+"id": "UP9000-PPSA11127_00-UCUS986090000000"
+},
+"aragami": {
+"how": "concept",
+"id": "UP1578-CUSA06168_00-0000000000000001"
+},
+"arc-the-lad-twilight-of-the-spirits": {
+"how": "concept",
+"id": "UP9000-CUSA02205_00-SCUS972310000001"
+},
+"arcade-paradise": {
+"how": "concept",
+"id": "UP4382-PPSA03663_00-ARCADEPARADISEP5"
+},
+"arcadegeddon": {
+"how": "search",
+"id": "UP3095-PPSA04020_00-9652118471396124"
+},
+"ark-survival-ascended": {
+"how": "search",
+"id": "UP0691-PPSA16810_00-SURVIVALASCENDED"
+},
+"ark-survival-evolved": {
+"how": "search",
+"id": "UP0691-CUSA06676_00-ARKSEGAME0000000"
+},
+"armored-core": {
+"how": "concept",
+"id": "UP0506-PPSA21240_00-ARMOREDCORE00000"
+},
+"armored-core-master-of-arena": {
+"how": "concept",
+"id": "UP0506-PPSA21312_00-ARMOREDCOREMOA00"
+},
+"armored-core-project-phantasma": {
+"how": "concept",
+"id": "UP0506-PPSA21308_00-ARMOREDCOREPP000"
+},
+"art-of-rally": {
+"how": "concept",
+"id": "UP1622-PPSA03686_00-0251614333719849"
+},
+"as-dusk-falls": {
+"how": "concept",
+"id": "UP4633-PPSA17818_00-0075138244833922"
+},
+"assassin-s-creed-chronicles-china": {
+"how": "concept",
+"id": "UP0001-CUSA34563_00-ACCCSIEAFULLGAME"
+},
+"assassin-s-creed-chronicles-india": {
+"how": "concept",
+"id": "UP0001-CUSA01348_00-ACCHRONICLESEP02"
+},
+"assassin-s-creed-chronicles-russia": {
+"how": "concept",
+"id": "UP0001-CUSA01349_00-ACCHRONICLESEP03"
+},
+"assassin-s-creed-freedom-cry": {
+"how": "concept",
+"id": "UP0001-CUSA00416_00-ACBFDLCSPSA00001"
+},
+"assassin-s-creed-iii-remastered": {
+"how": "concept",
+"id": "UP0001-CUSA11711_00-AC3GAMEPS4000001"
+},
+"assassin-s-creed-iv-black-flag": {
+"how": "concept",
+"id": "UP0001-CUSA00010_00-AC4GAMEPS4000001"
+},
+"assassin-s-creed-mirage": {
+"how": "concept",
+"id": "UP0001-PPSA07230_00-EDITIONSTANDARD0"
+},
+"assassin-s-creed-odyssey": {
+"how": "concept",
+"id": "UP0001-CUSA09311_00-GAME000000000000"
+},
+"assassin-s-creed-origins": {
+"how": "concept",
+"id": "UP0001-CUSA05855_00-GAMEACEMPIRE0000"
+},
+"assassin-s-creed-rogue-remastered": {
+"how": "concept",
+"id": "UP0001-CUSA10158_00-ACRGAMEPS4000001"
+},
+"assassin-s-creed-syndicate": {
+"how": "concept",
+"id": "UP0001-CUSA02389_00-ACVICTORYGAMEPS4"
+},
+"assassin-s-creed-the-ezio-collection": {
+"how": "concept",
+"id": "UP0001-CUSA05008_00-ACLEGACYHD000000"
+},
+"assassin-s-creed-unity": {
+"how": "concept",
+"id": "UP0001-CUSA00663_00-AC4GAMEPS4000001"
+},
+"assassin-s-creed-valhalla": {
+"how": "concept",
+"id": "UP0001-PPSA01491_00-GAME000000000000"
+},
+"assetto-corsa-competizione": {
+"how": "concept",
+"id": "UP4040-CUSA17301_00-ACCOMP0000000000"
+},
+"astroneer": {
+"how": "concept",
+"id": "UP2467-PPSA27622_00-ASTRONEER0000000"
+},
+"atari-flashback-classics-vol-1": {
+"how": "concept",
+"id": "UP0182-CUSA06100_00-FLASHBACK000VOL1"
+},
+"atari-flashback-classics-vol-2": {
+"how": "concept",
+"id": "UP0182-CUSA06099_00-FLASHBACK000VOL2"
+},
+"atelier-ryza-3-alchemist-of-the-end-the-secret-key": {
+"how": "concept",
+"id": "UP4108-PPSA08520_00-RYZA300000MASTER"
+},
+"atlas-fallen-reign-of-sand": {
+"how": "concept",
+"id": "UP4133-PPSA03390_00-AFREIGNOFSANDEE0"
+},
+"atomfall": {
+"how": "concept",
+"id": "UP4363-PPSA15493_00-ATOMFALLBASEGAME"
+},
+"avatar-frontiers-of-pandora": {
+"how": "concept",
+"id": "UP0001-PPSA01576_00-AVATAR2GAME00001"
+},
+"axiom-verge-2": {
+"how": "search",
+"id": "UP2149-PPSA05172_00-8610758557647620"
+},
+"back-4-blood": {
+"how": "concept",
+"id": "UP1018-PPSA01695_00-BACK4BLOOD000000"
+},
+"bad-north": {
+"how": "concept",
+"id": "UP2320-CUSA10969_00-BADNORTHDLGAME01"
+},
+"balatro": {
+"how": "search",
+"id": "UP3639-PPSA21401_00-0767712965312971"
+},
+"ball-x-pit": {
+"how": "concept",
+"id": "UP3643-PPSA31872_00-0512776704708419"
+},
+"bang-on-balls-chronicles": {
+"how": "concept",
+"id": "UP6963-CUSA37846_00-BANGONBALLSPS4US"
+},
+"banishers-ghosts-of-new-eden": {
+"how": "concept",
+"id": "UP4133-PPSA10054_00-NEWWORLDGAME0000"
+},
+"battle-chasers-nightwar": {
+"how": "concept",
+"id": "UP4389-CUSA06807_00-BATTLECHASERSUS0"
+},
+"battle-engine-aquila": {
+"how": "concept",
+"id": "UP6261-PPSA27019_00-0679710665118767"
+},
+"battlefield-2042": {
+"how": "search",
+"id": "UP0006-PPSA01464_00-KINGSTONGAME0000"
+},
+"battlefield-v": {
+"how": "search",
+"id": "UP0006-CUSA08724_00-BATTLEFIELDV0000"
+},
+"bee-simulator": {
+"how": "concept",
+"id": "UP4008-CUSA15611_00-BEESIEA000000000"
+},
+"ben-10": {
+"how": "concept",
+"id": "UP3824-CUSA09625_00-BEN1000000000000"
+},
+"ben-10-power-trip": {
+"how": "concept",
+"id": "UP3824-PPSA08358_00-6955715158927034"
+},
+"beyond-two-souls": {
+"how": "concept",
+"id": "UP9000-CUSA00495_00-GBEYONDTWO000001"
+},
+"big-walk": {
+"how": "search",
+"id": "UP3971-PPSA33764_00-WALKWALKWALKWALK"
+},
+"biomutant": {
+"how": "search",
+"id": "UP4389-PPSA06255_00-BIOMUTANTUSPS500"
+},
+"biped": {
+"how": "concept",
+"id": "UP6007-PPSA24590_00-0607604799725823"
+},
+"black-desert": {
+"how": "title",
+"id": "UP4162-PPSA22500_00-NABDC260616GIFTS"
+},
+"blade-dancer-lineage-of-light": {
+"how": "concept",
+"id": "UP9000-PPSA11137_00-ULUS101240000000"
+},
+"blades-of-fire": {
+"how": "concept",
+"id": "UP4040-PPSA26312_00-0000BLADESOFFIRE"
+},
+"blasphemous-2": {
+"how": "concept",
+"id": "UP4064-PPSA13580_00-BLASPHEMOUS20000"
+},
+"blood-omen-2-legacy-of-kain": {
+"how": "concept",
+"id": "UP8489-PPSA24268_00-0200966777747783"
+},
+"blood-omen-legacy-of-kain": {
+"how": "concept",
+"id": "UP8489-PPSA24270_00-0499283180274839"
+},
+"bloodborne": {
+"how": "concept",
+"id": "UP9000-CUSA00900_00-BLOODBORNE000000"
+},
+"blue-prince": {
+"how": "concept",
+"id": "EP2187-PPSA25009_00-BLUEPRINCE000000"
+},
+"bluey-the-videogame": {
+"how": "concept",
+"id": "UP3824-PPSA09955_00-BUEYBASEGAME0001"
+},
+"bomb-rush-cyberfunk": {
+"how": "search",
+"id": "UP2557-PPSA11326_00-3935354892661937"
+},
+"borderlands-3": {
+"how": "search",
+"id": "UP1001-PPSA01462_00-0000000OAKNGSIEA"
+},
+"bound": {
+"how": "concept",
+"id": "UP9000-CUSA04193_00-BOUNDGAMEUS00001"
+},
+"bramble-the-mountain-king": {
+"how": "concept",
+"id": "UP1260-PPSA09425_00-0863551605945340"
+},
+"brawlout": {
+"how": "concept",
+"id": "UP2329-CUSA08141_00-1234201622223333"
+},
+"broken-sword-shadow-of-the-templars-reforged": {
+"how": "concept",
+"id": "UP4456-PPSA21480_00-0379307469449570"
+},
+"bus-simulator-21-next-stop": {
+"how": "concept",
+"id": "UP2565-PPSA06775_00-CESD663890000000"
+},
+"call-of-cthulhu": {
+"how": "concept",
+"id": "UP4133-CUSA04730_00-CALLOFCTHULHUXXX"
+},
+"call-of-duty-black-ops-4": {
+"how": "search",
+"id": "UP0002-CUSA11100_00-CODBO4OPEREDN004"
+},
+"call-of-duty-black-ops-cold-war": {
+"how": "search",
+"id": "UP0002-CUSA15010_00-CODCWSTANDARD001"
+},
+"call-of-duty-modern-warfare-iii": {
+"how": "search",
+"id": "UP0002-PPSA01649_00-CODMW3CROSSGEN01"
+},
+"call-of-the-sea": {
+"how": "concept",
+"id": "UP2320-PPSA01545_00-CALLOFTHESEA0000"
+},
+"captain-tsubasa-rise-of-new-champions": {
+"how": "concept",
+"id": "UP0700-CUSA14889_00-TSUBASAMAINGAME0"
+},
+"car-mechanic-simulator": {
+"how": "concept",
+"id": "UP1564-CUSA14528_00-00CARMECHSIM2018"
+},
+"cartoon-network-battle-crashers": {
+"how": "concept",
+"id": "UP0283-CUSA04729_00-CARTOONNETWORKBR"
+},
+"cat-quest": {
+"how": "concept",
+"id": "UP4293-CUSA09626_00-0000000000000000"
+},
+"cat-quest-ii": {
+"how": "concept",
+"id": "UP4293-CUSA16539_00-0000000000000000"
+},
+"cat-quest-iii": {
+"how": "concept",
+"id": "UP7581-PPSA15065_00-CQ300000000PS5US"
+},
+"celeste": {
+"how": "concept",
+"id": "UP2120-CUSA11302_00-CELESTEXXCELESTE"
+},
+"chained-echoes": {
+"how": "search",
+"id": "UP0895-CUSA29546_00-2504169688645730"
+},
+"chernobylite-complete-edition": {
+"how": "concept",
+"id": "UP5580-CUSA28036_00-CHERNOBYLITESIEA"
+},
+"chess-ultra": {
+"how": "concept",
+"id": "UP2070-CUSA06580_00-PURECHESSULTRAAA"
+},
+"child-of-light": {
+"how": "concept",
+"id": "UP0001-CUSA00339_00-CHILDOFLIGHT0001"
+},
+"children-of-morta": {
+"how": "concept",
+"id": "UP4361-CUSA10862_00-CHILDRENOFMORTA0"
+},
+"chivalry-2": {
+"how": "concept",
+"id": "UP0115-PPSA02183_00-CHIV2KECONTENT00"
+},
+"cities-skylines": {
+"how": "concept",
+"id": "UP4139-CUSA06548_00-CITIESMAYORSEDUS"
+},
+"citizen-sleeper": {
+"how": "concept",
+"id": "UP5480-PPSA13630_00-CITIZENSLEEPER00"
+},
+"citizen-sleeper-2-starward-vector": {
+"how": "concept",
+"id": "EP8921-PPSA23616_00-CITIZENSLEEPER20"
+},
+"cocoon": {
+"how": "search",
+"id": "UP2470-PPSA08765_00-COCOONSIEA000000"
+},
+"code-vein": {
+"how": "search",
+"id": "UP0700-CUSA10410_00-CODEVEIN00000000"
+},
+"coffee-talk": {
+"how": "concept",
+"id": "UP5258-PPSA07056_00-5059957550022516"
+},
+"coffee-talk-episode-2-hibiscus-butterfly": {
+"how": "concept",
+"id": "UP5258-PPSA07052_00-2240926562133962"
+},
+"conan-exiles": {
+"how": "concept",
+"id": "UP1850-CUSA10608_00-CONANEXILES00001"
+},
+"concrete-genie": {
+"how": "concept",
+"id": "UP9000-CUSA11834_00-CONCRETEGENIE000"
+},
+"conscript": {
+"how": "concept",
+"id": "UP4064-PPSA21130_00-CONSCRIPT0000000"
+},
+"construction-simulator": {
+"how": "concept",
+"id": "UP2565-PPSA04379_00-8001017598364664"
+},
+"contra-rogue-corps": {
+"how": "concept",
+"id": "UP0101-CUSA15024_00-CONTRAROGUECORPS"
+},
+"control-ultimate-edition": {
+"how": "search",
+"id": "UP4040-PPSA01949_00-CONTROLUEPS50000"
+},
+"cool-boarders": {
+"how": "concept",
+"id": "UP9000-PPSA18836_00-SCUS943560000000"
+},
+"coral-island": {
+"how": "concept",
+"id": "UP3864-PPSA17225_00-CORALISLANDPS5NA"
+},
+"core-keeper": {
+"how": "search",
+"id": "EP2520-CUSA45871_00-0208640006777278"
+},
+"crash-bandicoot-4-it-s-about-time": {
+"how": "search",
+"id": "UP0002-PPSA02432_00-CB4THEGAME000001"
+},
+"cricket-26": {
+"how": "concept",
+"id": "EP6665-PPSA28053_00-C260000000000000"
+},
+"crime-boss-rockay-city": {
+"how": "concept",
+"id": "UP4040-PPSA06381_00-UPSIEACAREXBEARX"
+},
+"crosscode": {
+"how": "search",
+"id": "UP0895-PPSA03235_00-3376510518243321"
+},
+"crow-country": {
+"how": "concept",
+"id": "UP6093-CUSA45567_00-0160994265024834"
+},
+"crusader-kings-iii": {
+"how": "concept",
+"id": "UP4139-PPSA02307_00-TTL0000000000001"
+},
+"crysis-remastered": {
+"how": "concept",
+"id": "UP4291-CUSA18659_00-CRYSISREMASTERED"
+},
+"curse-of-the-dead-gods": {
+"how": "search",
+"id": "UP4133-CUSA19412_00-0000000CURSEGAME"
+},
+"cyberpunk-2077": {
+"how": "concept",
+"id": "UP4497-PPSA03974_00-0000000000000CP1"
+},
+"dark-cloud": {
+"how": "concept",
+"id": "UP9000-CUSA01728_00-SCUS971110000001"
+},
+"dark-cloud-2": {
+"how": "concept",
+"id": "UP9000-CUSA02037_00-SCUS972130000001"
+},
+"dark-rose-valkyrie": {
+"how": "concept",
+"id": "UP0031-CUSA06963_00-GAMEDARKROSEUSA0"
+},
+"darkest-dungeon-ii": {
+"how": "concept",
+"id": "UP2619-PPSA19590_00-0191103846959805"
+},
+"date-everything": {
+"how": "concept",
+"id": "EP4064-PPSA22788_00-0687926157599588"
+},
+"daxter": {
+"how": "concept",
+"id": "UP9000-PPSA09695_00-NPUG803290000000"
+},
+"days-gone": {
+"how": "concept",
+"id": "UP9000-CUSA08966_00-DAYSGONECOMPLETE"
+},
+"dayz": {
+"how": "search",
+"id": "UP2739-CUSA15510_00-DAYZ000000000001"
+},
+"dead-by-daylight": {
+"how": "concept",
+"id": "UP3509-PPSA02048_00-JASONEDITION0000"
+},
+"dead-cells": {
+"how": "name",
+"id": "UP4016-CUSA11253_00-DEADCELLS0000000"
+},
+"dead-island-2": {
+"how": "concept",
+"id": "UP2047-PPSA03098_00-DI2MAINSIEAPS500"
+},
+"dead-or-alive-5-last-round": {
+"how": "concept",
+"id": "UP4108-CUSA01627_00-DOA5LR0000000000"
+},
+"dead-space": {
+"how": "search",
+"id": "UP0006-PPSA03845_00-BEYONDPS5GAME000"
+},
+"deadcraft": {
+"how": "concept",
+"id": "UP1023-PPSA06929_00-DEADCRAFTPS50002"
+},
+"death-end-re-quest": {
+"how": "concept",
+"id": "UP0031-CUSA13132_00-DEATHENDREQUEST0"
+},
+"death-note-killer-within": {
+"how": "search",
+"id": "UP0700-PPSA18708_00-DEATHNOTE0000000"
+},
+"death-s-door": {
+"how": "search",
+"id": "UP3643-PPSA05303_00-2564955967631989"
+},
+"death-stranding-2-on-the-beach": {
+"how": "concept",
+"id": "JP9000-PPSA02015_00-DS2OTB0000000001"
+},
+"death-stranding-director-s-cut": {
+"how": "concept",
+"id": "UP9000-CUSA11260_00-DEATHSTRAND00001"
+},
+"deep-rock-galactic": {
+"how": "search",
+"id": "UP4664-PPSA02967_00-DRGFULLGAMEPS5US"
+},
+"deliver-us-the-moon": {
+"how": "concept",
+"id": "UP4382-CUSA16750_00-DELIVERUSTHEMOON"
+},
+"demon-s-souls": {
+"how": "concept",
+"id": "UP9000-PPSA01342_00-DEMONSSOULS00000"
+},
+"descenders": {
+"how": "search",
+"id": "UP4256-CUSA10441_00-DESCENDERSUSPS4V"
+},
+"desperados-iii": {
+"how": "concept",
+"id": "UP4389-CUSA11318_00-THQNORDUSDESP000"
+},
+"destiny-2-legacy-collection": {
+"how": "concept",
+"id": "UP0002-PPSA02409_00-DESTINYTHEGAME02"
+},
+"destruction-allstars": {
+"how": "search",
+"id": "UP9000-PPSA02712_00-DALLSTARSPLUS001"
+},
+"detroit-become-human": {
+"how": "concept",
+"id": "UP9000-CUSA08344_00-DETROIT000000001"
+},
+"deus-ex-mankind-divided": {
+"how": "concept",
+"id": "UP0082-CUSA01799_00-DXMANKINDIVIDED0"
+},
+"deus-ex-the-conspiracy": {
+"how": "concept",
+"id": "UP8490-PPSA27664_00-0241577075525214"
+},
+"diablo-iv": {
+"how": "search",
+"id": "UP0002-PPSA02442_00-DIVLOHCOMBO00000"
+},
+"digimon-story-cyber-sleuth-hacker-s-memory": {
+"how": "search",
+"id": "UP0700-CUSA09977_00-DIGIMONHM0000000"
+},
+"dino-crisis": {
+"how": "concept",
+"id": "UP0102-PPSA07831_00-CLASSICDINO00001"
+},
+"dino-crisis-2": {
+"how": "concept",
+"id": "UP0102-PPSA38465_00-CLASSICDINO20001"
+},
+"dirt-5": {
+"how": "search",
+"id": "UP4001-PPSA01552_00-DIRTFIVEPS5EDITI"
+},
+"disgaea-5-alliance-of-vengeance": {
+"how": "concept",
+"id": "UP1063-CUSA02629_00-DISGAEA500000001"
+},
+"dishonored-2": {
+"how": "concept",
+"id": "UP1003-CUSA03642_00-DISHONORED2NAMER"
+},
+"dishonored-death-of-the-outsider": {
+"how": "concept",
+"id": "UP1003-CUSA08793_00-BLKHRT0000000000"
+},
+"dishonored-definitive-edition": {
+"how": "concept",
+"id": "UP1003-CUSA02218_00-DISHONOREDGAMENA"
+},
+"disney-epic-mickey-rebrushed": {
+"how": "search",
+"id": "UP4389-PPSA15656_00-EPICMICKEYREMAKE"
+},
+"disney-pixar-up": {
+"how": "concept",
+"id": "UP1082-CUSA41345_00-0227660722516578"
+},
+"disney-pixar-wall-e": {
+"how": "concept",
+"id": "UP1082-PPSA14383_00-0768590071520415"
+},
+"disney-s-atlantis-the-lost-empire": {
+"how": "concept",
+"id": "UP1082-PPSA14421_00-0097187703990152"
+},
+"doki-doki-literature-club-plus": {
+"how": "search",
+"id": "UP0604-PPSA03732_00-DOKIDOKILITCLUBP"
+},
+"doom": {
+"how": "concept",
+"id": "UP1003-CUSA02085_00-DOOMNORTHAMERICA"
+},
+"doom-1993": {
+"how": "concept",
+"id": "UP1003-CUSA15594_00-DOOM199300000000"
+},
+"doom-3": {
+"how": "concept",
+"id": "UP1003-CUSA16286_00-DOOM030000000000"
+},
+"doom-64": {
+"how": "concept",
+"id": "UP1003-CUSA16287_00-DOOM64X199700000"
+},
+"doom-eternal": {
+"how": "concept",
+"id": "UP1003-PPSA01981_00-DOOM05PS50000000"
+},
+"doom-ii-classic": {
+"how": "concept",
+"id": "UP1003-CUSA15595_00-DOOMTWO199400000"
+},
+"dragon-age-the-veilguard": {
+"how": "search",
+"id": "UP0006-PPSA01390_00-DRAGON4STANDBUND"
+},
+"dragon-ball-the-breakers": {
+"how": "search",
+"id": "UP0700-CUSA29213_00-DBPROJECTFORM000"
+},
+"dragon-quest-iii-hd-2d-remake": {
+"how": "concept",
+"id": "UP0082-PPSA20612_00-00000000000000NA"
+},
+"dragon-star-varnir": {
+"how": "concept",
+"id": "UP0031-CUSA14503_00-VARNIR0000000000"
+},
+"dreams": {
+"how": "concept",
+"id": "UP9000-CUSA08010_00-DREAMS0000000000"
+},
+"dredge": {
+"how": "concept",
+"id": "UP4064-PPSA09077_00-0441220012296936"
+},
+"dropship-united-peace-force": {
+"how": "concept",
+"id": "UP9000-PPSA23797_00-SLUS204630000000"
+},
+"dungeons-of-hinterberg": {
+"how": "concept",
+"id": "UP4395-PPSA13408_00-DUNGEONSOFHPS5US"
+},
+"dying-light": {
+"how": "title",
+"id": "UP1018-CUSA00078_00-DYINGLIGHTGAME00"
+},
+"dying-light-2-stay-human": {
+"how": "concept",
+"id": "UP3050-PPSA02261_00-DL2GAME0000000US"
+},
+"dynasty-warriors-8-empires": {
+"how": "concept",
+"id": "UP4108-CUSA01632_00-DW8EMPBOOT000001"
+},
+"dynasty-warriors-9": {
+"how": "concept",
+"id": "UP4108-CUSA10448_00-EPICGAMENA000000"
+},
+"ea-sports-fc-24": {
+"how": "search",
+"id": "UP0006-PPSA13393_00-24STANDARDBUNDLE"
+},
+"ea-sports-fc-26": {
+"how": "search",
+"id": "UP0006-PPSA27360_00-FC26FCLIVEBUNDLE"
+},
+"eagle-flight": {
+"how": "concept",
+"id": "UP0001-CUSA04900_00-EAGLEFLIGHTGAME0"
+},
+"earth-defense-force-5": {
+"how": "concept",
+"id": "UP3177-CUSA12535_00-EDF5MASTERPKG000"
+},
+"earth-defense-force-iron-rain": {
+"how": "concept",
+"id": "UP3177-CUSA13283_00-EDFIRONRAIN00000"
+},
+"earth-defense-force-world-brothers": {
+"how": "concept",
+"id": "UP3177-CUSA24376_00-EDFWORLDBROTHER0"
+},
+"earth-defense-force-world-brothers-2": {
+"how": "search",
+"id": "UP3177-PPSA15927_00-EDFWORLDBROTHER2"
+},
+"echochrome": {
+"how": "name",
+"id": "UP9000-CUSA32644_00-NPUG801350000000"
+},
+"echoes-of-the-end-enhanced-edition": {
+"how": "concept",
+"id": "EP4062-PPSA25636_00-ECHOESOFTHEEND25"
+},
+"echoshift": {
+"how": "name",
+"id": "UP9000-CUSA33585_00-NPUG803030000000"
+},
+"eiyuden-chronicle-hundred-heroes": {
+"how": "concept",
+"id": "UP4040-PPSA04721_00-EIYUDENHEROESPS5"
+},
+"eldest-souls": {
+"how": "concept",
+"id": "UP6965-PPSA04049_00-7687793675498205"
+},
+"elite-dangerous": {
+"how": "concept",
+"id": "UP2514-CUSA06362_00-EDBASEGAME000000"
+},
+"embr": {
+"how": "concept",
+"id": "UP4395-CUSA25172_00-EMBRPS4GAMEUS000"
+},
+"empire-of-sin": {
+"how": "concept",
+"id": "UP4139-CUSA17744_00-EMPIREOFSINNA001"
+},
+"ender-lilies-quietus-of-the-knights": {
+"how": "search",
+"id": "UP6492-CUSA26115_00-5192797089817796"
+},
+"endless-dungeon-definitive-edition": {
+"how": "concept",
+"id": "UP0177-PPSA08876_00-ENDLESSDELUXENA0"
+},
+"endling-extinction-is-forever": {
+"how": "search",
+"id": "UP0977-PPSA08511_00-3064604549696432"
+},
+"enotria-the-last-song": {
+"how": "concept",
+"id": "UP7782-PPSA19157_00-0997729108798940"
+},
+"erica": {
+"how": "concept",
+"id": "UP9000-CUSA11655_00-ERICA00000000000"
+},
+"everybody-s-golf": {
+"how": "concept",
+"id": "UP9000-CUSA04687_00-EVERYBODYSGOLFUS"
+},
+"everybody-s-golf-2-ps1": {
+"how": "concept",
+"id": "UP9000-PPSA06699_00-SCUS944760000000"
+},
+"everybody-s-golf-ps1": {
+"how": "concept",
+"id": "UP9000-PPSA06346_00-SCUS941880000000"
+},
+"evil-dead-the-game": {
+"how": "search",
+"id": "UP6856-PPSA03523_00-EDDELUXE000PS5US"
+},
+"evil-west": {
+"how": "search",
+"id": "UP4133-PPSA02372_00-EVILWESTGAME0000"
+},
+"expeditions-a-mudrunner-game": {
+"how": "concept",
+"id": "UP4133-PPSA17423_00-SNOWRUNNEREXPEDI"
+},
+"f1-23": {
+"how": "search",
+"id": "UP0006-PPSA09801_00-F123DELUXEDITION"
+},
+"f1-25": {
+"how": "search",
+"id": "UP0006-PPSA24662_00-F125LATEDLXCONTE"
+},
+"fade-to-silence": {
+"how": "concept",
+"id": "UP4389-CUSA11498_00-FADETOSILENCEUS1"
+},
+"fallout-4": {
+"how": "name",
+"id": "UP1003-CUSA02557_00-FALLOUT4FULLGAME"
+},
+"fallout-76": {
+"how": "concept",
+"id": "UP1003-CUSA12057_00-PRJMTN0000000000"
+},
+"fantavision": {
+"how": "concept",
+"id": "UP9000-CUSA01724_00-SCUS971050000001"
+},
+"far-changing-tides": {
+"how": "concept",
+"id": "UP2514-PPSA03766_00-FARCHANGINGTIDES"
+},
+"far-cry-3-blood-dragon-classic-edition": {
+"how": "concept",
+"id": "UP0001-CUSA29007_00-FC3BDMASTERPS400"
+},
+"far-cry-3-classic-edition": {
+"how": "concept",
+"id": "UP0001-CUSA10357_00-FARCRY3REMASTER0"
+},
+"far-cry-4": {
+"how": "concept",
+"id": "UP0001-CUSA00496_00-FC4GAMEPS4000001"
+},
+"far-cry-5": {
+"how": "concept",
+"id": "UP0001-CUSA05904_00-FARCRY5GAME00000"
+},
+"far-cry-6": {
+"how": "concept",
+"id": "UP0001-PPSA01876_00-FC6EDSTANDARD000"
+},
+"far-cry-new-dawn": {
+"how": "concept",
+"id": "UP0001-CUSA13917_00-FARCRYBOWMORE000"
+},
+"far-cry-primal": {
+"how": "concept",
+"id": "UP0001-CUSA03352_00-PRIMALGAME000001"
+},
+"farming-simulator-22": {
+"how": "search",
+"id": "UP4399-PPSA02426_00-1548339055872147"
+},
+"farming-simulator-25": {
+"how": "concept",
+"id": "EP4399-PPSA19644_00-FARMSIMULAT25PS5"
+},
+"fate-samurai-remnant": {
+"how": "concept",
+"id": "UP4108-PPSA07421_00-GAME000000000000"
+},
+"fbc-firebreak": {
+"how": "concept",
+"id": "EP5291-PPSA25944_00-064838567952FBCF"
+},
+"fia-european-truck-racing-championship": {
+"how": "concept",
+"id": "UP4008-CUSA14872_00-TRCSIEA000000000"
+},
+"final-fantasy-vii-remake": {
+"how": "search",
+"id": "UP0082-CUSA07211_00-FFVIIREMAKE00000"
+},
+"final-fantasy-vii-remake-intergrade": {
+"how": "concept",
+"id": "UP0082-CUSA07211_00-FFVIIREMAKE00000"
+},
+"final-fantasy-xvi": {
+"how": "concept",
+"id": "UP0082-PPSA10664_00-FF16SIEA00000002"
+},
+"firefighting-simulator-ignite": {
+"how": "concept",
+"id": "EP2430-PPSA17456_00-0206793519245545"
+},
+"first-class-trouble": {
+"how": "search",
+"id": "UP0134-PPSA02560_00-FIRSTCLASSTROUBL"
+},
+"five-nights-at-freddy-s-help-wanted-2": {
+"how": "concept",
+"id": "UP0638-PPSA18886_00-FNAFHELPWANTEDP2"
+},
+"five-nights-at-freddy-s-help-wanted-full-time-edition": {
+"how": "concept",
+"id": "UP0638-CUSA15930_00-FNAFVRHELPWANTED"
+},
+"five-nights-at-freddy-s-security-breach": {
+"how": "search",
+"id": "UP0638-PPSA01797_00-FNAFSECUREBREACH"
+},
+"flintlock-the-siege-of-dawn": {
+"how": "concept",
+"id": "UP7581-PPSA07382_00-FLINTLOCK00PS5US"
+},
+"foamstars": {
+"how": "search",
+"id": "UP0082-PPSA18730_00-FOAMSTARS0000000"
+},
+"for-honor": {
+"how": "concept",
+"id": "UP0001-CUSA05218_00-FHSTAN0000000000"
+},
+"for-the-king": {
+"how": "concept",
+"id": "UP4395-CUSA12956_00-FORTHEKING000001"
+},
+"for-the-king-ii": {
+"how": "search",
+"id": "UP4395-PPSA23088_00-FORTHEKING200000"
+},
+"forbidden-siren": {
+"how": "concept",
+"id": "UP9000-PPSA22947_00-SCUS973550000000"
+},
+"frostpunk-console-edition": {
+"how": "concept",
+"id": "UP4361-CUSA15716_00-FROSTPUNKGAME000"
+},
+"fury-unleashed": {
+"how": "concept",
+"id": "UP2387-CUSA15927_00-FURYUNLEASHED000"
+},
+"g-police": {
+"how": "concept",
+"id": "UP9000-PPSA15806_00-SLUS005440000000"
+},
+"generation-zero": {
+"how": "search",
+"id": "UP5259-CUSA12260_00-GENZEROBASE00000"
+},
+"ghost-of-tsushima-director-s-cut": {
+"how": "concept",
+"id": "UP9000-PPSA05030_00-GHOSTDCPS5PSPLUS"
+},
+"ghost-of-tsushima-legends": {
+"how": "search",
+"id": "UP9000-PPSA02225_00-GHOSTSHIP0000000"
+},
+"ghosthunter": {
+"how": "concept",
+"id": "UP9000-PPSA21974_00-SLUS209930000000"
+},
+"ghostrunner": {
+"how": "search",
+"id": "UP4040-CUSA24170_00-GHOSTRUNNER00000"
+},
+"ghostrunner-2": {
+"how": "search",
+"id": "UP4040-PPSA09911_00-GHOSTRUNNER2US00"
+},
+"ghostwire-tokyo": {
+"how": "search",
+"id": "UP1003-PPSA01337_00-GHOSTWIRETOKYOFG"
+},
+"gigantosaurus-the-game": {
+"how": "concept",
+"id": "UP3824-CUSA16697_00-GIGANTOBASEGAME0"
+},
+"gitaroo-man": {
+"how": "concept",
+"id": "JP0106-PPSA34548_00-GITAROOMAN000000"
+},
+"goat-simulator-3": {
+"how": "search",
+"id": "UP4664-PPSA04159_00-GS3MAINGAMEPACK0"
+},
+"god-of-war": {
+"how": "concept",
+"id": "UP9000-CUSA07408_00-00000000GODOFWAR"
+},
+"god-of-war-iii-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA01623_00-0000GODOFWAR3PS4"
+},
+"god-of-war-ragnarok": {
+"how": "concept",
+"id": "UP9000-CUSA34384_00-GOWRAGNAROK00000"
+},
+"godfall-challenger-edition": {
+"how": "search",
+"id": "UP0292-PPSA05660_00-GODFALLLITE00000"
+},
+"gods-eater-burst": {
+"how": "concept",
+"id": "UP0700-PPSA07715_00-GODEATERBURST000"
+},
+"golf-with-your-friends": {
+"how": "concept",
+"id": "UP4064-CUSA17669_00-GOLFWYFRIENDS000"
+},
+"granblue-fantasy-relink": {
+"how": "concept",
+"id": "UP5460-PPSA06954_00-GBRELINKDGTLSTD1"
+},
+"granblue-fantasy-versus": {
+"how": "search",
+"id": "UP1023-CUSA17197_00-GBVSCGH000000001"
+},
+"granblue-fantasy-versus-rising": {
+"how": "concept",
+"id": "UP5460-PPSA16602_00-GBVSRSTD00000001"
+},
+"grand-ages-medieval": {
+"how": "concept",
+"id": "UP2060-CUSA03182_00-GRNDAGESMEDIEVAL"
+},
+"grandia": {
+"how": "concept",
+"id": "UP8745-CUSA43159_00-0291383562913011"
+},
+"gravity-crash-portable": {
+"how": "name",
+"id": "UP9000-CUSA40479_00-NPUG803210000000"
+},
+"gravity-rush-2": {
+"how": "concept",
+"id": "UP9000-CUSA03694_00-GRAVITYRUSH20000"
+},
+"gravity-rush-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA01130_00-GRAVITYRUSHHD000"
+},
+"greedfall": {
+"how": "search",
+"id": "UP4133-PPSA02982_00-GREEDFALLGOLDEDI"
+},
+"green-hell": {
+"how": "concept",
+"id": "UP6469-CUSA26546_00-2081545448677124"
+},
+"grid-legends": {
+"how": "search",
+"id": "UP0006-PPSA03865_00-GRIDLEGPS5GAME00"
+},
+"gris": {
+"how": "concept",
+"id": "UP3643-CUSA16694_00-GRISPS4SIEA00000"
+},
+"grounded": {
+"how": "search",
+"id": "UP6312-PPSA15547_00-OGUNQUIT00000000"
+},
+"harry-potter-quidditch-champions": {
+"how": "search",
+"id": "UP1018-PPSA05834_00-QUIDDITCH0000000"
+},
+"harvest-moon-back-to-nature": {
+"how": "name",
+"id": "UP1023-CUSA34071_00-3457003887927414"
+},
+"heavenly-bodies": {
+"how": "search",
+"id": "UP8006-CUSA28813_00-1492912303091422"
+},
+"heavy-rain": {
+"how": "concept",
+"id": "UP9000-CUSA02533_00-HRPS400000000001"
+},
+"hell-is-us": {
+"how": "concept",
+"id": "EP6665-PPSA09259_00-HIU0000000000000"
+},
+"hell-let-loose": {
+"how": "concept",
+"id": "UP4064-PPSA02422_00-1775940659903345"
+},
+"helldivers-2": {
+"how": "concept",
+"id": "UP9000-PPSA01413_00-HELLDIVERS200000"
+},
+"hello-neighbor": {
+"how": "name",
+"id": "UP0097-CUSA10963_00-HELLONEIGHBOR4NA"
+},
+"hello-neighbor-2": {
+"how": "search",
+"id": "UP0097-PPSA07425_00-2395303223172491"
+},
+"herc-s-adventures": {
+"how": "name",
+"id": "UP1082-CUSA41355_00-0759221165223042"
+},
+"high-on-life": {
+"how": "search",
+"id": "UP3024-PPSA15388_00-0636789504534087"
+},
+"hogwarts-legacy": {
+"how": "concept",
+"id": "UP1018-CUSA12824_00-HOGWARTSLEGACY01"
+},
+"hollow-knight-voidheart-edition": {
+"how": "name",
+"id": "UP1822-CUSA13632_00-HOLLOWKNIGHT18US"
+},
+"horizon-forbidden-west": {
+"how": "concept",
+"id": "UP9000-CUSA28561_00-FORBIDDENWESTPS4"
+},
+"horizon-zero-dawn-complete-edition": {
+"how": "concept",
+"id": "UP9000-CUSA10237_00-HRZCE00000000000"
+},
+"hot-shots-tennis": {
+"how": "concept",
+"id": "UP9000-CUSA02193_00-SCUS976100000001"
+},
+"hot-wheels-unleashed": {
+"how": "search",
+"id": "UP1981-CUSA25502_00-HWUNLEASHEDFGAME"
+},
+"hot-wheels-unleashed-2-turbocharged": {
+"how": "search",
+"id": "UP1981-PPSA15191_00-HWU2TURBOCHARGED"
+},
+"hotel-transylvania-scary-tale-adventures": {
+"how": "concept",
+"id": "UP3824-PPSA05045_00-0455247049774329"
+},
+"hotline-miami": {
+"how": "concept",
+"id": "UP3643-PPSA09682_00-4803096615716929"
+},
+"hotline-miami-2-wrong-number": {
+"how": "name",
+"id": "UP3643-CUSA00368_00-HOTLINEMIAMI2000"
+},
+"human-fall-flat": {
+"how": "concept",
+"id": "UP4395-PPSA02431_00-HFFGAME000000PS5"
+},
+"humanity": {
+"how": "concept",
+"id": "UP0751-CUSA14150_00-HUMANITYGAME0000"
+},
+"humankind": {
+"how": "concept",
+"id": "UP0177-PPSA06380_00-HUMANKINDNA00000"
+},
+"hungry-shark-world": {
+"how": "concept",
+"id": "UP0001-CUSA12408_00-HSWC0109FGOL7410"
+},
+"hunt-showdown-1896": {
+"how": "search",
+"id": "UP4291-PPSA16358_00-0708166676236847"
+},
+"hunter-s-arena-legends": {
+"how": "search",
+"id": "UP8074-PPSA02691_00-3574855487637021"
+},
+"i-am-bread": {
+"how": "concept",
+"id": "UP4491-CUSA03083_00-IAMBREAD00000001"
+},
+"ice-age-scrat-s-nutty-adventure": {
+"how": "name",
+"id": "UP3824-CUSA10789_00-ICEAGEBASEGAME01"
+},
+"immortals-fenyx-rising": {
+"how": "concept",
+"id": "UP0001-PPSA01507_00-GAME000000000000"
+},
+"immortals-of-aveum": {
+"how": "search",
+"id": "UP0006-PPSA08236_00-ARTEMISGAME00000"
+},
+"indiana-jones-and-the-staff-of-kings": {
+"how": "concept",
+"id": "UP1082-PPSA14388_00-0064394372965033"
+},
+"indigo-prophecy": {
+"how": "concept",
+"id": "UP1642-CUSA04798_00-SLUS211960000001"
+},
+"indika": {
+"how": "concept",
+"id": "UP4361-PPSA16215_00-0000000000INDIKA"
+},
+"infamous-first-light": {
+"how": "concept",
+"id": "UP9000-CUSA00575_00-FIRSTLIGHTSHIP00"
+},
+"injustice-2": {
+"how": "search",
+"id": "UP1018-CUSA05462_00-INJUSTICE2000000"
+},
+"insurgency-sandstorm": {
+"how": "concept",
+"id": "UP4133-PPSA09742_00-INSURGENCYSANDST"
+},
+"it-takes-two": {
+"how": "search",
+"id": "UP0006-PPSA02342_00-ITTAKESTWORETAIL"
+},
+"jak-3": {
+"how": "concept",
+"id": "UP9000-CUSA07841_00-SCUS973300000001"
+},
+"jak-and-daxter-the-lost-frontier": {
+"how": "concept",
+"id": "UP9000-PPSA14325_00-NPUG803300000000"
+},
+"jak-and-daxter-the-precursor-legacy": {
+"how": "name",
+"id": "UP9000-CUSA02522_00-SCUS971240000001"
+},
+"jak-ii": {
+"how": "concept",
+"id": "UP9000-CUSA07840_00-SCUS972650000001"
+},
+"jak-x-combat-racing": {
+"how": "concept",
+"id": "UP9000-CUSA07842_00-SCUS974290000001"
+},
+"jeanne-d-arc": {
+"how": "concept",
+"id": "UP9000-PPSA13995_00-UCUS987000000000"
+},
+"jet-rider": {
+"how": "name",
+"id": "UP9000-CUSA43452_00-SCUS943090000000"
+},
+"jet-rider-2": {
+"how": "concept",
+"id": "UP9000-PPSA17995_00-SCES010450000000"
+},
+"jumanji-the-video-game": {
+"how": "concept",
+"id": "UP3824-CUSA14658_00-JUMANJIBASEGAME0"
+},
+"jumping-flash": {
+"how": "name",
+"id": "UP9000-CUSA32017_00-SCUS941030000000"
+},
+"jurassic-world-evolution-2": {
+"how": "name",
+"id": "UP2514-PPSA03287_00-JWEVOLUTION2AAAA"
+},
+"jusant": {
+"how": "search",
+"id": "UP5898-PPSA10263_00-4289150323068456"
+},
+"just-cause-4": {
+"how": "name",
+"id": "UP0082-CUSA09254_00-JC40000000000000"
+},
+"key-of-heaven": {
+"how": "concept",
+"id": "UP9000-PPSA07536_00-UCUS986230000000"
+},
+"killer-frequency": {
+"how": "concept",
+"id": "UP4064-PPSA09523_00-KILLERFREQUENCY0"
+},
+"killing-floor-2": {
+"how": "concept",
+"id": "UP0115-CUSA02134_00-KFGAME0000000001"
+},
+"killing-floor-3": {
+"how": "search",
+"id": "EP0114-PPSA08427_00-KF3GAME000000001"
+},
+"killzone-liberation": {
+"how": "concept",
+"id": "UP9000-PPSA11141_00-UCUS986460000000"
+},
+"killzone-shadow-fall": {
+"how": "concept",
+"id": "UP9000-CUSA00190_00-KZ4RELEASE000041"
+},
+"kinetica": {
+"how": "concept",
+"id": "UP9000-CUSA01725_00-SCUS971320000001"
+},
+"kingdom-come-deliverance": {
+"how": "concept",
+"id": "EP4062-PPSA28731_00-0405812491993057"
+},
+"kingdom-come-deliverance-ii": {
+"how": "concept",
+"id": "UP2047-PPSA21705_00-KCD2MAINGAMEDSUS"
+},
+"kingdom-new-lands": {
+"how": "concept",
+"id": "UP2320-CUSA10970_00-KINGDOMNEWLANDS0"
+},
+"kingdoms-of-amalur-re-reckoning": {
+"how": "search",
+"id": "UP4389-CUSA17271_00-KOARECKONINGDEUS"
+},
+"knack": {
+"how": "concept",
+"id": "UP9000-CUSA00068_00-KNACK00000000000"
+},
+"kurushi": {
+"how": "concept",
+"id": "UP9000-PPSA06355_00-SCUS941810000000"
+},
+"kurushi-final-mental-blocks": {
+"how": "name",
+"id": "UP9000-CUSA32012_00-SCES020090000000"
+},
+"legacy-of-kain-defiance": {
+"how": "concept",
+"id": "UP8489-PPSA26226_00-0299040093699655"
+},
+"legendary-fishing": {
+"how": "concept",
+"id": "UP0001-CUSA12845_00-LEGENDARYFISHING"
+},
+"lego-2k-drive": {
+"how": "search",
+"id": "UP1001-PPSA04048_00-CROSSGENEDPS4PS5"
+},
+"lego-batman-3-beyond-gotham": {
+"how": "concept",
+"id": "UP1018-CUSA00580_00-LEGOBATMANTHREE0"
+},
+"lego-city-undercover": {
+"how": "concept",
+"id": "UP1018-CUSA06549_00-LEGOCITYUNDERCOV"
+},
+"lego-dc-super-villains": {
+"how": "concept",
+"id": "UP1018-CUSA11542_00-LEGODCVILLAINS00"
+},
+"lego-harry-potter-collection": {
+"how": "search",
+"id": "UP1018-CUSA05954_00-HARRYPOTTER17000"
+},
+"lego-horizon-adventures": {
+"how": "concept",
+"id": "EP9000-PPSA14632_00-LEGOHZNADVENTURE"
+},
+"lego-jurassic-world": {
+"how": "concept",
+"id": "UP1018-CUSA01513_00-LEGOJW0000000001"
+},
+"lego-marvel-s-avengers": {
+"how": "concept",
+"id": "UP1018-CUSA02107_00-LEGOMARVELAVENGE"
+},
+"lego-star-wars-ii-the-original-trilogy": {
+"how": "concept",
+"id": "UP1082-PPSA14300_00-0804842924824650"
+},
+"lego-star-wars-the-skywalker-saga": {
+"how": "search",
+"id": "UP1018-PPSA01864_00-LEGOSWTSS0000000"
+},
+"lego-the-hobbit": {
+"how": "concept",
+"id": "UP1018-CUSA00348_00-LEGOHOBBIT000000"
+},
+"lego-worlds": {
+"how": "concept",
+"id": "UP1018-CUSA02985_00-LEGOWORLDS000001"
+},
+"lies-of-p": {
+"how": "search",
+"id": "UP1685-PPSA10261_00-4396566144501976"
+},
+"life-is-strange-double-exposure": {
+"how": "concept",
+"id": "UP0082-PPSA16105_00-0460099951583879"
+},
+"like-a-dragon-infinite-wealth": {
+"how": "concept",
+"id": "UP0177-PPSA06435_00-LIKEADRAGON80000"
+},
+"like-a-dragon-pirate-yakuza-in-hawaii": {
+"how": "concept",
+"id": "JP0177-PPSA24478_00-MAINGAME00000000"
+},
+"little-big-workshop": {
+"how": "concept",
+"id": "UP0977-CUSA20082_00-LBWBASEGAME00000"
+},
+"little-nightmares-ii": {
+"how": "search",
+"id": "UP0700-PPSA02200_00-LITTLENIGHTS2000"
+},
+"lock-s-quest": {
+"how": "concept",
+"id": "UP4389-CUSA07389_00-LOCKSQUESTUS0001"
+},
+"locoroco-2-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA06091_00-UCUS987310000001"
+},
+"locoroco-midnight-carnival": {
+"how": "concept",
+"id": "UP9000-PPSA06791_00-NPUG803180000000"
+},
+"locoroco-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA06090_00-UCUS986620000001"
+},
+"lonely-mountains-downhill": {
+"how": "concept",
+"id": "UP5180-CUSA15961_00-0000000000000000"
+},
+"lords-of-the-fallen": {
+"how": "search",
+"id": "UP4321-CUSA00369_00-LORDSOFTHEFALLEN"
+},
+"lumines-remastered": {
+"how": "concept",
+"id": "UP0751-CUSA11624_00-LUMINESREMASTERE"
+},
+"mafia-definitive-edition": {
+"how": "search",
+"id": "UP1001-PPSA36393_00-MAFIA1DEPS500000"
+},
+"mafia-ii-definitive-edition": {
+"how": "search",
+"id": "UP1001-CUSA16990_00-MAFIATWOREMASTER"
+},
+"mafia-the-old-country": {
+"how": "concept",
+"id": "UP1001-PPSA14251_00-00000NEROPS5SIEA"
+},
+"magicka-2": {
+"how": "concept",
+"id": "UP4139-CUSA02421_00-MAMA02GP40000003"
+},
+"mahjong": {
+"how": "concept",
+"id": "UP4008-CUSA04962_00-MAHJONG000000000"
+},
+"malicious-fallen": {
+"how": "concept",
+"id": "UP9000-CUSA07611_00-MALICIOUSFUS0001"
+},
+"maneater": {
+"how": "concept",
+"id": "UP0115-CUSA14519_00-MANEATER00000001"
+},
+"maquette": {
+"how": "search",
+"id": "UP2470-CUSA24478_00-MAQUETTESIEA0000"
+},
+"marvel-s-guardians-of-the-galaxy": {
+"how": "concept",
+"id": "UP0082-PPSA01748_00-DXM0000000000001"
+},
+"marvel-s-spider-man-2": {
+"how": "concept",
+"id": "UP9000-PPSA03016_00-MARVELSPIDERMAN2"
+},
+"marvel-s-spider-man-game-of-the-year-edition": {
+"how": "title",
+"id": "UP9000-CUSA02299_00-MARVELSSPIDERMAN"
+},
+"marvel-s-spider-man-miles-morales": {
+"how": "concept",
+"id": "UP9000-PPSA01411_00-MARVELSSMMORALES"
+},
+"mass-effect-legendary-edition": {
+"how": "search",
+"id": "UP0006-CUSA19500_00-METR000000000000"
+},
+"matterfall": {
+"how": "concept",
+"id": "UP9000-CUSA07765_00-MATTERFALLUS0001"
+},
+"medievil": {
+"how": "concept",
+"id": "UP9000-CUSA11227_00-MEDIEVILHD000001"
+},
+"medievil-2": {
+"how": "concept",
+"id": "UP9000-PPSA19048_00-SCUS945640000000"
+},
+"medievil-ps1": {
+"how": "concept",
+"id": "UP9000-PPSA15811_00-SCUS942270000000"
+},
+"medievil-resurrection": {
+"how": "concept",
+"id": "UP9000-PPSA07550_00-UCUS986200000000"
+},
+"meet-your-maker": {
+"how": "search",
+"id": "UP4939-PPSA05722_00-MEETYOURMAKER000"
+},
+"mega-man-x-command-mission": {
+"how": "concept",
+"id": "UP0102-PPSA38464_00-CLASSICMXCM00001"
+},
+"megadimension-neptunia-vii": {
+"how": "concept",
+"id": "UP0031-CUSA03133_00-GAME000000000000"
+},
+"melty-blood-type-lumina": {
+"how": "concept",
+"id": "UP2772-CUSA27480_00-MBTL000000000000"
+},
+"metal-eden": {
+"how": "concept",
+"id": "EP4062-PPSA16211_00-METALEDENPS5SIEE"
+},
+"metro-2033-redux": {
+"how": "concept",
+"id": "UP2047-CUSA00623_00-M33REDUXDIGITAL1"
+},
+"metro-exodus": {
+"how": "concept",
+"id": "UP2047-PPSA02395_00-METROEXODUS0GEN9"
+},
+"metro-last-light-redux": {
+"how": "concept",
+"id": "EP4062-PPSA38240_00-METROLLR000PS5WW"
+},
+"metro-redux": {
+"how": "concept",
+"id": "EP4062-PPSA40653_00-METRORDXGEN9BDLE"
+},
+"mighty-morphin-power-rangers-rita-s-rewind": {
+"how": "concept",
+"id": "UP7818-CUSA45165_00-0153621143952723"
+},
+"minecraft-dungeons": {
+"how": "search",
+"id": "UP4433-CUSA18779_00-DUNGEONSPS400000"
+},
+"minecraft-legends": {
+"how": "search",
+"id": "UP4433-PPSA05509_00-8852642893808980"
+},
+"mlb-the-show-24": {
+"how": "search",
+"id": "UP9000-CUSA43942_00-MLBTHESHOW24SHIP"
+},
+"mlb-the-show-26": {
+"how": "search",
+"id": "UP9000-PPSA30630_00-MLBTHESHOW26SHIP"
+},
+"monopoly-2024": {
+"how": "concept",
+"id": "EP0001-PPSA17419_00-GAME000000000000"
+},
+"monopoly-madness": {
+"how": "concept",
+"id": "UP0001-CUSA26329_00-MONOPOLYGAME0000"
+},
+"monster-energy-supercross-25": {
+"how": "concept",
+"id": "EP4356-PPSA20435_00-SUPERCROSS25GAME"
+},
+"monster-hunter-rise": {
+"how": "search",
+"id": "UP0102-PPSA08033_00-FULLGAME00000001"
+},
+"monster-hunter-stories": {
+"how": "concept",
+"id": "UP0102-CUSA43543_00-FULLGAME00000001"
+},
+"monster-hunter-stories-2-wings-of-ruin": {
+"how": "concept",
+"id": "UP0102-CUSA43546_00-FULLGAME00000001"
+},
+"monster-jam-showdown": {
+"how": "concept",
+"id": "UP1981-PPSA16160_00-MONSTERJAMGAME00"
+},
+"monster-train": {
+"how": "concept",
+"id": "UP1050-PPSA21237_00-0150826995025525"
+},
+"monster-train-2": {
+"how": "name",
+"id": "EP8909-PPSA25758_00-0047300101977880"
+},
+"monster-truck-championship": {
+"how": "concept",
+"id": "UP4008-CUSA18665_00-MTC0SIEA00000000"
+},
+"moonlighter": {
+"how": "concept",
+"id": "UP4361-CUSA10164_00-0000000000000001"
+},
+"mordhau": {
+"how": "concept",
+"id": "UP6686-CUSA42180_00-0640934531538601"
+},
+"mortal-kombat-1": {
+"how": "concept",
+"id": "UP1018-PPSA07570_00-MKONE00000000000"
+},
+"mortal-kombat-x": {
+"how": "search",
+"id": "UP1018-CUSA00967_00-MORTALKOMBATX000"
+},
+"mortal-shell": {
+"how": "search",
+"id": "UP3639-CUSA16364_00-0000000000000001"
+},
+"motogp-26": {
+"how": "concept",
+"id": "EP4356-PPSA32557_00-MOTOGP26FULLGAME"
+},
+"mount-blade-warband": {
+"how": "concept",
+"id": "UP1468-CUSA04045_00-0000000000000000"
+},
+"mr-driller": {
+"how": "concept",
+"id": "UP0700-PPSA07719_00-MRDRILLER0000000"
+},
+"mr-moskeeto": {
+"how": "concept",
+"id": "UP9000-PPSA22948_00-SLUS203750000000"
+},
+"my-friend-peppa-pig": {
+"how": "concept",
+"id": "UP3824-PPSA03705_00-8652666117318371"
+},
+"my-hero-one-s-justice-2": {
+"how": "search",
+"id": "UP0700-CUSA15929_00-HEROGAME00000000"
+},
+"mycopunk": {
+"how": "concept",
+"id": "UP3643-PPSA36332_00-0420289286760563"
+},
+"myst-ps1": {
+"how": "concept",
+"id": "UP0922-PPSA17121_00-SCUS946020000000"
+},
+"mystic-pillars-x-kantara": {
+"how": "concept",
+"id": "JP8033-PPSA17923_00-0217731891666937"
+},
+"naruto-to-boruto-shinobi-striker": {
+"how": "search",
+"id": "UP0700-CUSA08789_00-SHINOBISTRIKER01"
+},
+"nba-2k25": {
+"how": "search",
+"id": "UP1001-PPSA22120_00-NBA2K25DELUXE000"
+},
+"need-for-speed-heat": {
+"how": "search",
+"id": "UP0006-CUSA15081_00-NEEDFORSPEED2020"
+},
+"need-for-speed-hot-pursuit-remastered": {
+"how": "search",
+"id": "UP0006-CUSA23264_00-NEEDFORSPEEDHPR0"
+},
+"need-for-speed-unbound": {
+"how": "search",
+"id": "UP0006-PPSA01716_00-NEEDFORSPEED2022"
+},
+"neon-white": {
+"how": "search",
+"id": "UP2470-PPSA09864_00-NEONWHITESIEA000"
+},
+"neva": {
+"how": "concept",
+"id": "UP3643-PPSA16785_00-0524521320023310"
+},
+"nickelodeon-all-star-brawl": {
+"how": "search",
+"id": "UP0283-PPSA02279_00-5063066328046533"
+},
+"nickelodeon-all-star-brawl-2": {
+"how": "search",
+"id": "UP0283-PPSA16744_00-NALLSTARBRAWLTWO"
+},
+"nine-sols": {
+"how": "search",
+"id": "JP4443-PPSA25414_00-0905368681809535"
+},
+"ninja-gaiden-ragebound": {
+"how": "concept",
+"id": "EP1470-PPSA28002_00-NINJAGAIDENRBPS5"
+},
+"nioh": {
+"how": "concept",
+"id": "UP9000-CUSA07113_00-NIOH000000000000"
+},
+"nioh-2": {
+"how": "search",
+"id": "UP9000-CUSA15532_00-NIOH2NA000000000"
+},
+"no-heroes-allowed": {
+"how": "concept",
+"id": "UP9000-PPSA07556_00-NPUG804600000000"
+},
+"no-more-heroes-3": {
+"how": "concept",
+"id": "UP1023-PPSA07576_00-NOMOREHEROES3002"
+},
+"nobody-saves-the-world": {
+"how": "search",
+"id": "UP2045-PPSA03332_00-6824837102800807"
+},
+"nobunaga-s-ambition-taishi": {
+"how": "concept",
+"id": "UP4108-CUSA12058_00-HDDBOOT000000001"
+},
+"observer-system-redux": {
+"how": "concept",
+"id": "UP4176-PPSA02118_00-8840415776217330"
+},
+"oddballers": {
+"how": "concept",
+"id": "UP0001-CUSA29140_00-GAME000000000000"
+},
+"oddworld-abe-s-exoddus": {
+"how": "concept",
+"id": "UP4134-PPSA07921_00-2212383801625379"
+},
+"oddworld-abe-s-oddysee": {
+"how": "concept",
+"id": "UP4134-PPSA07919_00-1473768658870460"
+},
+"oddworld-new-n-tasty": {
+"how": "concept",
+"id": "UP4134-CUSA00329_00-ONNTGAME00000001"
+},
+"oddworld-soulstorm-enhanced-edition": {
+"how": "concept",
+"id": "UP4134-CUSA08126_00-OWSOULSTORM00001"
+},
+"okage-shadow-king": {
+"how": "concept",
+"id": "UP9000-CUSA02199_00-SCUS971290000001"
+},
+"olliolli-world": {
+"how": "search",
+"id": "UP4581-PPSA02304_00-OLLIOLLIWORLD000"
+},
+"omega-quintet": {
+"how": "concept",
+"id": "UP0031-CUSA01915_00-GAMEOMEGAQUINTET"
+},
+"onimusha-dawn-of-dreams": {
+"how": "concept",
+"id": "UP0102-PPSA38272_00-CLASSICONIMUSHA0"
+},
+"operation-tango": {
+"how": "search",
+"id": "UP1495-PPSA03243_00-7342236139216396"
+},
+"orcs-must-die-3": {
+"how": "concept",
+"id": "UP2184-PPSA05755_00-ORCSMUSTDIE3PS5V"
+},
+"outcast-second-contact": {
+"how": "concept",
+"id": "UP4008-CUSA07476_00-OUTCAST000000000"
+},
+"outlast-2": {
+"how": "concept",
+"id": "UP2113-CUSA06623_00-OUTLAST200000000"
+},
+"overcooked-all-you-can-eat": {
+"how": "concept",
+"id": "UP4064-PPSA01529_00-4759077947287005"
+},
+"overpass": {
+"how": "concept",
+"id": "UP4008-CUSA15507_00-OPSIEA0000000000"
+},
+"overpass-2": {
+"how": "concept",
+"id": "UP6665-PPSA09850_00-OP20000000000000"
+},
+"pac-man-world-re-pac": {
+"how": "search",
+"id": "UP0700-PPSA06399_00-PACMANWORLDRE008"
+},
+"pacific-drive": {
+"how": "concept",
+"id": "UP6850-PPSA10965_00-00000000000PS5US"
+},
+"parappa-the-rapper-2": {
+"how": "concept",
+"id": "UP9000-CUSA01555_00-SCUS971670000001"
+},
+"patapon-2-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA07321_00-UCES011770000001"
+},
+"patapon-3": {
+"how": "concept",
+"id": "UP9000-PPSA14322_00-UCUS987510000000"
+},
+"patapon-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA06171_00-UCUS987110000001"
+},
+"pathfinder-wrath-of-the-righteous-enhanced-edition": {
+"how": "concept",
+"id": "UP6007-PPSA15869_00-0598507980022830"
+},
+"paw-patrol-grand-prix": {
+"how": "concept",
+"id": "UP3824-PPSA05520_00-PAWRACER00000003"
+},
+"paw-patrol-mighty-pups-save-adventure-bay": {
+"how": "concept",
+"id": "UP3824-PPSA08026_00-7603130782011854"
+},
+"paw-patrol-on-a-roll": {
+"how": "concept",
+"id": "UP3824-CUSA10445_00-PP10000000000000"
+},
+"paw-patrol-the-movie-adventure-city-calls": {
+"how": "concept",
+"id": "UP3824-PPSA08024_00-3138616344796179"
+},
+"paw-patrol-world": {
+"how": "concept",
+"id": "UP3824-PPSA09189_00-0884984015825227"
+},
+"payday-3": {
+"how": "search",
+"id": "UP8268-PPSA14410_00-PAYDAY3FULLGAME0"
+},
+"persona-5-royal": {
+"how": "concept",
+"id": "UP0177-PPSA05109_00-P5RGAME000000000"
+},
+"persona-5-royal-ultimate-edition": {
+"how": "title",
+"id": "UP0177-CUSA17416_00-PERSONA5R0000000"
+},
+"persona-5-strikers": {
+"how": "search",
+"id": "UP0177-CUSA19640_00-BSTUBCUSA1964000"
+},
+"pga-tour-2k21": {
+"how": "search",
+"id": "UP1001-CUSA16832_00-00000PGATOUR2K21"
+},
+"pga-tour-2k23": {
+"how": "search",
+"id": "UP1001-PPSA04390_00-PGATOUR2K23TWED0"
+},
+"pga-tour-2k25": {
+"how": "search",
+"id": "UP1001-PPSA17952_00-PGATOUR2K25GBL00"
+},
+"phogs": {
+"how": "concept",
+"id": "UP2680-CUSA20207_00-PHOGS000000000US"
+},
+"pile-up-box-by-box": {
+"how": "concept",
+"id": "UP0977-CUSA20360_00-9781553436378311"
+},
+"pinball-heroes": {
+"how": "name",
+"id": "UP9000-CUSA33617_00-0000000000000000"
+},
+"pj-masks-heroes-of-the-night": {
+"how": "concept",
+"id": "UP3824-PPSA04038_00-2121734462208482"
+},
+"planet-coaster-2": {
+"how": "concept",
+"id": "EP2377-PPSA19633_00-PLANETCOASTER200"
+},
+"planet-coaster-console-edition": {
+"how": "search",
+"id": "UP2514-PPSA01736_00-PLANETCOASTER000"
+},
+"planet-zoo": {
+"how": "concept",
+"id": "UP2514-PPSA18027_00-PLANETZOOOOOOOOO"
+},
+"plants-vs-zombies-battle-for-neighborville": {
+"how": "search",
+"id": "UP0006-CUSA10863_00-PVZGW3BASEGAME00"
+},
+"plateup": {
+"how": "concept",
+"id": "UP5634-PPSA14231_00-0599385207460473"
+},
+"poker-club": {
+"how": "concept",
+"id": "UP2070-PPSA01960_00-1496629838153595"
+},
+"police-simulator-patrol-officers": {
+"how": "concept",
+"id": "UP2565-PPSA05830_00-6357358955359147"
+},
+"poppy-playtime-chapter-1": {
+"how": "concept",
+"id": "UP8103-CUSA45274_00-0799394522461623"
+},
+"poppy-playtime-chapter-2": {
+"how": "concept",
+"id": "UP8103-CUSA47693_00-0734550977773698"
+},
+"power-rangers-battle-for-the-grid": {
+"how": "concept",
+"id": "UP4827-CUSA15145_00-BATTLEFORTHEGRID"
+},
+"powerwash-simulator": {
+"how": "search",
+"id": "UP0082-CUSA29983_00-6013009181005724"
+},
+"predator-hunting-grounds": {
+"how": "search",
+"id": "UP3095-PPSA24179_00-PREDATORHUNTGAME"
+},
+"prey": {
+"how": "concept",
+"id": "UP1003-CUSA04493_00-PREYPS4FULLGAME1"
+},
+"primal": {
+"how": "concept",
+"id": "UP9000-CUSA02035_00-SCUS971420000001"
+},
+"prince-of-persia-the-lost-crown": {
+"how": "concept",
+"id": "UP0001-PPSA10067_00-MEMSTDED00000000"
+},
+"prison-architect": {
+"how": "concept",
+"id": "UP4415-CUSA03481_00-PRISONARCHITECT0"
+},
+"psi-ops-the-mindgate-conspiracy": {
+"how": "concept",
+"id": "UP1018-PPSA31935_00-PS2EMU00PSIOPSMC"
+},
+"psychonauts-2": {
+"how": "search",
+"id": "UP6312-CUSA27145_00-PSYCHONAUTS2SIEA"
+},
+"pure-pool": {
+"how": "concept",
+"id": "UP2070-CUSA00328_00-UPUREPOOL0000001"
+},
+"pursuit-force": {
+"how": "concept",
+"id": "UP9000-PPSA10609_00-UCUS986400000000"
+},
+"pursuit-force-extreme-justice": {
+"how": "name",
+"id": "UP9000-CUSA34853_00-UCUS987030000000"
+},
+"r-type-dimensions-ex": {
+"how": "concept",
+"id": "UP2038-CUSA14355_00-RTYPEDIMENSIONSA"
+},
+"r4-ridge-racer-type-4": {
+"how": "concept",
+"id": "UP0700-PPSA07699_00-SLUS007970000000"
+},
+"rabbids-invasion": {
+"how": "concept",
+"id": "UP0001-CUSA01225_00-RABBIDSINVASION1"
+},
+"rabbids-party-of-legends": {
+"how": "concept",
+"id": "UP0001-CUSA27237_00-GAME000000000000"
+},
+"rage-2": {
+"how": "concept",
+"id": "UP1003-CUSA10339_00-RAGE02FULLGAME00"
+},
+"rain-world": {
+"how": "concept",
+"id": "UP0151-CUSA04196_00-RAINWORLD0000000"
+},
+"rainbow-moon": {
+"how": "concept",
+"id": "UP2005-CUSA03443_00-RAINBOWMOON00001"
+},
+"raji-an-ancient-epic": {
+"how": "name",
+"id": "UP5729-CUSA20607_00-RAJIANANCIENTEPI"
+},
+"rally-cross": {
+"how": "concept",
+"id": "UP9000-PPSA14448_00-SCUS943080000000"
+},
+"ratchet-clank-rift-apart": {
+"how": "concept",
+"id": "UP9000-PPSA01473_00-RATCHETCLANKRIFT"
+},
+"ratchet-clank-size-matters": {
+"how": "concept",
+"id": "UP9000-PPSA14431_00-UCUS986330000000"
+},
+"rayman-legends": {
+"how": "concept",
+"id": "UP0001-CUSA00069_00-RAYMANLEGENDS001"
+},
+"readyset-heroes": {
+"how": "concept",
+"id": "UP9000-CUSA15404_00-G2PGTINMAN000001"
+},
+"rebel-galaxy": {
+"how": "concept",
+"id": "UP0224-CUSA02381_00-REBELGALAXY00000"
+},
+"remnant-from-the-ashes": {
+"how": "search",
+"id": "UP1980-CUSA10507_00-REMNANT000000001"
+},
+"resident-evil-2-ps1": {
+"how": "concept",
+"id": "UP0102-PPSA07813_00-CLASSICRE2000001"
+},
+"resident-evil-3-nemesis": {
+"how": "concept",
+"id": "UP0102-PPSA07815_00-CLASSICRE3000001"
+},
+"resident-evil-director-s-cut": {
+"how": "name",
+"id": "UP0102-CUSA33877_00-CLASSICREDC00001"
+},
+"resident-evil-village": {
+"how": "concept",
+"id": "UP0102-PPSA01556_00-VILLAGEFULLGAMEX"
+},
+"resistance-retribution": {
+"how": "concept",
+"id": "UP9000-PPSA06788_00-UCUS986680000000"
+},
+"resogun": {
+"how": "concept",
+"id": "UP9000-CUSA00038_00-RESOGUN000000002"
+},
+"return-to-monkey-island": {
+"how": "concept",
+"id": "UP3643-PPSA10122_00-RTMIPS5SIEA00000"
+},
+"returnal": {
+"how": "concept",
+"id": "UP9000-PPSA01284_00-RETURNALGAME0001"
+},
+"riders-republic": {
+"how": "concept",
+"id": "UP0001-PPSA01374_00-MADGAMESCEA00000"
+},
+"ridge-racer": {
+"how": "concept",
+"id": "UP0700-PPSA31372_00-SCUS943000000000"
+},
+"ridge-racer-2": {
+"how": "concept",
+"id": "UP0700-PPSA07695_00-RIDGERACER200000"
+},
+"rise-of-the-kasai": {
+"how": "concept",
+"id": "UP9000-CUSA01730_00-SCUS974160000001"
+},
+"rise-of-the-ronin": {
+"how": "concept",
+"id": "UP9000-PPSA04539_00-RONINFULLGAME001"
+},
+"rise-of-the-tomb-raider-20-year-celebration": {
+"how": "concept",
+"id": "UP0082-CUSA05794_00-RISEOFTOMBRAIDER"
+},
+"risk-urban-assault": {
+"how": "concept",
+"id": "UP0001-CUSA02108_00-RISKGAMEPS400004"
+},
+"riven-ps1": {
+"how": "concept",
+"id": "UP0922-PPSA17122_00-SLUS005350000000"
+},
+"robocop-rogue-city": {
+"how": "search",
+"id": "UP6665-PPSA05060_00-ROB0000000000000"
+},
+"rogue-galaxy": {
+"how": "concept",
+"id": "UP9000-CUSA02195_00-SCUS974900000001"
+},
+"roguebook": {
+"how": "concept",
+"id": "UP4008-CUSA24282_00-RBK0000000000000"
+},
+"rollercoaster-tycoon-3-complete-edition": {
+"how": "concept",
+"id": "UP0182-PPSA26698_00-RCT3COMPLETE0001"
+},
+"rollerdrome": {
+"how": "search",
+"id": "UP4581-CUSA34253_00-ROLLERDROME00000"
+},
+"rugby-25": {
+"how": "concept",
+"id": "EP6665-PPSA16349_00-R250000000000000"
+},
+"rune-factory-4-special": {
+"how": "concept",
+"id": "UP1023-CUSA27918_00-RUNEFACTORY4SP00"
+},
+"runescape-dragonwilds": {
+"how": "concept",
+"id": "EP5300-PPSA34114_00-0779566544583078"
+},
+"s-t-a-l-k-e-r-legends-of-the-zone-trilogy": {
+"how": "concept",
+"id": "UB0046-PPSA24602_00-0388055963388374"
+},
+"sable": {
+"how": "search",
+"id": "UP2320-PPSA01569_00-SABLETHEGAMENAP5"
+},
+"sackboy-a-big-adventure": {
+"how": "concept",
+"id": "UP9000-PPSA01289_00-SACKBOYADVENTURE"
+},
+"saints-row": {
+"how": "search",
+"id": "UP2047-PPSA02813_00-SAINTSROW00PS5US"
+},
+"sakuna-of-rice-and-ruin": {
+"how": "concept",
+"id": "UP1023-CUSA09130_00-SAKUNA0000000000"
+},
+"salt-and-sacrifice": {
+"how": "concept",
+"id": "UP0613-PPSA04293_00-6980832032208657"
+},
+"samurai-warriors-5": {
+"how": "concept",
+"id": "UP4108-CUSA24099_00-ORIGINGAME000000"
+},
+"season-a-letter-to-the-future": {
+"how": "concept",
+"id": "UP3901-PPSA02856_00-SEASONGAMEPS5NA0"
+},
+"secret-agent-clank": {
+"how": "concept",
+"id": "UP9000-PPSA14319_00-UCUS986970000000"
+},
+"secret-neighbor": {
+"how": "concept",
+"id": "UP0097-CUSA25164_00-1498554604360333"
+},
+"serious-sam-collection": {
+"how": "concept",
+"id": "UP3643-CUSA08218_00-0000000000000SSC"
+},
+"session-skate-sim": {
+"how": "concept",
+"id": "UP6665-PPSA06511_00-SSSG000000000000"
+},
+"shadow-of-the-beast": {
+"how": "concept",
+"id": "UP9000-CUSA02871_00-SHADOWOFBEAST0US"
+},
+"shadow-of-the-colossus": {
+"how": "concept",
+"id": "UP9000-CUSA08034_00-SOTC0000000000US"
+},
+"shadow-of-the-tomb-raider": {
+"how": "concept",
+"id": "UP0082-CUSA10938_00-SHADOWTOMBRAIDER"
+},
+"shadow-warrior-2": {
+"how": "concept",
+"id": "UP3643-CUSA05617_00-SHADOWWARRIOR200"
+},
+"sifu": {
+"how": "search",
+"id": "UP2703-PPSA05132_00-4856299050197748"
+},
+"signalis": {
+"how": "search",
+"id": "UP3864-CUSA34422_00-SIGNALIS0000004A"
+},
+"skate-story": {
+"how": "concept",
+"id": "UP3643-PPSA28801_00-0903988917779220"
+},
+"skul-the-hero-slayer": {
+"how": "search",
+"id": "UP1685-CUSA27428_00-1090290200025958"
+},
+"skull-and-bones": {
+"how": "concept",
+"id": "UP0001-PPSA02202_00-GAME000000000000"
+},
+"skygunner": {
+"how": "concept",
+"id": "UP9000-PPSA23535_00-SLUS203840000000"
+},
+"slay-the-spire": {
+"how": "search",
+"id": "UP3864-CUSA15289_00-SLAYTHESPIREGAME"
+},
+"slime-rancher-2": {
+"how": "search",
+"id": "UP2293-PPSA20152_00-0019683213812595"
+},
+"slitterhead": {
+"how": "concept",
+"id": "UP7515-PPSA21951_00-0340824062504240"
+},
+"sly-2-band-of-thieves": {
+"how": "concept",
+"id": "UP9000-PPSA22287_00-SCUS973160000000"
+},
+"sly-3-honour-among-thieves": {
+"how": "concept",
+"id": "UP9000-PPSA22288_00-SCUS974640000000"
+},
+"sly-raccoon": {
+"how": "concept",
+"id": "UP9000-PPSA21300_00-SCUS971980000000"
+},
+"sniper-elite-4": {
+"how": "concept",
+"id": "UP4363-CUSA04220_00-SNIPERELITE40000"
+},
+"sniper-elite-5": {
+"how": "concept",
+"id": "UP4363-PPSA01685_00-SNIPERELITE50000"
+},
+"sniper-elite-resistance": {
+"how": "concept",
+"id": "UP4363-PPSA17232_00-SNIPERELITERES00"
+},
+"snow-bros-wonderland": {
+"how": "concept",
+"id": "UP6026-PPSA25703_00-SNOWBROSWL000000"
+},
+"somerville": {
+"how": "concept",
+"id": "UP6659-PPSA16663_00-0205179158808650"
+},
+"sonic-colors-ultimate": {
+"how": "search",
+"id": "UP0177-CUSA19345_00-SONICCOLORSULTIM"
+},
+"sonic-x-shadow-generations": {
+"how": "concept",
+"id": "UP0177-PPSA17597_00-SONICXSHADOWGENE"
+},
+"soulcalibur-iii": {
+"how": "concept",
+"id": "UP0700-PPSA31911_00-SLUS212160000000"
+},
+"south-park-the-fractured-but-whole": {
+"how": "concept",
+"id": "UP0001-CUSA04311_00-SOUTHPARKTFBW000"
+},
+"south-park-the-stick-of-truth": {
+"how": "concept",
+"id": "UP0001-CUSA04768_00-SOUTHPARKTSOT001"
+},
+"space-engineers": {
+"how": "concept",
+"id": "UP6922-PPSA08252_00-1309870747195329"
+},
+"space-hulk-deathwing-enhanced-edition": {
+"how": "concept",
+"id": "UP4133-CUSA08982_00-SPACEHULKDEATHWI"
+},
+"space-junkies": {
+"how": "concept",
+"id": "UP0001-CUSA14074_00-SPACEJUNKIESGAME"
+},
+"spongebob-squarepants-battle-for-bikini-bottom-rehydrated": {
+"how": "search",
+"id": "UP4389-CUSA14898_00-SPONGEBOBBFBBEU0"
+},
+"spongebob-squarepants-the-cosmic-shake": {
+"how": "search",
+"id": "UP4389-PPSA16526_00-THECOSMICSHAKPS5"
+},
+"star-wars-bounty-hunter": {
+"how": "concept",
+"id": "UP1082-CUSA03472_00-SLUS204200000001"
+},
+"star-wars-demolition": {
+"how": "name",
+"id": "UP1082-CUSA33310_00-9257364461708370"
+},
+"star-wars-episode-i-the-phantom-menace": {
+"how": "concept",
+"id": "UP1082-PPSA07336_00-6684300313937060"
+},
+"star-wars-jedi-fallen-order": {
+"how": "search",
+"id": "UP0006-PPSA02198_00-RESPAWNSWBIRDDOG"
+},
+"star-wars-jedi-starfighter": {
+"how": "concept",
+"id": "UP1082-CUSA03473_00-SLUS202930000001"
+},
+"star-wars-outlaws": {
+"how": "concept",
+"id": "UP0001-PPSA08261_00-GAME000000000000"
+},
+"star-wars-racer-revenge": {
+"how": "concept",
+"id": "UP1082-CUSA03474_00-SLUS202680000001"
+},
+"star-wars-rebel-assault-ii-the-hidden-empire": {
+"how": "concept",
+"id": "UP1082-PPSA07366_00-5997104624035590"
+},
+"star-wars-squadrons": {
+"how": "search",
+"id": "UP0006-CUSA15080_00-STARWARSQUADRONS"
+},
+"star-wars-the-clone-wars": {
+"how": "concept",
+"id": "UP1082-PPSA21985_00-0384550355606536"
+},
+"stardew-valley": {
+"how": "search",
+"id": "UP2456-CUSA06840_00-STARDEW00000SIEA"
+},
+"starlink-battle-for-atlas": {
+"how": "concept",
+"id": "UP0001-CUSA06979_00-STARLINKBFADIGIT"
+},
+"steelrising": {
+"how": "search",
+"id": "UP6665-PPSA05064_00-STR0000000000000"
+},
+"steep": {
+"how": "concept",
+"id": "UP0001-CUSA05489_00-STEEPSCEA0000000"
+},
+"stellaris-console-edition": {
+"how": "name",
+"id": "UP4139-CUSA07740_00-STARTEREDITION00"
+},
+"stick-fight-the-game": {
+"how": "concept",
+"id": "UP3456-CUSA11952_00-STICKFIGHTGAME00"
+},
+"still-wakes-the-deep": {
+"how": "concept",
+"id": "UP7076-PPSA07906_00-STILLWAKES00DEEP"
+},
+"story-of-seasons-a-wonderful-life": {
+"how": "concept",
+"id": "UP1023-PPSA11540_00-WONDERFULLIFE000"
+},
+"story-of-seasons-friends-of-mineral-town": {
+"how": "concept",
+"id": "UP1023-CUSA26005_00-0000000000000000"
+},
+"story-of-seasons-pioneers-of-olive-town": {
+"how": "concept",
+"id": "UP1023-CUSA31885_00-ZERO000000000000"
+},
+"stranded-deep": {
+"how": "concept",
+"id": "UP4968-CUSA18449_00-STRANDEDDEEPSIEA"
+},
+"stray": {
+"how": "search",
+"id": "UP2470-PPSA02100_00-STRAYSIEA0000000"
+},
+"street-fighter-v": {
+"how": "name",
+"id": "UP0102-CUSA01200_00-SF5FULLGAME00000"
+},
+"streets-of-rage-4": {
+"how": "search",
+"id": "UP1482-CUSA16237_00-00STREETSOFRAGE4"
+},
+"strider": {
+"how": "concept",
+"id": "UP0102-CUSA00057_00-STRUSHG4TRIAL001"
+},
+"subnautica-below-zero": {
+"how": "search",
+"id": "UP5245-PPSA02456_00-BELOWZERSUB38637"
+},
+"suicide-squad-kill-the-justice-league": {
+"how": "search",
+"id": "UP1018-PPSA02182_00-SUICIDESQUADKTJL"
+},
+"summoner": {
+"how": "concept",
+"id": "UP4389-PPSA23124_00-EMUPS2SUMMONER00"
+},
+"super-stardust-portable": {
+"how": "concept",
+"id": "UP9000-PPSA07135_00-NPUG802210000000"
+},
+"superhot": {
+"how": "search",
+"id": "UP2613-CUSA09030_00-USSUPERHOTGAME00"
+},
+"surgeon-simulator-a-e-anniversary-edition": {
+"how": "concept",
+"id": "UP4491-CUSA01037_00-SURGEONSIM000001"
+},
+"surviving-the-aftermath": {
+"how": "concept",
+"id": "UP4139-CUSA15501_00-STA0000000000000"
+},
+"sword-art-online-fractured-daydream": {
+"how": "search",
+"id": "UP0700-PPSA06569_00-SWORDARTONLINE07"
+},
+"sword-of-the-sea": {
+"how": "concept",
+"id": "EP0292-PPSA25344_00-0946238103518617"
+},
+"syberia-the-world-before": {
+"how": "concept",
+"id": "UP1475-PPSA02777_00-SYBERIA4PS5000US"
+},
+"synduality-echo-of-ada": {
+"how": "search",
+"id": "UP0700-PPSA07141_00-SYNDUALITYADA000"
+},
+"syphon-filter": {
+"how": "concept",
+"id": "UP9000-PPSA06322_00-SCUS942400000000"
+},
+"syphon-filter-2": {
+"how": "concept",
+"id": "UP9000-PPSA06695_00-SCUS944510000000"
+},
+"syphon-filter-3": {
+"how": "concept",
+"id": "UP9000-PPSA09693_00-SCUS946400000000"
+},
+"syphon-filter-dark-mirror": {
+"how": "name",
+"id": "UP9000-CUSA32633_00-UCUS986410000000"
+},
+"syphon-filter-logan-s-shadow": {
+"how": "name",
+"id": "UP9000-CUSA32630_00-UCUS986060000000"
+},
+"tails-noir": {
+"how": "concept",
+"id": "UP2320-PPSA03217_00-BACKBONEOPS5SIEA"
+},
+"tails-of-iron": {
+"how": "search",
+"id": "UP6965-PPSA03999_00-9404507830690008"
+},
+"tales-of-arise-beyond-the-dawn-edition": {
+"how": "concept",
+"id": "UP0700-PPSA02794_00-BTDEDITION000000"
+},
+"team-sonic-racing": {
+"how": "search",
+"id": "UP0177-CUSA10998_00-TEAMSONICRACING1"
+},
+"tearaway-unfolded": {
+"how": "concept",
+"id": "UP9000-CUSA01607_00-TEARAWAYUNFOLDED"
+},
+"teenage-mutant-ninja-turtles-the-cowabunga-collection": {
+"how": "search",
+"id": "UP0101-PPSA04489_00-TMNTCOWABUNGAXXX"
+},
+"tekken-2": {
+"how": "concept",
+"id": "UP0700-PPSA07703_00-TEKKEN2000000000"
+},
+"tekken-3": {
+"how": "concept",
+"id": "UP0700-PPSA31291_00-TEKKEN3000000000"
+},
+"tekken-6": {
+"how": "name",
+"id": "UP0700-CUSA33754_00-TEKKEN6000000000"
+},
+"tekken-dark-resurrection": {
+"how": "concept",
+"id": "UP0700-PPSA31371_00-ULUS101390000000"
+},
+"temtem": {
+"how": "search",
+"id": "UP3864-PPSA01800_00-TEMTEM000000000A"
+},
+"tennis-world-tour-2": {
+"how": "concept",
+"id": "UP4008-CUSA23446_00-TWT2SIEADELUXEED"
+},
+"terraria": {
+"how": "concept",
+"id": "UP4040-CUSA00740_00-TERRARIA00000001"
+},
+"test-drive-unlimited-solar-crown": {
+"how": "concept",
+"id": "EP6665-PPSA05965_00-TDUSC00000000000"
+},
+"tetris-effect-connected": {
+"how": "concept",
+"id": "UP0751-CUSA13594_00-TETRISEFFECT0000"
+},
+"the-callisto-protocol": {
+"how": "search",
+"id": "UP5082-CUSA27372_00-4596305568280539"
+},
+"the-casting-of-frank-stone": {
+"how": "concept",
+"id": "UP4939-PPSA16163_00-0802015519316336"
+},
+"the-crew-2": {
+"how": "concept",
+"id": "UP0001-CUSA08600_00-THECREW2SCEA0000"
+},
+"the-crew-motorfest": {
+"how": "concept",
+"id": "UP0001-PPSA02838_00-THECREWMHEADLINE"
+},
+"the-dark-pictures-anthology-man-of-medan": {
+"how": "search",
+"id": "UP0700-PPSA06489_00-SMGDARKPICTURESA"
+},
+"the-elder-scrolls-online": {
+"how": "title",
+"id": "UP1003-CUSA00132_00-MASEFULL00000000"
+},
+"the-elder-scrolls-v-skyrim-special-edition": {
+"how": "concept",
+"id": "UP1003-PPSA03746_00-SKY10ANNIVERSARY"
+},
+"the-evil-within-2": {
+"how": "concept",
+"id": "UP1003-CUSA06166_00-PRJGDN0000000000"
+},
+"the-exit-8": {
+"how": "concept",
+"id": "JP0122-PPSA23276_00-0712963327800940"
+},
+"the-forgotten-city": {
+"how": "concept",
+"id": "UP1309-PPSA03026_00-THEFORGOTTENCITY"
+},
+"the-gardens-between": {
+"how": "concept",
+"id": "UP4266-PPSA04579_00-GARDENSBETWEEN00"
+},
+"the-invincible": {
+"how": "concept",
+"id": "UP6520-PPSA06425_00-8440883895336757"
+},
+"the-king-of-fighters-xv": {
+"how": "search",
+"id": "UP0576-PPSA02213_00-PS5KOF15USUE0000"
+},
+"the-last-guardian": {
+"how": "concept",
+"id": "UP9000-CUSA03627_00-LASTGUARDIANUS00"
+},
+"the-last-of-us-left-behind": {
+"how": "concept",
+"id": "UP9000-CUSA00553_00-THELASTOFUS00000"
+},
+"the-last-of-us-part-i": {
+"how": "concept",
+"id": "UP9000-PPSA03396_00-THELASTOFUSPART1"
+},
+"the-last-of-us-part-ii-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA07820_00-THELASTOFUSPART2"
+},
+"the-last-of-us-remastered": {
+"how": "concept",
+"id": "UP9000-CUSA00552_00-THELASTOFUS00000"
+},
+"the-legend-of-dragoon": {
+"how": "concept",
+"id": "UP9000-PPSA06702_00-SCUS944910000000"
+},
+"the-lego-movie-videogame": {
+"how": "concept",
+"id": "UP1018-CUSA00084_00-LEGOMOVIE0000000"
+},
+"the-lego-ninjago-movie-video-game": {
+"how": "concept",
+"id": "UP1018-CUSA07739_00-LEGONINJAGOMOVIE"
+},
+"the-long-dark": {
+"how": "name",
+"id": "UP2982-CUSA08624_00-TLDRKFULLGAMEPS4"
+},
+"the-lord-of-the-rings-return-to-moria": {
+"how": "concept",
+"id": "UP7583-PPSA16617_00-0214089695784057"
+},
+"the-mark-of-kri": {
+"how": "concept",
+"id": "UP9000-CUSA01729_00-SCUS971400000001"
+},
+"the-midnight-walk": {
+"how": "concept",
+"id": "EP2907-PPSA24864_00-0657719756865376"
+},
+"the-outlast-trials": {
+"how": "search",
+"id": "UP2113-PPSA05003_00-2441492154131447"
+},
+"the-pedestrian": {
+"how": "concept",
+"id": "UP2373-PPSA02408_00-THEPEDESTRIAN001"
+},
+"the-persistence": {
+"how": "search",
+"id": "UP3536-PPSA01916_00-PERSISTENCEX2020"
+},
+"the-raven-remastered": {
+"how": "concept",
+"id": "UP4389-CUSA08957_00-THERAVENUS000001"
+},
+"the-rogue-prince-of-persia": {
+"how": "concept",
+"id": "EP0001-PPSA28155_00-ROGUEPOPWWR00000"
+},
+"the-settlers-new-allies": {
+"how": "concept",
+"id": "UP0001-CUSA18990_00-UBISOFTSETTLERSR"
+},
+"the-stanley-parable-ultra-deluxe": {
+"how": "search",
+"id": "UP3613-PPSA06654_00-6644681382731206"
+},
+"the-surge": {
+"how": "concept",
+"id": "UP4133-CUSA04733_00-00000000THESURGE"
+},
+"the-surge-2": {
+"how": "concept",
+"id": "UP4133-CUSA12564_00-0000000THESURGE2"
+},
+"the-technomancer": {
+"how": "concept",
+"id": "UP4133-CUSA03803_00-THETECHNOMANCER0"
+},
+"the-texas-chain-saw-massacre": {
+"how": "search",
+"id": "UP2165-PPSA05317_00-1173579898314038"
+},
+"the-thaumaturge": {
+"how": "concept",
+"id": "EP4361-PPSA13245_00-THETHAUMATURGE00"
+},
+"the-witch-and-the-hundred-knight-revival-edition": {
+"how": "concept",
+"id": "UP1063-CUSA02799_00-TWATHKREVIVAL100"
+},
+"thehunter-call-of-the-wild": {
+"how": "concept",
+"id": "UP3501-CUSA08661_00-THCOTWBASE000000"
+},
+"thief": {
+"how": "concept",
+"id": "UP0082-CUSA00252_00-B000000000000261"
+},
+"this-war-of-mine-final-cut": {
+"how": "concept",
+"id": "UP4361-PPSA05103_00-TWOMFINALCUT0001"
+},
+"thrillville": {
+"how": "concept",
+"id": "UP1082-PPSA14358_00-0724668029168071"
+},
+"thrillville-off-the-rails": {
+"how": "concept",
+"id": "UP1082-PPSA14360_00-0645898243839752"
+},
+"thymesia": {
+"how": "concept",
+"id": "UP4064-PPSA05214_00-0984199900323554"
+},
+"time-crisis": {
+"how": "concept",
+"id": "UP0700-PPSA32510_00-SLUS004050000000"
+},
+"timesplitters-future-perfect": {
+"how": "concept",
+"id": "EP4062-PPSA23799_00-TIMESPLITTERSONE"
+},
+"tin-hearts": {
+"how": "concept",
+"id": "UP4382-PPSA03080_00-TINHEARTS0000000"
+},
+"tiny-tina-s-assault-on-dragon-keep-a-wonderlands-one-shot-adventure": {
+"how": "search",
+"id": "UP1001-CUSA30035_00-000PAWPAWSIEAPS4"
+},
+"toem": {
+"how": "search",
+"id": "UP6990-PPSA04354_00-0801952478920400"
+},
+"tom-clancy-s-ghost-recon-breakpoint": {
+"how": "concept",
+"id": "UP0001-CUSA14405_00-TGTDLXEDITION000"
+},
+"tom-clancy-s-ghost-recon-wildlands": {
+"how": "concept",
+"id": "UP0001-CUSA02902_00-GRWNCSANORMAL000"
+},
+"tom-clancy-s-rainbow-six-extraction": {
+"how": "concept",
+"id": "UP0001-PPSA01518_00-STANDARDEDITION0"
+},
+"tom-clancy-s-rainbow-six-siege-elite-edition": {
+"how": "concept",
+"id": "UP0001-PPSA01396_00-RB6SIEGEELITEY10"
+},
+"tom-clancy-s-the-division": {
+"how": "concept",
+"id": "UP0001-CUSA01810_00-THEDIVISION00001"
+},
+"tom-clancy-s-the-division-2": {
+"how": "title",
+"id": "UP0001-CUSA12639_00-WLKEDITION000000"
+},
+"tomb-raider-anniversary": {
+"how": "concept",
+"id": "UP8489-PPSA27718_00-0618689374962365"
+},
+"tomb-raider-definitive-edition": {
+"how": "concept",
+"id": "UP0082-CUSA00107_00-000000TOMBRAIDER"
+},
+"tomb-raider-iv-vi-remastered": {
+"how": "name",
+"id": "UP1032-PPSA18154_00-TOMBRAIDER456225"
+},
+"tomb-raider-legend": {
+"how": "concept",
+"id": "UP8489-PPSA22453_00-0217126708396262"
+},
+"tony-hawk-s-pro-skater-1-2": {
+"how": "search",
+"id": "UP0002-CUSA17922_00-TH12RSTANDARD001"
+},
+"totally-accurate-battle-simulator": {
+"how": "search",
+"id": "UP3456-PPSA06081_00-7423111174326993"
+},
+"totally-reliable-delivery-service": {
+"how": "concept",
+"id": "UB0821-PPSA28854_00-TOTALLYRELIABLE1"
+},
+"townsmen-a-kingdom-rebuilt": {
+"how": "concept",
+"id": "UP0977-CUSA15705_00-TAKRBASEGAMEUS00"
+},
+"trackmania-turbo": {
+"how": "concept",
+"id": "UP0001-CUSA03008_00-TRACKMANIA001000"
+},
+"train-sim-world-5": {
+"how": "title",
+"id": "EP2866-PPSA23364_00-TSW5DUTCHEDITION"
+},
+"transference": {
+"how": "concept",
+"id": "UP0001-CUSA09609_00-TRANSFERENCE0000"
+},
+"trek-to-yomi": {
+"how": "search",
+"id": "UP3643-PPSA02628_00-1990133284463875"
+},
+"trepang2": {
+"how": "concept",
+"id": "UP4064-PPSA15350_00-TREPANG200000000"
+},
+"trials-fusion": {
+"how": "concept",
+"id": "UP0001-CUSA00304_00-TRIALSFUSION0001"
+},
+"trials-of-the-blood-dragon": {
+"how": "concept",
+"id": "UP0001-CUSA04198_00-TRIALSBDGAME1234"
+},
+"trials-rising": {
+"how": "concept",
+"id": "UP0001-CUSA09338_00-TWT0001110001110"
+},
+"tribes-of-midgard": {
+"how": "search",
+"id": "UP0292-PPSA01410_00-TRIBESOFMIDGARD0"
+},
+"tricky-towers": {
+"how": "concept",
+"id": "UP0999-CUSA05186_00-0TRICKYTOWERSPS4"
+},
+"trine-4-the-nightmare-prince": {
+"how": "concept",
+"id": "UP4029-CUSA10755_00-TRINE4NIGHTMARE0"
+},
+"tron-run-r": {
+"how": "concept",
+"id": "UP1082-CUSA02346_00-TRONESCAPEXXXXXX"
+},
+"tropico-5": {
+"how": "concept",
+"id": "UP2060-CUSA01216_00-00000000TROPICO5"
+},
+"tunic": {
+"how": "search",
+"id": "UP0406-PPSA03054_00-3390974934506823"
+},
+"twisted-metal": {
+"how": "concept",
+"id": "UP9000-PPSA16427_00-SCUS943040000000"
+},
+"twisted-metal-4": {
+"how": "concept",
+"id": "UP9000-PPSA27839_00-0000000000000000"
+},
+"twisted-metal-iii": {
+"how": "concept",
+"id": "UP9000-PPSA27837_00-0000000000000000"
+},
+"twisted-metal-world-tour": {
+"how": "concept",
+"id": "UP9000-PPSA16429_00-SCUS943060000000"
+},
+"two-point-campus": {
+"how": "concept",
+"id": "UP0177-PPSA03645_00-CAMPUSNA00000000"
+},
+"two-point-hospital-jumbo-edition": {
+"how": "concept",
+"id": "UP0177-CUSA16081_00-8982731268567377"
+},
+"two-point-museum": {
+"how": "concept",
+"id": "EP0177-PPSA19769_00-TWOPOINTMUSEUM00"
+},
+"ufc-4": {
+"how": "search",
+"id": "UP0006-CUSA14204_00-EASPORTSUFC4GAME"
+},
+"ultros": {
+"how": "search",
+"id": "UP6779-PPSA16280_00-ULTROS00000PS5US"
+},
+"umamusume-pretty-derby-party-dash": {
+"how": "concept",
+"id": "UP5460-CUSA43179_00-UMAMUSUMEUS10000"
+},
+"uncharted-the-lost-legacy": {
+"how": "concept",
+"id": "UP9000-CUSA00341_00-UNCHARTED0000000"
+},
+"uncharted-the-nathan-drake-collection": {
+"how": "concept",
+"id": "UP9000-CUSA02320_00-UNCHARTEDTRILOGY"
+},
+"under-the-waves": {
+"how": "concept",
+"id": "UP1642-PPSA08056_00-SUB0000000000001"
+},
+"undertale": {
+"how": "concept",
+"id": "UP3893-CUSA08801_00-TFSHVCUTPS400084"
+},
+"undisputed": {
+"how": "search",
+"id": "UP2047-PPSA21915_00-UNDISPUTEDPS5NA1"
+},
+"uno": {
+"how": "concept",
+"id": "UP0001-PPSA15317_00-UBSFTUNOSTANDARD"
+},
+"until-dawn-2015": {
+"how": "concept",
+"id": "UP9000-CUSA00359_00-UNTILDAWN0000001"
+},
+"until-dawn-2024-remake": {
+"how": "concept",
+"id": "EP9000-PPSA15421_00-FULLGAME00000001"
+},
+"untitled-goose-game": {
+"how": "concept",
+"id": "UP3971-CUSA23079_00-HONKHONKHONKHONK"
+},
+"v-rising": {
+"how": "concept",
+"id": "UP0779-PPSA16263_00-0000000000000001"
+},
+"valiant-hearts-the-great-war": {
+"how": "concept",
+"id": "UP0001-CUSA00478_00-VALIANTHEARTS001"
+},
+"vampire-survivors": {
+"how": "concept",
+"id": "EB0324-PPSA21703_00-0027916840515656"
+},
+"vampyr": {
+"how": "concept",
+"id": "UP4133-CUSA03293_00-000000VAMPYRGAME"
+},
+"venba": {
+"how": "concept",
+"id": "UP7535-PPSA13225_00-0504102613892231"
+},
+"viewfinder": {
+"how": "search",
+"id": "UP5180-CUSA36828_00-VIEWFINDER0004US"
+},
+"vikings-wolves-of-midgard": {
+"how": "concept",
+"id": "UP2060-CUSA05041_00-VIKINGSWOLVESOFM"
+},
+"virtua-fighter-5-ultimate-showdown": {
+"how": "search",
+"id": "UP0177-CUSA27065_00-9558212560709500"
+},
+"war-of-the-monsters": {
+"how": "name",
+"id": "UP9000-CUSA01554_00-SCUS971970000001"
+},
+"warhammer-40-000-boltgun": {
+"how": "search",
+"id": "UP4133-PPSA07248_00-000000000BOLTGUN"
+},
+"warhammer-40-000-darktide": {
+"how": "search",
+"id": "EP4122-PPSA21255_00-0888672453602469"
+},
+"warhammer-40-000-space-marine-2": {
+"how": "concept",
+"id": "UP4133-PPSA04452_00-SPACEMARINESII00"
+},
+"warhammer-chaosbane-slayer-edition": {
+"how": "concept",
+"id": "UP4008-CUSA13072_00-WHCBSIEA00000000"
+},
+"warhammer-vermintide-2": {
+"how": "concept",
+"id": "UP4122-CUSA13595_00-VERMINTIDE2000US"
+},
+"warriors-abyss": {
+"how": "concept",
+"id": "UP4108-PPSA25843_00-WARRIORSABYSS000"
+},
+"watch-dogs": {
+"how": "concept",
+"id": "UP0001-CUSA00021_00-WATCHDOGS0000000"
+},
+"watch-dogs-2": {
+"how": "concept",
+"id": "UP0001-CUSA04459_00-WD2FULLGAME00000"
+},
+"watch-dogs-legion": {
+"how": "concept",
+"id": "UP0001-PPSA01487_00-ORWFULLGAME00000"
+},
+"weird-west": {
+"how": "search",
+"id": "UP3643-CUSA17598_00-WEIRDWESTPS4US00"
+},
+"werewolf-the-apocalypse-earthblood": {
+"how": "concept",
+"id": "UP4008-CUSA16865_00-WTASIEA000000000"
+},
+"werewolves-within": {
+"how": "concept",
+"id": "UP0001-CUSA05323_00-WEREWOLVSWTHIN01"
+},
+"west-of-dead": {
+"how": "concept",
+"id": "UP2320-CUSA16084_00-WESTOFDEAD000000"
+},
+"wheel-of-fortune": {
+"how": "concept",
+"id": "UP0001-CUSA09059_00-WHEELOFFORTUNE01"
+},
+"wild-arms": {
+"how": "concept",
+"id": "UP9000-PPSA06349_00-SCUS946080000000"
+},
+"wild-arms-2": {
+"how": "concept",
+"id": "UP9000-PPSA08698_00-SCUS944840000000"
+},
+"wild-arms-3": {
+"how": "concept",
+"id": "UP9000-CUSA02197_00-SCUS972030000001"
+},
+"wild-arms-4": {
+"how": "concept",
+"id": "UP9000-PPSA23536_00-SLUS212920000000"
+},
+"wizard-with-a-gun": {
+"how": "concept",
+"id": "UP3643-PPSA06416_00-7992194873723757"
+},
+"wo-long-fallen-dynasty": {
+"how": "concept",
+"id": "UP4108-PPSA08772_00-WOLONG0000000000"
+},
+"wobbly-life": {
+"how": "search",
+"id": "UP7742-PPSA29413_00-0632159817352246"
+},
+"wolfenstein-ii-the-new-colossus": {
+"how": "concept",
+"id": "UP1003-CUSA07384_00-COLOSSUSFULLGAME"
+},
+"wolfenstein-the-new-order": {
+"how": "concept",
+"id": "UP1003-CUSA00314_00-WOLFENSTEIN00001"
+},
+"wolfenstein-the-old-blood": {
+"how": "concept",
+"id": "UP1003-CUSA01540_00-WOLFENSTEINBLOOD"
+},
+"wolfenstein-youngblood": {
+"how": "concept",
+"id": "UP1003-CUSA13084_00-YNGBLD0000000000"
+},
+"world-war-z-aftermath": {
+"how": "concept",
+"id": "UP6856-PPSA05424_00-WWZGAME000000PS5"
+},
+"worms": {
+"how": "concept",
+"id": "UP4064-CUSA33244_00-SLUS003360000000"
+},
+"worms-armageddon": {
+"how": "concept",
+"id": "UP4064-CUSA33246_00-SLUS008880000000"
+},
+"worms-pinball": {
+"how": "concept",
+"id": "UP4064-PPSA16239_00-0865341241660737"
+},
+"worms-rumble": {
+"how": "search",
+"id": "UP4064-PPSA01527_00-6386505284144437"
+},
+"worms-w-m-d": {
+"how": "concept",
+"id": "UP4064-CUSA04047_00-WORMSWMD00000000"
+},
+"worms-world-party": {
+"how": "concept",
+"id": "UP4064-CUSA33248_00-SLUS014480000000"
+},
+"wrc-generations": {
+"how": "concept",
+"id": "UP6665-PPSA07580_00-WRCG000000000000"
+},
+"wreckfest": {
+"how": "search",
+"id": "UP4389-CUSA08548_00-WRECKFESTUS00001"
+},
+"wuchang-fallen-feathers": {
+"how": "search",
+"id": "UP4040-PPSA09518_00-WUCHANGPS5000000"
+},
+"wwe-2k-battlegrounds": {
+"how": "search",
+"id": "UP1001-CUSA16767_00-WWEBATTLEGROUNDS"
+},
+"wwe-2k24": {
+"how": "search",
+"id": "UP1001-CUSA43271_00-000000000WWE2K24"
+},
+"wwe-2k26": {
+"how": "concept",
+"id": "UP1001-PPSA34299_00-WWE2K26KINGEDITN"
+},
+"xcom-2": {
+"how": "concept",
+"id": "UP1001-CUSA04552_00-XCOM200000000000"
+},
+"yakuza-like-a-dragon": {
+"how": "search",
+"id": "UP0177-PPSA02383_00-LIKEADRAGON00000"
+},
+"you-suck-at-parking": {
+"how": "name",
+"id": "UP6287-CUSA35932_00-6081053478221039"
+},
+"ys-ix-monstrum-nox": {
+"how": "concept",
+"id": "UP1063-CUSA20414_00-YSIXMONSTRUMNOX0"
+},
+"ys-viii-lacrimosa-of-dana": {
+"how": "concept",
+"id": "UP1063-CUSA08565_00-YSVIIIGAME000000"
+},
+"zombi": {
+"how": "concept",
+"id": "UP0001-CUSA01886_00-ZUNEXTPS4PORT001"
+},
+"zombie-army-4-dead-war": {
+"how": "concept",
+"id": "UP4363-CUSA12583_00-ZOMBIEARMY400000"
+}
+}
+}
