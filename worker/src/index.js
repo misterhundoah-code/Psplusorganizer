@@ -22,6 +22,7 @@
 // a code derived from the account id (not the id itself), and are only ever published as totals.
 
 import { parseStoreUrl, parseStorePage } from "./store.js";
+import PRICE_ID_LIST from "../../data/price-ids.json";
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -229,8 +230,8 @@ async function community(env, ctx) {
 /* ---------------- Prices from PlatPrices ----------------
    One game at a time, when someone opens its pop-up, which is how PlatPrices' free plan is meant to be used
    (1,000 requests a month, 250 a day). The key is the PLATPRICES_KEY secret.
-   - Only games listed in the site's data/price-ids.json (wall id to PlatPrices id) can be looked up, so nobody can
-     use this route to read anything else from PlatPrices.
+   - Only games listed in data/price-ids.json (wall id to PlatPrices id, built into the Worker when it's deployed)
+     can be looked up, so nobody can use this route to read anything else from PlatPrices.
    - Each price is kept in D1 (the prices table), shared by every visitor, and counts as fresh for 3 days, or until
      the sale it shows has ended.
    - At most PRICE_CALLS_PER_DAY fresh lookups a day (28, so at most about 870 a month). Past that, visitors get the
@@ -238,7 +239,6 @@ async function community(env, ctx) {
    - Any sale seen is noted in price_log for the predictor.
    Their condition: every price shown carries a "Price via PlatPrices" link. */
 
-const PRICE_IDS = "https://wallofpsplus.com/data/price-ids.json";
 const PRICE_CALLS_PER_DAY = 28;
 const PRICE_FRESH = 3 * 86400;
 const SANE = (n) => Number.isInteger(n) && n >= 0 && n < 1_000_000;   // they use -1 and 8388607 for "no price"
@@ -255,20 +255,14 @@ async function price(url, env, ctx) {
   const saleOver = kept && kept.u && kept.u < today;
   if (kept && now - row.fetched < PRICE_FRESH && !saleOver) return send({ ...kept, at: row.fetched });
   const stale = () => kept ? send({ ...kept, at: row.fetched }) : send({ none: "later" }, 600);
-  if (!env.PLATPRICES_KEY) return stale();
-
-  let ids;
-  try {
-    const r = await fetch(PRICE_IDS, { cf: { cacheTtl: 3600, cacheEverything: true } });
-    ids = r.ok ? await r.json() : {};
-  } catch { ids = {}; }
-  const ppid = ids[id];
-  if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: Object.keys(ids).length ? "unlisted" : "later" }, 600);
+  const ppid = PRICE_ID_LIST[id];
+  if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: "unlisted" }, 3600);
+  if (!env.PLATPRICES_KEY) return kept ? stale() : send({ none: "no_key" }, 60);
 
   // today's allowance: claim one lookup, or give the last price we have
   const day = await env.DB.prepare("INSERT INTO price_calls (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n")
     .bind(today).first();
-  if (!day || day.n > PRICE_CALLS_PER_DAY) return stale();
+  if (!day || day.n > PRICE_CALLS_PER_DAY) return kept ? stale() : send({ none: "daily_limit" }, 600);
 
   let r, body;
   try {
@@ -276,11 +270,11 @@ async function price(url, env, ctx) {
       headers: { "X-API-Key": env.PLATPRICES_KEY, "Accept": "application/json", "User-Agent": "wallofpsplus.com" },
     });
     body = await r.json();
-  } catch { return stale(); }
+  } catch { return kept ? stale() : send({ none: "unreachable" }, 60); }
   const g = r.ok && body && body.data;
   let out;
   if (r.status === 404 || (g && !SANE(g.BasePrice))) out = { none: "no_price" };
-  else if (!g) return stale();   // e.g. PlatPrices is out of requests: keep what we have
+  else if (!g) return kept ? stale() : send({ none: "platprices_" + r.status }, 60);   // e.g. out of requests: keep what we have
   else {
     const m = /\/game\/([^/?#]+)/.exec(g.PlatPricesURL || "");
     const disc = g.DiscPerc > 0;

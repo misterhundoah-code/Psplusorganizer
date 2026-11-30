@@ -5,9 +5,6 @@
   "name": "psplus-sorter-api",
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",
-  // Lets the Worker read the site's own files (data/price-ids.json) at wallofpsplus.com. Without it, a fetch from one
-  // Worker to another on the same account is refused (error 1042).
-  "compatibility_flags": ["global_fetch_strictly_public"],
   "vars": {
     // Sites allowed to call this API, comma-separated, no trailing slash.
     "ALLOWED_ORIGINS": "https://wallofpsplus.com,https://www.wallofpsplus.com,https://misterhundoah-code.github.io",
