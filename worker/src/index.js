@@ -15,6 +15,7 @@
 //   POST /api/votes/put       {uid, auth, votes:{gameId:{m,r}}}  replace your community votes (opt-in)
 //   POST /api/votes/delete    {uid, auth}            withdraw them
 //   GET  /api/community       -> totals per game, only for games with enough votes
+//   GET  /api/price?id=gameId -> that game's US PlayStation Store price, from PlatPrices
 //
 // Community votes are separate from the encrypted blob and only exist for people who tick
 // "add my ratings to the community scores". They hold a mark and a star rating per game, under
@@ -45,6 +46,7 @@ export default {
       if (url.pathname === "/api/health" && request.method === "GET") res = json({ ok: true });
       else if (url.pathname === "/api/store" && request.method === "GET") res = await storeLookup(url, ctx);
       else if (url.pathname === "/api/community" && request.method === "GET") res = await community(env, ctx);
+      else if (url.pathname === "/api/price" && request.method === "GET") res = await price(url, env, ctx);
       else if (request.method === "POST" && url.pathname.startsWith("/api/")) {
         const body = await readJson(request);
         if (!body) res = json({ error: "bad_request" }, 400);
@@ -222,6 +224,84 @@ async function community(env, ctx) {
     { "Cache-Control": "public, max-age=1800" });
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
+}
+
+/* ---------------- Prices from PlatPrices ----------------
+   One game at a time, when someone opens its pop-up, which is how PlatPrices' free plan is meant to be used
+   (1,000 requests a month, 250 a day). The key is the PLATPRICES_KEY secret.
+   - Only games listed in the site's data/price-ids.json (wall id to PlatPrices id) can be looked up, so nobody can
+     use this route to read anything else from PlatPrices.
+   - Each price is kept in D1 (the prices table), shared by every visitor, and counts as fresh for 3 days, or until
+     the sale it shows has ended.
+   - At most PRICE_CALLS_PER_DAY fresh lookups a day (28, so at most about 870 a month). Past that, visitors get the
+     last price we have, with the date it was checked, and nothing new is asked for until tomorrow (UTC).
+   - Any sale seen is noted in price_log for the predictor.
+   Their condition: every price shown carries a "Price via PlatPrices" link. */
+
+const PRICE_IDS = "https://wallofpsplus.com/data/price-ids.json";
+const PRICE_CALLS_PER_DAY = 28;
+const PRICE_FRESH = 3 * 86400;
+const SANE = (n) => Number.isInteger(n) && n >= 0 && n < 1_000_000;   // they use -1 and 8388607 for "no price"
+
+async function price(url, env, ctx) {
+  const id = url.searchParams.get("id") || "";
+  if (!GAME_ID.test(id)) return json({ error: "bad_id" }, 400);
+  if (!env.DB) return json({ error: "not_set_up" }, 503);
+  const now = Math.floor(Date.now() / 1000), today = new Date().toISOString().slice(0, 10);
+  const send = (obj, maxAge = 3600) => json(obj, 200, { "Cache-Control": "public, max-age=" + maxAge });
+
+  const row = await env.DB.prepare("SELECT data, fetched FROM prices WHERE game = ?").bind(id).first();
+  const kept = row ? JSON.parse(row.data) : null;
+  const saleOver = kept && kept.u && kept.u < today;
+  if (kept && now - row.fetched < PRICE_FRESH && !saleOver) return send({ ...kept, at: row.fetched });
+  const stale = () => kept ? send({ ...kept, at: row.fetched }) : send({ none: "later" }, 600);
+  if (!env.PLATPRICES_KEY) return stale();
+
+  let ids;
+  try {
+    const r = await fetch(PRICE_IDS, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    ids = r.ok ? await r.json() : {};
+  } catch { ids = {}; }
+  const ppid = ids[id];
+  if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: "unlisted" }, 21600);
+
+  // today's allowance: claim one lookup, or give the last price we have
+  const day = await env.DB.prepare("INSERT INTO price_calls (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n")
+    .bind(today).first();
+  if (!day || day.n > PRICE_CALLS_PER_DAY) return stale();
+
+  let r, body;
+  try {
+    r = await fetch("https://platprices.com/api/v2/games/" + ppid + "?region=us", {
+      headers: { "X-API-Key": env.PLATPRICES_KEY, "Accept": "application/json", "User-Agent": "wallofpsplus.com" },
+    });
+    body = await r.json();
+  } catch { return stale(); }
+  const g = r.ok && body && body.data;
+  let out;
+  if (r.status === 404 || (g && !SANE(g.BasePrice))) out = { none: "no_price" };
+  else if (!g) return stale();   // e.g. PlatPrices is out of requests: keep what we have
+  else {
+    const m = /\/game\/([^/?#]+)/.exec(g.PlatPricesURL || "");
+    const disc = g.DiscPerc > 0;
+    out = {
+      b: g.BasePrice, s: SANE(g.SalePrice) ? g.SalePrice : null, p: SANE(g.PlusPrice) ? g.PlusPrice : null, d: g.DiscPerc || 0,
+      lo: SANE(g.LowestEverPrice) ? g.LowestEverPrice : null, lp: SANE(g.LowestEverPlusPrice) ? g.LowestEverPlusPrice : null,
+      u: disc && g.DiscountedUntil ? String(g.DiscountedUntil).slice(0, 10) : null,
+      pp: m ? m[1] : String(g.PPID || ""), cur: g.PriceCurrency || "USD",
+    };
+    if (disc) {
+      const seen = String(g.LastDiscounted || "").slice(0, 10) || today;
+      ctx.waitUntil(env.DB.prepare("INSERT OR IGNORE INTO price_log (game, seen, disc, sale, plus, until) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, seen, out.d, out.s, out.p, out.u).run().catch(() => {}));
+    }
+  }
+  ctx.waitUntil(env.DB.batch([
+    env.DB.prepare("INSERT INTO prices (game, data, fetched) VALUES (?, ?, ?) ON CONFLICT(game) DO UPDATE SET data = excluded.data, fetched = excluded.fetched")
+      .bind(id, JSON.stringify(out), now),
+    env.DB.prepare("DELETE FROM price_calls WHERE day < ?").bind(new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)),
+  ]).catch(() => {}));
+  return send({ ...out, at: now });
 }
 
 /* ---------------- PlayStation Store lookup ---------------- */

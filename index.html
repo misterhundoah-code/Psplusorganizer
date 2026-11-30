@@ -1145,7 +1145,7 @@ dialog.dlgbox#madedlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh 
     <!-- guides:end -->
 
   <footer>
-    <div><b>Where the numbers come from.</b> Game Catalogue: Sony's PlayStation Plus feed (October 2026 snapshot), updated by hand with the October and November 2026 additions and removals. Which games show for your country comes from Sony's own Game Catalogue and Classics lists for that country, checked twice a week; Sony publishes none for Brazil, so Brazil uses the Latin American list. Monthly games: every PS4 and PS5 monthly game in North America, from the November 2013 PS4 launch to October 2022 as listed by the PlayStation Fandom wiki, and the Essential line-ups from November 2022 to November 2026 as reported by Game Rant, Insider Gaming and Beebom. PS3 and PS Vita monthly games aren't included. A game offered twice shows its most recent month. Many older monthly games no longer have Metascores or completion times here, and a few have been delisted from the store. Critic scores: OpenCritic scores come from <a href="https://opencritic.com/" rel="noopener">OpenCritic</a>, through its API, and are refreshed monthly. US PlayStation Store prices come from <a href="https://platprices.com/" rel="noopener">PlatPrices</a>, through its API, and are refreshed weekly. Metacritic: Metascores collected July 2026, with about 150 gaps checked on metacritic.com on 16 November 2026. Completion times: HowLongToBeat averages collected March 2026.</div>
+    <div><b>Where the numbers come from.</b> Game Catalogue: Sony's PlayStation Plus feed (October 2026 snapshot), updated by hand with the October and November 2026 additions and removals. Which games show for your country comes from Sony's own Game Catalogue and Classics lists for that country, checked twice a week; Sony publishes none for Brazil, so Brazil uses the Latin American list. Monthly games: every PS4 and PS5 monthly game in North America, from the November 2013 PS4 launch to October 2022 as listed by the PlayStation Fandom wiki, and the Essential line-ups from November 2022 to November 2026 as reported by Game Rant, Insider Gaming and Beebom. PS3 and PS Vita monthly games aren't included. A game offered twice shows its most recent month. Many older monthly games no longer have Metascores or completion times here, and a few have been delisted from the store. Critic scores: OpenCritic scores come from <a href="https://opencritic.com/" rel="noopener">OpenCritic</a>, through its API, and are refreshed monthly. US PlayStation Store prices come from <a href="https://platprices.com/" rel="noopener">PlatPrices</a>, looked up through its API when you open a game. Metacritic: Metascores collected July 2026, with about 150 gaps checked on metacritic.com on 16 November 2026. Completion times: HowLongToBeat averages collected March 2026.</div>
     <div><b>How "Priority for me" works.</b> It starts from a game's Metascore (68 when there is none) and moves it up or down by as much as about 20 points according to your taste. Taste comes from the styles and lengths of the games you have marked: a 5-star rating counts strongly for those styles, 3 stars is neutral, 1 star and Bounced count against, and Want and Not interested count a little. The small number beside the score is how far your taste moved it. It switches on once you have rated or bounced off three games, and it is a rough guide based on broad style tags, so treat it as a nudge.</div>
     <div><b>Classics.</b> Sony's Premium Classics list for your country: PS1, PS2 and PSP games, PS4 remasters and two arcade fighters. <b>PS3 streaming.</b> Sony doesn't publish a list of the PS3 games Premium streams, so the 328 here come from Thumbsticks' list of the Classics Catalog, cross-checked against PlayStation Universe's (19 November 2026). That's the US and Canadian line-up: 67 of them aren't offered elsewhere and are hidden outside the US and Canada, and countries whose top tier is Deluxe rather than Premium (such as Brazil, Mexico and Australia) get no PS3 streaming at all. The line-up changes from time to time, so check the console before you count on one. Metacritic reviewed few PS1-era games, so many Classics have no Metascore, and some scores are for another platform's release. Times are HowLongToBeat averages for the original release.</div>
     <div><b>Games you add.</b> A game you add carries only what you enter, or what its PlayStation Store page shows if you paste the link (title, platforms, genres and release year). Added games have no Metascore, are never recommended back to you, and are saved with your marks.</div>
@@ -2155,12 +2155,14 @@ function loadOC(){if(!OC_LOADING)OC_LOADING=fetch("data/opencritic.json").then(r
 function ocFact(g){const o=OC&&OC[g.id];if(!o||!o.u)return "";
   const a=`<a href="${esc(o.u)}" target="_blank" rel="noopener">OpenCritic</a>`;
   return o.r!=null?`${o.r}% recommend it on ${a}`:o.s!=null?`${o.s} on ${a}`:"";}
-/* US PlayStation Store prices (data/prices.json, made weekly by tools/fetch_prices.py through the PlatPrices API).
-   Their condition: a visible "Price via PlatPrices" link to platprices.com next to every price shown. */
-let PRICES=null,PR_LOADING=null;
-function loadPrices(){if(!PR_LOADING)PR_LOADING=fetch("data/prices.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{PRICES=j||{};if(DLG_ID)fillFacts(BYID.get(DLG_ID));});}
+/* US PlayStation Store prices, looked up live through our API (worker /api/price, from PlatPrices) when a game's
+   pop-up opens, one game at a time. Their condition: a visible "Price via PlatPrices" link next to every price. */
+const PRICES={g:{}},PR_ASKED=new Set();
+function loadPrices(){const id=DLG_ID;if(!API||!id||PR_ASKED.has(id))return;PR_ASKED.add(id);
+  fetch(API+"/api/price?id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(j=>{if(j&&j.b!=null){PRICES.g[id]=j;if(DLG_ID===id)fillFacts(BYID.get(id));}else if(!j)PR_ASKED.delete(id);});}
 const usd=c=>c==null?"":c===0?"Free":"US$"+(c/100).toFixed(2);
-function priceFact(g){const p=PRICES&&PRICES.g&&PRICES.g[g.id];if(!p||p.b==null)return "";
+function priceFact(g){const p=PRICES.g[g.id];if(!p||p.b==null)return "";
   const link=`<a class="src" href="https://platprices.com/en-us/game/${encodeURIComponent(p.pp)}" target="_blank" rel="noopener">Price via PlatPrices</a>`;
   const sale=p.d>0&&p.s!=null&&p.s<p.b,plus=p.p!=null&&p.p<(sale?p.s:p.b);
   const until=p.u?" until "+fmtD(p.u).replace(/ \d{4}$/,""):"";
@@ -2168,6 +2170,8 @@ function priceFact(g){const p=PRICES&&PRICES.g&&PRICES.g[g.id];if(!p||p.b==null)
   if(plus)t+=`, or ${usd(p.p)} with PS Plus`;
   const low=Math.min(...[p.lo,p.lp].filter(x=>x!=null));
   if(isFinite(low)&&low<(plus?p.p:sale?p.s:p.b))t+=`. Lowest ever ${usd(low)}`;
+  const age=p.at?Date.now()/1000-p.at:0;
+  if(age>86400)t+=`. Checked ${esc(fmtD(new Date(p.at*1000).toISOString().slice(0,10)).replace(/ \d{4}$/,""))}`;
   return `${t}. ${link}`;}
 function openGame(id){DLG_ID=id;fillDlg();const d=$("gamedlg");if(!d.open)d.showModal();}
 function fillRows(n){const end=Math.min(PEND.length,n);

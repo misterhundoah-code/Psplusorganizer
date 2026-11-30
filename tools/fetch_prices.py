@@ -1,5 +1,11 @@
 """PlayStation Store prices from the PlatPrices API v2 (https://platprices.com/api/v2/docs).
 
+NOT RUN ANY MORE. On 30 Nov 2026 PlatPrices' automated review warned that the weekly bulk refresh below read too
+many products: the free plan is for live lookups inside the site, not copying the catalogue. Prices are now looked
+up one game at a time by the API Worker (worker/src/index.js, /api/price) when someone opens a game, using
+data/price-ids.json (wall id to PlatPrices id), which came from this script's one run. Kept for reference and for
+matching a new game by hand now and then; never put the bulk refresh back on a schedule.
+
 The key comes from the PLATPRICES_KEY environment variable (a GitHub secret) and is sent in the X-API-Key
 header. It is never written to any file.
 

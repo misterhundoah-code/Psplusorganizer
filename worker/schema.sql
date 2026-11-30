@@ -33,3 +33,28 @@ CREATE TABLE IF NOT EXISTS votes (
   PRIMARY KEY (vid, game)
 );
 CREATE INDEX IF NOT EXISTS votes_game ON votes (game);
+
+-- Sales seen on the US PlayStation Store (from PlatPrices, when someone opens a game), for the predictor.
+-- One row per game per sale start. No visitor information.
+CREATE TABLE IF NOT EXISTS price_log (
+  game  TEXT NOT NULL,
+  seen  TEXT NOT NULL,
+  disc  INTEGER,
+  sale  INTEGER,
+  plus  INTEGER,
+  until TEXT,
+  PRIMARY KEY (game, seen)
+);
+
+-- The last US price looked up for each game (PlatPrices), shared by every visitor; fresh for 3 days.
+CREATE TABLE IF NOT EXISTS prices (
+  game    TEXT PRIMARY KEY,
+  data    TEXT NOT NULL,
+  fetched INTEGER NOT NULL
+);
+
+-- How many PlatPrices lookups were made each day (UTC), to stay inside the free plan. Rows older than a week are deleted.
+CREATE TABLE IF NOT EXISTS price_calls (
+  day TEXT PRIMARY KEY,
+  n   INTEGER NOT NULL
+);
