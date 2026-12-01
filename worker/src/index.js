@@ -17,6 +17,7 @@
 //   GET  /api/community       -> totals per game, only for games with enough votes
 //   GET  /api/price?id=gameId -> that game's US PlayStation Store price, from PlatPrices
 //   GET  /api/stats           -> site totals for the owner's private stats page (Authorization: Bearer STATS_TOKEN)
+//                                (the page is /stats/ on the site)
 //
 // Community votes are separate from the encrypted blob and only exist for people who tick
 // "add my ratings to the community scores". They hold a mark and a star rating per game, under
