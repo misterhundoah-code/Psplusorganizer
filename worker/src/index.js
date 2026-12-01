@@ -16,6 +16,7 @@
 //   POST /api/votes/delete    {uid, auth}            withdraw them
 //   GET  /api/community       -> totals per game, only for games with enough votes
 //   GET  /api/price?id=gameId -> that game's US PlayStation Store price, from PlatPrices
+//   GET  /api/stats           -> site totals for the owner's private stats page (Authorization: Bearer STATS_TOKEN)
 //
 // Community votes are separate from the encrypted blob and only exist for people who tick
 // "add my ratings to the community scores". They hold a mark and a star rating per game, under
@@ -48,6 +49,7 @@ export default {
       else if (url.pathname === "/api/store" && request.method === "GET") res = await storeLookup(url, ctx);
       else if (url.pathname === "/api/community" && request.method === "GET") res = await community(env, ctx);
       else if (url.pathname === "/api/price" && request.method === "GET") res = await price(url, env, ctx);
+      else if (url.pathname === "/api/stats" && request.method === "GET") res = await stats(request, env);
       else if (request.method === "POST" && url.pathname.startsWith("/api/")) {
         const body = await readJson(request);
         if (!body) res = json({ error: "bad_request" }, 400);
@@ -76,7 +78,7 @@ function corsHeaders(origin, env) {
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -225,6 +227,52 @@ async function community(env, ctx) {
     { "Cache-Control": "public, max-age=1800" });
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
+}
+
+/* ---------------- Owner's stats ----------------
+   Totals only, for the private page at /stats/. Nothing about any one account: no ids, no usernames, no marks per
+   person (the marks themselves are encrypted anyway). Locked with the STATS_TOKEN secret; without it the route
+   doesn't exist. A wrong token costs a couple of seconds, to make guessing slow. */
+
+async function stats(request, env) {
+  const want = env.STATS_TOKEN || "";
+  if (want.length < 12) return json({ error: "not_found" }, 404);
+  const got = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!sameHex(await sha256hex(got), await sha256hex(want))) { await new Promise((r) => setTimeout(r, 2000)); return json({ error: "wrong_password" }, 401); }
+
+  const day = 86400, now = Math.floor(Date.now() / 1000);
+  const one = (sql, ...args) => env.DB.prepare(sql).bind(...args).first();
+  const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
+  const [acc, active, votes, byMark, starsDist, pricesNow] = await Promise.all([
+    one(`SELECT COUNT(*) total,
+           SUM(created > ?) d1, SUM(created > ?) d7, SUM(created > ?) d30,
+           SUM(length(ct) >= 200) withMarks, SUM(length(ct) >= 5000) bigLists
+         FROM users`, now - day, now - 7 * day, now - 30 * day),
+    one(`SELECT SUM(updated > ?) d1, SUM(updated > ?) d7, SUM(updated > ?) d30 FROM users WHERE updated > created + 60`,
+        now - day, now - 7 * day, now - 30 * day),
+    one(`SELECT COUNT(*) marks, COUNT(DISTINCT vid) voters, SUM(stars > 0) rated, ROUND(AVG(NULLIF(stars, 0)), 2) avgStars,
+           SUM(updated > ?) d7 FROM votes`, now - 7 * day),
+    all(`SELECT mark, COUNT(*) n FROM votes GROUP BY mark`),
+    all(`SELECT stars, COUNT(*) n FROM votes WHERE stars > 0 GROUP BY stars ORDER BY stars`),
+    one(`SELECT (SELECT COUNT(*) FROM prices) cached, (SELECT COUNT(*) FROM price_log) sales,
+           (SELECT n FROM price_calls WHERE day = date('now')) today`),
+  ]);
+  const [signups, newAccounts, saves, marksByDay, priceDays, topMarked, topRated] = await Promise.all([
+    all(`SELECT day, n FROM signups WHERE day >= date('now', '-59 days') ORDER BY day`),
+    all(`SELECT date(created, 'unixepoch') day, COUNT(*) n FROM users WHERE created > ? GROUP BY day ORDER BY day`, now - 60 * day),
+    all(`SELECT date(updated, 'unixepoch') day, COUNT(*) n FROM users WHERE updated > ? AND updated > created + 60 GROUP BY day ORDER BY day`, now - 60 * day),
+    all(`SELECT date(updated, 'unixepoch') day, COUNT(*) n FROM votes WHERE updated > ? GROUP BY day ORDER BY day`, now - 60 * day),
+    all(`SELECT day, n FROM price_calls ORDER BY day`),
+    all(`SELECT game, COUNT(*) n FROM votes GROUP BY game ORDER BY n DESC, game LIMIT 10`),
+    all(`SELECT game, ROUND(AVG(stars), 2) avg, COUNT(*) n FROM votes WHERE stars > 0 GROUP BY game HAVING n >= 3
+         ORDER BY avg DESC, n DESC LIMIT 10`),
+  ]);
+  return json({
+    at: now, accounts: acc, active, votes, byMark, starsDist,
+    prices: { ...pricesNow, perDay: PRICE_CALLS_PER_DAY },
+    daily: { signups, newAccounts, saves, marks: marksByDay, priceLookups: priceDays },
+    topMarked, topRated,
+  }, 200, { "Cache-Control": "no-store" });
 }
 
 /* ---------------- Prices from PlatPrices ----------------

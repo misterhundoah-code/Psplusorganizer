@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Site stats · Wall of PS Plus</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/lists/lists.css">
+<!-- Private page for the site's owner: totals from the API's /api/stats, locked with the STATS_TOKEN secret.
+     Nothing about any one account is ever shown or sent. -->
+<style>
+main{max-width:1060px}
+.lock{max-width:420px;background:var(--case);border:3px solid var(--ink);padding:18px 20px;margin:10px 0 30px}
+.lock label{display:block;font-weight:700;margin:0 0 6px}
+.lock input[type=password]{width:100%;font:inherit;padding:9px 10px;border:2px solid var(--ink);background:var(--floor);color:var(--ink)}
+.lock .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lock .keep{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}
+button.btn{font:inherit;font-weight:700;cursor:pointer}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:8px 0 6px}
+.tile{background:var(--case);border:3px solid var(--ink);padding:12px 14px}
+.tile .v{font-family:var(--display);font-size:32px;line-height:1.05}
+.tile .k{font-weight:700;font-size:14px;margin-top:4px}
+.tile .s{color:var(--muted);font-size:13px;margin-top:2px}
+.panel{background:var(--case);border:3px solid var(--ink);padding:14px 16px;margin:12px 0}
+.panel h2{margin:0 0 2px;font-size:17px}
+.panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .bar{fill:var(--blue)}.chart .bar:hover{fill:#3557C8}
+@media (prefers-color-scheme:dark){.chart .bar{fill:#7E9BFF}.chart .bar:hover{fill:#A9BCFF}}
+.chart .ax{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--case);font-size:13px;font-weight:700;padding:5px 8px;border-radius:3px;display:none;z-index:9;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.two .panel{margin:0}
+.hb{display:grid;grid-template-columns:120px 1fr 52px;gap:6px 10px;align-items:center;font-size:14px}
+.hb .track{height:14px;background:var(--floor);border-radius:0 4px 4px 0}
+.hb .fill{height:100%;background:var(--blue);border-radius:0 4px 4px 0;min-width:2px}
+@media (prefers-color-scheme:dark){.hb .fill{background:#7E9BFF}}
+.hb .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:0;border:0}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.foot{color:var(--muted);font-size:13.5px;margin:18px 0 30px}
+.foot button{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="sign"><a class="home" href="/">Wall of<br>PS Plus</a><nav><a href="/">The wall</a></nav></header>
+<main>
+<h1>Site stats</h1>
+<p class="intro">Totals for the site's accounts, ratings and price lookups. Only numbers across everyone are shown here, never anything about one person.</p>
+
+<form class="lock" id="lock" hidden>
+  <label for="pw">Password</label>
+  <input type="password" id="pw" autocomplete="current-password" required>
+  <div class="row"><button class="btn" type="submit">Show stats</button>
+    <label class="keep"><input type="checkbox" id="keep" checked> Remember on this device</label></div>
+  <p class="err" id="err" aria-live="polite"></p>
+</form>
+
+<div id="out" hidden>
+  <div class="tiles" id="tiles"></div>
+  <section class="panel chart"><h2>New accounts</h2><p class="sub">Per day, last 60 days</p><div id="c-new"></div></section>
+  <section class="panel chart"><h2>Accounts saving changes</h2><p class="sub">Accounts whose wall was last saved on each day (a later save moves an account to that day), last 60 days</p><div id="c-saves"></div></section>
+  <section class="panel chart"><h2>Community votes changed</h2><p class="sub">Games whose community mark or rating was last changed on each day, last 60 days</p><div id="c-marks"></div></section>
+  <div class="two">
+    <section class="panel"><h2>Community marks by type</h2><p class="sub">From people who share their ratings</p><div class="hb" id="h-marks"></div></section>
+    <section class="panel"><h2>Star ratings</h2><p class="sub" id="stars-sub"></p><div class="hb" id="h-stars"></div></section>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <section class="panel"><h2>Most marked games</h2><p class="sub">Any mark, by people who share their ratings</p><table class="tbl" id="t-marked"></table></section>
+    <section class="panel"><h2>Highest rated</h2><p class="sub">Average stars, games with at least 3 ratings</p><table class="tbl" id="t-rated"></table></section>
+  </div>
+  <section class="panel chart"><h2>Price lookups</h2><p class="sub" id="price-sub"></p><div id="c-prices"></div></section>
+  <p class="foot"><span id="asof"></span> <button type="button" id="refresh">Refresh</button> · <button type="button" id="forget">Forget the password on this device</button></p>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</main>
+<script src="/config.js"></script>
+<script>
+(() => {
+const API = ((window.SORTER_CONFIG || {}).apiBase || "").replace(/\/$/, "");
+const KEY = "psplus-stats-token";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n = (x) => (x == null ? 0 : x).toLocaleString("en-CA");
+const MK = { g: "Playing", u: "Paused", w: "Want to play", p: "Played", b: "Bounced off", x: "Not interested" };
+let NAMES = {};
+fetch("/data/games.json").then((r) => r.json()).then((g) => { for (const x of g) NAMES[x.id] = x.t; }).catch(() => {});
+const nm = (id) => NAMES[id] || id;
+const store = { get() { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } },
+  set(t, keep) { try { (keep ? localStorage : sessionStorage).setItem(KEY, t); } catch (e) {} },
+  clear() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} } };
+
+function days(list, count = 60) {   // fill in the days with nothing
+  const m = new Map((list || []).map((r) => [r.day, r.n])), out = [];
+  const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (count - 1));
+  for (let i = 0; i < count; i++) { const k = d.toISOString().slice(0, 10); out.push({ day: k, n: m.get(k) || 0 }); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+}
+const fmtDay = (k) => new Date(k + "T12:00:00Z").toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+
+function bars(el, rows, unit) {
+  const W = Math.max(300, Math.round(el.clientWidth || 960)), H = W < 600 ? 150 : 170, L = 34, B = 22, T = 8, max = Math.max(1, ...rows.map((r) => r.n));
+  const step = niceStep(max), top = Math.ceil(max / step) * step, bw = (W - L) / rows.length, gap = 2;
+  let g = "";
+  for (let v = 0; v <= top; v += step) { const y = T + (H - T - B) * (1 - v / top);
+    g += `<line class="grid" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 6}" y="${y + 4}" text-anchor="end">${v}</text>`; }
+  rows.forEach((r, i) => {
+    const h = (H - T - B) * (r.n / top), x = L + i * bw + gap / 2, y = H - B - h, w = Math.max(1, bw - gap), rr = Math.min(4, w / 2, h);
+    if (r.n) g += `<path class="bar" data-tip="${esc(fmtDay(r.day))}: ${r.n} ${esc(r.n === 1 ? unit[0] : unit[1])}" d="M${x},${H - B} V${y + rr} Q${x},${y} ${x + rr},${y} H${x + w - rr} Q${x + w},${y} ${x + w},${y + rr} V${H - B} Z"/>`;
+    else g += `<rect x="${x}" y="${T}" width="${w}" height="${H - T - B}" fill="transparent" data-tip="${esc(fmtDay(r.day))}: none"/>`;
+    const every = Math.max(1, Math.ceil(70 / bw));
+    if ((rows.length - 1 - i) % every === 0) g += `<text class="ax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${esc(fmtDay(r.day))}</text>`;
+  });
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(total + " " + unit[1] + " over " + rows.length + " days")}">${g}</svg>`;
+}
+function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p); }
+function hbars(el, rows) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  el.innerHTML = rows.map((r) => `<span>${esc(r.label)}</span><span class="track"><span class="fill" style="display:block;width:${(100 * r.n / max).toFixed(1)}%"></span></span><span class="num">${n(r.n)}</span>`).join("");
+}
+document.addEventListener("pointermove", (e) => {
+  const t = e.target.closest && e.target.closest("[data-tip]"), tip = $("tip");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY - 34) + "px";
+});
+
+let LAST = null, RT;
+addEventListener("resize", () => { clearTimeout(RT); RT = setTimeout(() => { if (LAST) draw(LAST); }, 200); });
+function draw(d) {
+  const a = d.accounts || {}, act = d.active || {}, v = d.votes || {}, p = d.prices || {};
+  const pct = a.total ? Math.round(100 * (a.withMarks || 0) / a.total) : 0;
+  const tiles = [
+    [n(a.total), "Accounts", `${n(a.d7)} new this week, ${n(a.d30)} this month`],
+    [n(a.d1), "New in the last 24 hours", ""],
+    [n(a.withMarks), "Accounts with marks", `${pct}% of all accounts; ${n(a.bigLists)} with big lists`],
+    [n(act.d7), "Saved changes this week", `${n(act.d1)} today, ${n(act.d30)} this month`],
+    [n(v.voters), "Sharing ratings", `${n(v.marks)} community marks, ${n(v.d7)} changed this week`],
+    [n(v.rated), "Star ratings shared", v.avgStars ? `Average ${v.avgStars} stars` : ""],
+    [`${n(p.today)}/${p.perDay || 28}`, "Price lookups today", `${n(p.cached)} prices saved, ${n(p.sales)} sales logged`],
+  ];
+  $("tiles").innerHTML = tiles.map(([val, k, s]) => `<div class="tile"><div class="v">${esc(val)}</div><div class="k">${esc(k)}</div>${s ? `<div class="s">${esc(s)}</div>` : ""}</div>`).join("");
+  bars($("c-new"), days(d.daily.newAccounts), ["account", "accounts"]);
+  bars($("c-saves"), days(d.daily.saves), ["account", "accounts"]);
+  bars($("c-marks"), days(d.daily.marks), ["game", "games"]);
+  bars($("c-prices"), days(d.daily.priceLookups, 14), ["lookup", "lookups"]);
+  $("price-sub").textContent = `Lookups per day (UTC), last 14 days. The cap is ${p.perDay || 28} a day, about ${(p.perDay || 28) * 31} a month, under PlatPrices' 1,000.`;
+  const order = ["g", "u", "w", "p", "b", "x"];
+  hbars($("h-marks"), (d.byMark || []).sort((x, y) => order.indexOf(x.mark) - order.indexOf(y.mark)).map((r) => ({ label: MK[r.mark] || r.mark, n: r.n })));
+  hbars($("h-stars"), [5, 4, 3, 2, 1].map((s) => ({ label: "★".repeat(s), n: ((d.starsDist || []).find((r) => r.stars === s) || {}).n || 0 })));
+  $("stars-sub").textContent = v.rated ? `${n(v.rated)} ratings, average ${v.avgStars}` : "None yet";
+  const tbl = (rows, cols) => `<tr><th>Game</th>${cols.map((c) => `<th class="r">${c[0]}</th>`).join("")}</tr>` +
+    (rows.length ? rows.map((r) => `<tr><td>${esc(nm(r.game))}</td>${cols.map((c) => `<td class="r">${esc(c[1](r))}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="3">None yet</td></tr>`);
+  const fill = () => {
+    $("t-marked").innerHTML = tbl(d.topMarked || [], [["Marks", (r) => n(r.n)]]);
+    $("t-rated").innerHTML = tbl(d.topRated || [], [["Stars", (r) => r.avg], ["Ratings", (r) => n(r.n)]]);
+  };
+  fill(); setTimeout(fill, 1500);   // again once the game names have loaded
+  $("asof").textContent = ("As of " + new Date(d.at * 1000).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + ".").replace(/\.\.$/, ".");
+  LAST = d;
+}
+
+async function load(token, keep) {
+  $("err").textContent = "";
+  if (!API) { $("err").textContent = "The site's API address isn't set in config.js."; $("lock").hidden = false; return; }
+  let r;
+  try { r = await fetch(API + "/api/stats", { headers: { Authorization: "Bearer " + token }, cache: "no-store" }); }
+  catch (e) { $("lock").hidden = false; $("err").textContent = "Couldn't reach the API. Check your connection and try again."; return; }
+  if (r.status === 401) { store.clear(); $("lock").hidden = false; $("out").hidden = true; $("err").textContent = "That password didn't work."; $("pw").focus(); return; }
+  if (r.status === 404) { $("lock").hidden = false; $("err").textContent = "Stats aren't set up yet: add the STATS_TOKEN secret to the API Worker in Cloudflare."; return; }
+  if (!r.ok) { $("lock").hidden = false; $("err").textContent = "The API answered with an error (" + r.status + "). Try again in a minute."; return; }
+  if (keep !== undefined) store.set(token, keep);
+  $("lock").hidden = true; $("out").hidden = false;
+  draw(await r.json());
+}
+$("lock").addEventListener("submit", (e) => { e.preventDefault(); const t = $("pw").value.trim(); if (t) load(t, $("keep").checked); });
+$("refresh").addEventListener("click", () => load(store.get()));
+$("forget").addEventListener("click", () => { store.clear(); $("out").hidden = true; $("lock").hidden = false; $("pw").value = ""; $("pw").focus(); });
+const saved = store.get();
+if (saved) load(saved); else { $("lock").hidden = false; $("pw").focus(); }
+})();
+</script>
+</body>
+</html>
