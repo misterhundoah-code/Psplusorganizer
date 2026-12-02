@@ -47,11 +47,25 @@ ALIASES = {
 EXPECTED_HEADERS = ["Linux", "Mac", "GOG", "Steam", "PS4", "XBO", "Switch", "PS5"]
 
 
+# Wikimedia asks automated clients to say who they are, with a way to get in touch, rather than pose as a
+# browser (https://meta.wikimedia.org/wiki/User-Agent_policy); requests that look like a disguised browser from a
+# data centre get refused with 429.
+WIKI_UA = "WallOfPSPlus/1.0 (https://wallofpsplus.com/about; weekly crossplay list update) python-requests"
+
+
 def wikitext():
-    r = S.get("https://en.wikipedia.org/w/api.php", params={
-        "action": "parse", "page": PAGE, "prop": "wikitext", "format": "json", "formatversion": "2"}, timeout=60)
-    r.raise_for_status()
-    return r.json()["parse"]["wikitext"]
+    import time
+    for attempt in range(3):
+        r = S.get("https://en.wikipedia.org/w/api.php", params={
+            "action": "parse", "page": PAGE, "prop": "wikitext", "format": "json", "formatversion": "2", "maxlag": "5"},
+            headers={"User-Agent": WIKI_UA, "Api-User-Agent": WIKI_UA}, timeout=60)
+        if r.status_code in (429, 503) and attempt < 2:
+            wait = int(r.headers.get("Retry-After") or 30 * (attempt + 1))
+            print(f"Wikipedia said {r.status_code}; waiting {wait}s")
+            time.sleep(min(wait, 120))
+            continue
+        r.raise_for_status()
+        return r.json()["parse"]["wikitext"]
 
 
 def rows_of(table):
