@@ -22,7 +22,7 @@
 
 <main>
   <div class="summary">
-    <p><b>In short:</b> you can use this site without an account, and nothing you mark leaves your browser. If you create an account, you choose a made-up username and a password. Your marks are encrypted in your browser before they're sent, so the server stores only scrambled data it can't read. There are no cookies, ads or trackers. Visits to the site are counted anonymously, without cookies.</p>
+    <p><b>In short:</b> you can use this site without an account, and nothing you mark leaves your browser. If you create an account, you choose a made-up username and a password. Your marks are encrypted in your browser before they're sent, so the server stores only scrambled data it can't read. There are no cookies, ads or trackers. Visits to the site are counted anonymously, without cookies, and so are a few steps along the way, like rating a first game or opening the sign-up form.</p>
   </div>
 
   <h2>Who runs this site</h2>
@@ -42,6 +42,7 @@
     <tr><td><code>psplus-owned</code>, <code>psplus-ownsync</code></td><td>Only if you import from your PlayStation account: the games you've bought or claimed (see below), and, if you agreed to sync them, when you agreed</td></tr>
     <tr><td><code>psplus-share</code></td><td>Whether you've chosen to add your ratings to the community scores</td></tr>
     <tr><td><code>psplus-welcomed</code>, <code>psplus-notice</code>, <code>psplus-news</code></td><td>Whether you've seen the welcome box, the storage notice and the latest "what's new" banner, so they don't keep coming back</td></tr>
+    <tr><td><code>psplus-tally</code></td><td>Today's date and which of the site's anonymous step counts (see below) this browser has already added to today, so each is counted at most once a day. It's replaced the next day.</td></tr>
     <tr><td><code>psplus-acct</code></td><td>Only while you're signed in: your account id, login token, encryption key and sync status, so you stay signed in. Signing out removes it.</td></tr>
   </table>
 
@@ -52,6 +53,7 @@
 
   <h2>Visit counts</h2>
   <p>To see how many people use the site and how they find it, each page loads a small script from Cloudflare Web Analytics. When a page loads, the script sends Cloudflare the page's address, the address of the page that linked to it, your browser and device type, your approximate country and how quickly the page loaded. Like any request, it also reaches Cloudflare with your IP address. The script sets no cookies, saves nothing in your browser and doesn't build a profile of you or follow you to other sites. We see only totals, such as visits per day, top countries and top referring sites, and never information about an individual visitor. The script doesn't see your marks, notes, username or password.</p>
+  <p>The site also keeps its own anonymous daily counts of how many visitors reach a few steps: visiting, marking or rating a game, having three or more ratings, opening the sign-up form and creating an account. The first time your browser reaches one of these steps on a given day, it adds one to that day's total for the step. Nothing else is sent or stored with it: no account id, no marks or ratings, no game names and no cookie, and the counts don't record your IP address. They can't be linked to you or your account, and we only ever see them as daily totals. If your browser sends a Global Privacy Control or Do Not Track signal, it isn't counted at all.</p>
   <p>If you'd rather not be counted, a content or tracker blocker that blocks <code>static.cloudflareinsights.com</code> will stop the script, and the site works the same without it.</p>
 
   <h2>If you create an account</h2>

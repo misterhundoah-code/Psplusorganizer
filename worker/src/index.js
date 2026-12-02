@@ -16,6 +16,7 @@
 //   POST /api/votes/delete    {uid, auth}            withdraw them
 //   GET  /api/community       -> totals per game, only for games with enough votes
 //   GET  /api/price?id=gameId -> that game's US PlayStation Store price, from PlatPrices
+//   POST /api/tally           {e: "visit"|"rate1"|"rate3"|"signup"|"account"}  add one to today's anonymous count
 //   GET  /api/stats           -> site totals for the owner's private stats page (Authorization: Bearer STATS_TOKEN)
 //                                (the page is /stats/ on the site)
 //
@@ -51,6 +52,7 @@ export default {
       else if (url.pathname === "/api/community" && request.method === "GET") res = await community(env, ctx);
       else if (url.pathname === "/api/price" && request.method === "GET") res = await price(url, env, ctx);
       else if (url.pathname === "/api/stats" && request.method === "GET") res = await stats(request, env);
+      else if (url.pathname === "/api/tally" && request.method === "POST") res = await tally(request, env);
       else if (request.method === "POST" && url.pathname.startsWith("/api/")) {
         const body = await readJson(request);
         if (!body) res = json({ error: "bad_request" }, 400);
@@ -230,6 +232,52 @@ async function community(env, ctx) {
   return res;
 }
 
+/* ---------------- Anonymous tallies ----------------
+   How many visitors reach each step on a given day: visit, rated a first game, reached 3 ratings (Priority for me
+   switches on), opened the sign-up form, created an account. The browser sends each step at most once a day (it
+   remembers which in its own storage). Stored as one number per step per day and nothing else: no id, cookie,
+   IP address, marks or game. Read only on the private stats page. */
+
+const TALLY = new Set(["visit", "rate1", "rate3", "signup", "account"]);
+async function tally(request, env) {
+  const body = await readJson(request);
+  const e = body && String(body.e || "");
+  if (!TALLY.has(e)) return json({ error: "bad_request" }, 400);
+  const day = new Date().toISOString().slice(0, 10);
+  await env.DB.prepare("INSERT INTO tallies (day, ev, n) VALUES (?, ?, 1) ON CONFLICT(day, ev) DO UPDATE SET n = n + 1").bind(day, e).run();
+  return new Response(null, { status: 204 });
+}
+
+/* Visits from Cloudflare Web Analytics (the beacon on every page), through Cloudflare's GraphQL API, read with
+   the CF_ANALYTICS_TOKEN secret (Account Analytics: Read only) for account CF_ACCOUNT_ID. Totals only. */
+const RUM_SITE = "beedc080a46745f4acf40f4c5dbf08c8";
+async function rum(env) {
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) return { error: "not_set_up" };
+  const from = new Date(Date.now() - 59 * 864e5).toISOString().slice(0, 10), from30 = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+  const q = `query($a: String!, $s: String!, $f: Date!, $f30: Date!) { viewer { accounts(filter: {accountTag: $a}) {
+    daily: rumPageloadEventsAdaptiveGroups(limit: 100, filter: {siteTag: $s, date_geq: $f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
+    pages: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {siteTag: $s, date_geq: $f30}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
+    refs: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {siteTag: $s, date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { refererHost } }
+    countries: rumPageloadEventsAdaptiveGroups(limit: 10, filter: {siteTag: $s, date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { countryName } }
+  } } }`;
+  try {
+    const r = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + env.CF_ANALYTICS_TOKEN, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q, variables: { a: env.CF_ACCOUNT_ID, s: RUM_SITE, f: from, f30: from30 } }),
+    });
+    const j = await r.json();
+    const acc = j && j.data && j.data.viewer && j.data.viewer.accounts && j.data.viewer.accounts[0];
+    if (!acc) return { error: "analytics_" + r.status, detail: ((j && j.errors) || []).map((e) => e.message).slice(0, 2) };
+    return {
+      daily: acc.daily.map((x) => ({ day: x.dimensions.date, views: x.count, visits: x.sum.visits })),
+      pages: acc.pages.map((x) => ({ path: x.dimensions.requestPath, views: x.count, visits: x.sum.visits })),
+      refs: acc.refs.map((x) => ({ host: x.dimensions.refererHost || "", visits: x.sum.visits })),
+      countries: acc.countries.map((x) => ({ name: x.dimensions.countryName || "", visits: x.sum.visits })),
+    };
+  } catch { return { error: "analytics_unreachable" }; }
+}
+
 /* ---------------- Owner's stats ----------------
    Totals only, for the private page at /stats/. Nothing about any one account: no ids, no usernames, no marks per
    person (the marks themselves are encrypted anyway). Locked with the STATS_TOKEN secret; without it the route
@@ -258,7 +306,7 @@ async function stats(request, env) {
     one(`SELECT (SELECT COUNT(*) FROM prices) cached, (SELECT COUNT(*) FROM price_log) sales,
            (SELECT n FROM price_calls WHERE day = date('now')) today`),
   ]);
-  const [signups, newAccounts, saves, marksByDay, priceDays, topMarked, topRated] = await Promise.all([
+  const [signups, newAccounts, saves, marksByDay, priceDays, topMarked, topRated, tallies, visits] = await Promise.all([
     all(`SELECT day, n FROM signups WHERE day >= date('now', '-59 days') ORDER BY day`),
     all(`SELECT date(created, 'unixepoch') day, COUNT(*) n FROM users WHERE created > ? GROUP BY day ORDER BY day`, now - 60 * day),
     all(`SELECT date(updated, 'unixepoch') day, COUNT(*) n FROM users WHERE updated > ? AND updated > created + 60 GROUP BY day ORDER BY day`, now - 60 * day),
@@ -267,12 +315,14 @@ async function stats(request, env) {
     all(`SELECT game, COUNT(*) n FROM votes GROUP BY game ORDER BY n DESC, game LIMIT 10`),
     all(`SELECT game, ROUND(AVG(stars), 2) avg, COUNT(*) n FROM votes WHERE stars > 0 GROUP BY game HAVING n >= 3
          ORDER BY avg DESC, n DESC LIMIT 10`),
+    all(`SELECT day, ev, n FROM tallies WHERE day >= date('now', '-59 days') ORDER BY day`).catch(() => []),
+    rum(env),
   ]);
   return json({
     at: now, accounts: acc, active, votes, byMark, starsDist,
     prices: { ...pricesNow, perDay: PRICE_CALLS_PER_DAY },
     daily: { signups, newAccounts, saves, marks: marksByDay, priceLookups: priceDays },
-    topMarked, topRated,
+    topMarked, topRated, tallies, visits,
   }, 200, { "Cache-Control": "no-store" });
 }
 

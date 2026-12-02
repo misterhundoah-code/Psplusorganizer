@@ -46,13 +46,18 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 .foot{color:var(--muted);font-size:13.5px;margin:18px 0 30px}
 .foot button{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
 [hidden]{display:none!important}
+.seg{display:flex;gap:6px;margin:0 0 12px}
+.seg button{font:inherit;font-size:13.5px;font-weight:700;padding:5px 10px;border:2px solid var(--ink);background:var(--case);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--case)}
+.hb.funnel{grid-template-columns:minmax(150px,220px) 1fr 110px}
+.pct,.note{color:var(--muted);font-size:14px;font-weight:400;border:0;padding:0;margin:0;background:none}
 </style>
 </head>
 <body>
 <header class="sign"><a class="home" href="/">Wall of<br>PS Plus</a><nav><a href="/">The wall</a></nav></header>
 <main>
 <h1>Site stats</h1>
-<p class="intro">Totals for the site's accounts, ratings and price lookups. Only numbers across everyone are shown here, never anything about one person.</p>
+<p class="intro">Visits, how visitors move from browsing to rating and signing up, and totals for accounts, ratings and price lookups. Only numbers across everyone are shown here, never anything about one person.</p>
 
 <form class="lock" id="lock" hidden>
   <label for="pw">Password</label>
@@ -64,6 +69,9 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 
 <div id="out" hidden>
   <div class="tiles" id="tiles"></div>
+  <section class="panel chart"><h2>Visits</h2><p class="sub" id="visits-sub">Per day, last 60 days, from Cloudflare Web Analytics</p><div id="c-visits"></div></section>
+  <section class="panel"><h2>From visit to account</h2><p class="sub" id="funnel-sub"></p><div class="seg" role="group" aria-label="Period"><button type="button" data-fp="7" aria-pressed="true">Last 7 days</button><button type="button" data-fp="30" aria-pressed="false">Last 30 days</button></div><div class="hb funnel" id="h-funnel"></div><p class="sub" id="funnel-note" style="margin-top:10px"></p></section>
+  <section class="panel"><h2>Week by week</h2><p class="sub">Visits and new accounts per week (weeks start Monday, UTC), with accounts per 100 visits</p><table class="tbl" id="t-weeks"></table></section>
   <section class="panel chart"><h2>New accounts</h2><p class="sub">Per day, last 60 days</p><div id="c-new"></div></section>
   <section class="panel chart"><h2>Accounts saving changes</h2><p class="sub">Accounts whose wall was last saved on each day (a later save moves an account to that day), last 60 days</p><div id="c-saves"></div></section>
   <section class="panel chart"><h2>Community votes changed</h2><p class="sub">Games whose community mark or rating was last changed on each day, last 60 days</p><div id="c-marks"></div></section>
@@ -75,6 +83,11 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
     <section class="panel"><h2>Most marked games</h2><p class="sub">Any mark, by people who share their ratings</p><table class="tbl" id="t-marked"></table></section>
     <section class="panel"><h2>Highest rated</h2><p class="sub">Average stars, games with at least 3 ratings</p><table class="tbl" id="t-rated"></table></section>
   </div>
+  <div class="two" style="margin-top:12px">
+    <section class="panel"><h2>Where visitors come from</h2><p class="sub">Visits by referring site, last 30 days</p><table class="tbl" id="t-refs"></table></section>
+    <section class="panel"><h2>Most visited pages</h2><p class="sub">Page views, last 30 days</p><table class="tbl" id="t-pages"></table></section>
+  </div>
+  <section class="panel"><h2>Countries</h2><p class="sub">Visits, last 30 days</p><div class="hb" id="h-countries"></div></section>
   <section class="panel chart"><h2>Price lookups</h2><p class="sub" id="price-sub"></p><div id="c-prices"></div></section>
   <p class="foot"><span id="asof"></span> <button type="button" id="refresh">Refresh</button> · <button type="button" id="forget">Forget the password on this device</button></p>
 </div>
@@ -134,10 +147,40 @@ document.addEventListener("pointermove", (e) => {
 
 let LAST = null, RT;
 addEventListener("resize", () => { clearTimeout(RT); RT = setTimeout(() => { if (LAST) draw(LAST); }, 200); });
+const sumSince = (rows, days, key = "n") => { const from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10); return (rows || []).filter((r) => r.day >= from).reduce((a, r) => a + (r[key] || 0), 0); };
+let FP = 7;
+function funnel(d) {
+  const t = d.tallies || [], vis = d.visits && d.visits.daily;
+  const ev = (e) => sumSince(t.filter((r) => r.ev === e), FP);
+  const cfVisits = vis ? sumSince(vis, FP, "visits") : null;
+  const steps = [["Visited the site", ev("visit")], ["Marked or rated a game", ev("rate1")], ["Has 3+ ratings (Priority for me on)", ev("rate3")],
+                 ["Opened the sign-up form", ev("signup")], ["Created an account", ev("account")]];
+  const base = steps[0][1] || 0, max = Math.max(1, base);
+  $("h-funnel").innerHTML = steps.map(([k, v], i) => `<span>${esc(k)}</span><span class="track"><span class="fill" style="display:block;width:${(100 * v / max).toFixed(1)}%"></span></span><span class="num">${n(v)}${i && base ? ` <span class="pct">${Math.round(100 * v / base)}%</span>` : ""}</span>`).join("");
+  const first = t.length ? t[0].day : null;
+  $("funnel-sub").textContent = "Visitors counted once a day per browser, so someone who comes back on three days counts three times. Percentages are of visitors.";
+  $("funnel-note").textContent = (first ? `Counting since ${fmtDay(first)}. ` : "Nothing counted yet: these tallies started with this update. ") +
+    (cfVisits != null ? `Cloudflare counted ${n(cfVisits)} visits over the same days; it counts slightly differently (a visit ends after 30 minutes away), so the two won't match exactly.` : "");
+}
+function weeks(d) {
+  const vis = (d.visits && d.visits.daily) || [], acc = (d.daily && d.daily.newAccounts) || [], W = new Map();
+  const wk = (day) => { const x = new Date(day + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+  for (const r of vis) { const k = wk(r.day), w = W.get(k) || { v: 0, a: 0 }; w.v += r.visits; W.set(k, w); }
+  for (const r of acc) { const k = wk(r.day), w = W.get(k) || { v: 0, a: 0 }; w.a += r.n; W.set(k, w); }
+  const rows = [...W.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
+  $("t-weeks").innerHTML = `<tr><th>Week of</th><th class="r">Visits</th><th class="r">New accounts</th><th class="r">Per 100 visits</th></tr>` +
+    (rows.length ? rows.map(([k, w]) => `<tr><td>${esc(fmtDay(k))}</td><td class="r">${w.v ? n(w.v) : "–"}</td><td class="r">${n(w.a)}</td><td class="r">${w.v ? (100 * w.a / w.v).toFixed(1) : "–"}</td></tr>`).join("") : `<tr><td colspan="4">None yet</td></tr>`);
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-fp]"); if (!b || !LAST) return; FP = +b.dataset.fp;
+  document.querySelectorAll("[data-fp]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); funnel(LAST); });
 function draw(d) {
   const a = d.accounts || {}, act = d.active || {}, v = d.votes || {}, p = d.prices || {};
   const pct = a.total ? Math.round(100 * (a.withMarks || 0) / a.total) : 0;
+  const vd = d.visits && d.visits.daily, v7 = vd ? sumSince(vd, 7, "visits") : null, v30 = vd ? sumSince(vd, 30, "visits") : null;
+  const a30 = sumSince(d.daily.newAccounts, 30);
   const tiles = [
+    [v7 == null ? "–" : n(v7), "Visits this week", v30 == null ? "Connect Web Analytics to see visits" : `${n(v30)} in the last 30 days`],
+    [v30 ? (100 * a30 / v30).toFixed(1) : "–", "New accounts per 100 visits", `Last 30 days: ${n(a30)} accounts`],
     [n(a.total), "Accounts", `${n(a.d7)} new this week, ${n(a.d30)} this month`],
     [n(a.d1), "New in the last 24 hours", ""],
     [n(a.withMarks), "Accounts with marks", `${pct}% of all accounts; ${n(a.bigLists)} with big lists`],
@@ -147,6 +190,18 @@ function draw(d) {
     [`${n(p.today)}/${p.perDay || 28}`, "Price lookups today", `${n(p.cached)} prices saved, ${n(p.sales)} sales logged`],
   ];
   $("tiles").innerHTML = tiles.map(([val, k, s]) => `<div class="tile"><div class="v">${esc(val)}</div><div class="k">${esc(k)}</div>${s ? `<div class="s">${esc(s)}</div>` : ""}</div>`).join("");
+  const V = d.visits || {};
+  if (V.daily) {
+    bars($("c-visits"), days(V.daily.map((r) => ({ day: r.day, n: r.visits }))), ["visit", "visits"]);
+    $("visits-sub").textContent = `Per day, last 60 days, from Cloudflare Web Analytics. ${n(sumSince(V.daily, 7, "visits"))} visits and ${n(sumSince(V.daily, 7, "views"))} page views in the last 7 days.`;
+  } else {
+    $("c-visits").innerHTML = `<p class="note">${V.error === "not_set_up" ? "Not connected yet: add the CF_ANALYTICS_TOKEN and CF_ACCOUNT_ID secrets to the API Worker." : "Couldn't load visits from Cloudflare (" + esc(V.error || "unknown") + (V.detail && V.detail.length ? ": " + esc(V.detail.join("; ")) : "") + ")."}</p>`;
+  }
+  funnel(d); weeks(d);
+  const rt = (rows, head, f) => `<tr><th>${head[0]}</th><th class="r">${head[1]}</th></tr>` + ((rows && rows.length) ? rows.map((r) => `<tr><td>${f(r)}</td><td class="r">${n(r.visits != null && head[1] === "Visits" ? r.visits : r.views)}</td></tr>`).join("") : `<tr><td colspan="2">${V.daily ? "None yet" : "Not connected yet"}</td></tr>`);
+  $("t-refs").innerHTML = rt(V.refs, ["Site", "Visits"], (r) => esc(r.host || "Typed in, bookmarks and apps"));
+  $("t-pages").innerHTML = rt(V.pages, ["Page", "Views"], (r) => esc(r.path));
+  hbars($("h-countries"), (V.countries || []).map((r) => ({ label: r.name || "Unknown", n: r.visits })));
   bars($("c-new"), days(d.daily.newAccounts), ["account", "accounts"]);
   bars($("c-saves"), days(d.daily.saves), ["account", "accounts"]);
   bars($("c-marks"), days(d.daily.marks), ["game", "games"]);

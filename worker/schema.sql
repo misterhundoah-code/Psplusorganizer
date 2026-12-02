@@ -58,3 +58,11 @@ CREATE TABLE IF NOT EXISTS price_calls (
   day TEXT PRIMARY KEY,
   n   INTEGER NOT NULL
 );
+
+-- Anonymous daily counts of visitors reaching each step (visit, rate1, rate3, signup, account). Numbers only.
+CREATE TABLE IF NOT EXISTS tallies (
+  day TEXT NOT NULL,
+  ev  TEXT NOT NULL,
+  n   INTEGER NOT NULL,
+  PRIMARY KEY (day, ev)
+);

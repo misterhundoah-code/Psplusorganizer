@@ -2243,7 +2243,7 @@ function render(animate){
 function setSync(t){$("sync").textContent=t;}
 function saveLocal(){try{localStorage.setItem("psplus-marks",JSON.stringify(MARKS));localStorage.setItem("psplus-rate",JSON.stringify(RATE));localStorage.setItem("psplus-lib",JSON.stringify(LIB));localStorage.setItem("psplus-notes",JSON.stringify(NOTES));localStorage.setItem("psplus-dates",JSON.stringify(DATES));localStorage.setItem("psplus-custom",JSON.stringify(CUSTOM));
   localStorage.setItem("psplus-owned",JSON.stringify(OWNED));if(OWNSYNC)localStorage.setItem("psplus-ownsync",OWNSYNC);else localStorage.removeItem("psplus-ownsync");}catch(e){}}
-function saveMarks(){saveLocal();queuePush();nudgeUI();}
+function saveMarks(){saveLocal();queuePush();nudgeUI();tallyUse();}
 function stamp(id){const mk=MARKS[id];const t=Object.assign({},DATES[id]);
   if(mk==="g"){if(!t.s)t.s=today();delete t.f;}
   else if(mk==="p"){if(!t.f)t.f=today();}
@@ -2451,6 +2451,16 @@ $("restorefile").addEventListener("change",async e=>{
    only ever holds the id, a hash of the token and an encrypted blob. ---- */
 const CFG=Object.assign({apiBase:""},window.SORTER_CONFIG||{});
 const API=String(CFG.apiBase||"").trim().replace(/\/+$/,"");
+/* Anonymous step counts for the site's own stats: once a day per step at most, this browser adds one to a daily
+   total (visit, marked or rated a game, reached 3 ratings, opened the sign-up form, made an account). Nothing else
+   is sent: no id, no marks, no game. Which steps were sent today is kept in this browser (psplus-tally). */
+function tally(e){if(!API||navigator.globalPrivacyControl||navigator.doNotTrack==="1")return;const day=new Date().toISOString().slice(0,10);let t;
+  try{t=JSON.parse(localStorage.getItem("psplus-tally")||"{}");}catch(x){t={};}
+  if(t.day!==day)t={day,done:[]};if(t.done.includes(e))return;t.done.push(e);
+  try{localStorage.setItem("psplus-tally",JSON.stringify(t));}catch(x){return;}
+  fetch(API+"/api/tally",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({e}),keepalive:true}).catch(()=>{});}
+function tallyUse(){tally("rate1");let n=0;for(const id in RATE)if(MARKS[id]==="p")n++;if(n>=3)tally("rate3");}
+setTimeout(()=>tally("visit"),1500);
 const TE=new TextEncoder(),TD=new TextDecoder();
 const toHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const fromHex=h=>new Uint8Array(String(h).match(/../g).map(x=>parseInt(x,16)));
@@ -2685,7 +2695,7 @@ $("nudge").addEventListener("click",e=>{
   el.hidden=true;el.innerHTML="";
 });
 let DLGMODE="in";
-function openAcct(mode){DLGMODE=mode;renderDlg();const d=$("acctdlg");if(!d.open)d.showModal();const f=d.querySelector("input");if(f)f.focus();}
+function openAcct(mode){DLGMODE=mode;if(mode==="new")tally("signup");renderDlg();const d=$("acctdlg");if(!d.open)d.showModal();const f=d.querySelector("input");if(f)f.focus();}
 function renderDlg(){
   const b=$("acctbody");
   if(DLGMODE==="me"){
@@ -2757,7 +2767,7 @@ $("acctform").addEventListener("submit",async e=>{
   }else if(!p)return dlgMsg("Enter your password.");
   go.disabled=true;dlgMsg(DLGMODE==="new"?"Creating your account…":"Signing in…",true);
   try{
-    if(DLGMODE==="new"){await createAccount(u,p);DLGMODE="made";renderDlg();acctUI();go.disabled=false;return;}
+    if(DLGMODE==="new"){await createAccount(u,p);tally("account");DLGMODE="made";renderDlg();acctUI();go.disabled=false;return;}
     else{const n=await signIn(u,p);dlgMsg(n?`Signed in. ${n} ${n===1?"entry":"entries"} from this browser ${n===1?"was":"were"} added to your account.`:"Signed in.",true);}
     acctUI();setTimeout(()=>{if($("acctdlg").open)$("acctdlg").close();},900);
   }catch(err){
