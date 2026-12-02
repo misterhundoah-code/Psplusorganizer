@@ -290,8 +290,9 @@ function shelve(games, keepOrder) {
 }
 
 async function start() {
-  const [raw, boxList, artList, VIDS, THUMBS] = await Promise.all([get("../data/games.json"), get("../data/box.json").catch(() => []),
-    get("../data/art.json").catch(() => []), get("../data/videos.json").catch(() => ({})), get("thumbs.json").catch(() => null)]);
+  const [raw, boxList, artList, VIDS, THUMBS, ADDED, CATL, TRIALS] = await Promise.all([get("../data/games.json"), get("../data/box.json").catch(() => []),
+    get("../data/art.json").catch(() => []), get("../data/videos.json").catch(() => ({})), get("thumbs.json").catch(() => null),
+    get("../data/added.json").catch(() => ({})), get("../data/catalogue.json").catch(() => ({})), get("../data/trials.json").catch(() => null)]);
   const GAMES = (Array.isArray(raw) ? raw : raw.games || []).filter((g) => !g.gone && g.t);
   const BYID = new Map(GAMES.map((g) => [g.id, g]));
   const BOX = new Set(Array.isArray(boxList) ? boxList : []), ART = new Set(Array.isArray(artList) ? artList : []);
@@ -621,8 +622,8 @@ async function start() {
       const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, ...extra })));
       m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m;
     };
-    // posters down both side walls, between the shelves and the front
-    const spots = [[-1, zBack + 3], [1, zBack + 3], [-1, 0], [1, 0], [-1, zFront - 6.5], [1, zFront - 6.5]];
+    // posters on both side walls, just past the wall shelving
+    const spots = [[-1, zFront - 6.5], [1, zFront - 6.5]];
     const best = GAMES.filter((g) => g.m >= 90 && BOX.has(g.id)); const pickG = best[Math.floor(Math.random() * best.length)];
     spots.forEach(([side, z], i) => {
       const pz = POSTERS[i % POSTERS.length];
@@ -852,6 +853,22 @@ async function start() {
     const zBack = -ROWZ - GL / 2 - 2.4, zFront = ROWZ + GL / 2 + 5.5;
     const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [], tabs = [], alpha = kind !== "wall";
     const own = (o) => { dispose.push(o); return o; };
+    // one game box on a shelf, its front face (vertices 16-19) pointed at the game's cell on its cover sheet,
+    // facing along +x (s = 1) or -x (s = -1)
+    const makeBox = (g, bx, by, bz, s) => {
+      const backMat = new THREE.MeshStandardMaterial({ color: "#e9ecf5", roughness: 0.6 });
+      const th = TH.get(g.id) || NOTH;
+      let geo = M.boxGeo;
+      if (th.sheet >= 0) {
+        geo = own(M.boxGeo.clone()); const uv = geo.attributes.uv;
+        for (let v = 16; v < 20; v++) uv.setXY(v, th.ox + uv.getX(v) * th.sx, th.oy + uv.getY(v) * th.sy);
+      }
+      const b = new THREE.Mesh(geo, [M.plastic, M.plastic, M.plastic, M.plastic, sheetMats[th.sheet] || M.blank, backMat]);
+      b.position.set(bx, by, bz);
+      b.rotation.set(0, s * Math.PI / 2, 0, "YXZ"); b.rotateX(-0.1);
+      b.userData = { g, th, home: { p: b.position.clone(), q: b.quaternion.clone() }, backMat, loaded: false };
+      group.add(b); boxes.push(b); return b;
+    };
     // floor, ceiling, walls
     const ft = own(carpetTex.clone()); ft.repeat.set((halfW * 2) / 1.8, (zFront - zBack) / 1.8); ft.needsUpdate = true;
     const floor = new THREE.Mesh(own(new THREE.PlaneGeometry(halfW * 2, zFront - zBack)), own(new THREE.MeshStandardMaterial({ map: ft, roughness: 0.95 })));
@@ -889,20 +906,9 @@ async function start() {
           const L = letterOf(it.g.t), newSec = j > 0 && items[j - 1].sec !== it.sec;
           if (alpha && (L !== prevL || newSec)) tabs.push({ L, x: x + s * (GD / 2 + 0.075), y: SHELF_Y[ROWS - 1 - r] + 0.09, z: z + (c - (COLS - 1) / 2) * SP * (s > 0 ? -1 : 1) - (s > 0 ? -1 : 1) * SP / 2 });
           prevL = L;
-          const backMat = new THREE.MeshStandardMaterial({ color: "#e9ecf5", roughness: 0.6 });
-          const th = TH.get(it.g.id) || NOTH;
-          let geo = M.boxGeo;
-          if (th.sheet >= 0) {   // point the front face (vertices 16-19) at this game's cell on its sheet
-            geo = own(M.boxGeo.clone()); const uv = geo.attributes.uv;
-            for (let v = 16; v < 20; v++) uv.setXY(v, th.ox + uv.getX(v) * th.sx, th.oy + uv.getY(v) * th.sy);
-          }
-          const b = new THREE.Mesh(geo, [M.plastic, M.plastic, M.plastic, M.plastic, sheetMats[th.sheet] || M.blank, backMat]);
           // read left to right as you face the shelf
           const along = (c - (COLS - 1) / 2) * SP * (s > 0 ? -1 : 1);
-          b.position.set(x + s * 0.2, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, z + along);
-          b.rotation.set(0, s * Math.PI / 2, 0, "YXZ"); b.rotateX(-0.1);
-          b.userData = { g: it.g, th, home: { p: b.position.clone(), q: b.quaternion.clone() }, backMat, loaded: false };
-          group.add(b); boxes.push(b);
+          makeBox(it.g, x + s * 0.2, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, z + along, s);
         });
       }
       // end caps say what's in the aisles on each side
@@ -912,6 +918,47 @@ async function start() {
         const tx = own(sign(txt.toUpperCase(), null, 1024, 180));
         const m = new THREE.Mesh(own(new THREE.PlaneGeometry(GD + 0.3, 0.2)), own(new THREE.MeshBasicMaterial({ map: tx })));
         m.position.set(x, 2.3, z + end * (GL / 2 + 0.075)); m.rotation.y = end > 0 ? 0 : Math.PI; group.add(m);
+      }
+    }
+    // shelving along both side walls, behind the posters: feature walls like a real shop's new-release wall.
+    // Left: new arrivals and last chance. Right: Premium game trials and this month's games. Each unit is as
+    // long as its games need (up to 12 columns), and a unit with nothing to show is left out.
+    const wallSecs = [];
+    if (kind !== "wall") {
+      const wallZ0 = zBack + 0.9, wallZ1 = zFront - 7.3, WD = 0.42;
+      const dated = Object.entries((ADDED && ADDED.d) || {}).filter(([id]) => BYID.has(id)).sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]));
+      const leaving = Object.keys((CATL && CATL.leaving) || {}).filter((id) => BYID.has(id));
+      const trials = ((TRIALS && TRIALS.games) || []).map((t) => t.id && BYID.get(t.id)).filter(Boolean);
+      const lastMonth = GAMES.reduce((m, g) => (g.e && g.e > m ? g.e : m), "");
+      const monthly = lastMonth ? GAMES.filter((g) => g.e === lastMonth) : [];
+      const walls = {
+        [-1]: [["NEW ARRIVALS", dated.slice(0, 48).map(([id]) => BYID.get(id)), "#ff4fd8"], ["LAST CHANCE", leaving.map((id) => BYID.get(id)), "#e23d28"]],
+        [1]: [["GAME TRIALS", trials, "#4fd8ff"], ["THIS MONTH", monthly, "#ffcf3a"]],
+      };
+      for (const side of [-1, 1]) {
+        let z = wallZ0;
+        for (const [title, games, col] of walls[side]) {
+          if (!games.length) continue;
+          const cols = Math.min(12, Math.max(4, Math.ceil(games.length / ROWS))), len = cols * SP + 0.2;
+          if (z + len > wallZ1) break;
+          const zc = z + len / 2, xw = side * (halfW - WD / 2), s = -side;   // boxes face into the shop
+          mg.box(M.wood, 0.06, 2.2, len, side * (halfW - 0.03), 1.1, zc);
+          for (const end of [-1, 1]) mg.box(M.wood, WD, 2.2, 0.06, xw, 1.1, zc + end * (len / 2 - 0.03));
+          for (const y of [0.06, ...SHELF_Y.map((v) => v - 0.01)]) { mg.box(M.wood, WD - 0.06, 0.04, len - 0.12, xw - side * 0.03, y, zc); mg.box(M.edge, 0.024, 0.06, len - 0.13, side * (halfW - WD) - side * 0.012, y + 0.008, zc); }
+          // a short list sits at eye level and centred, rather than along the top shelf
+          const shown = games.slice(0, cols * ROWS), used = Math.ceil(shown.length / cols), r0 = used >= ROWS ? 0 : Math.min(1, ROWS - used);
+          shown.forEach((g, j) => {
+            const r = r0 + Math.floor(j / cols), inRow = Math.min(cols, shown.length - Math.floor(j / cols) * cols), c = j % cols + (cols - inRow) / 2;
+            const along = (c - (cols - 1) / 2) * SP * (s > 0 ? -1 : 1);
+            makeBox(g, side * (halfW - WD / 2) + s * 0.03, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, zc + along, s);
+          });
+          const tw = Math.max(512, title.length * 72 + 80), tx = own(neonTex(title, col, tw, 160));
+          const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.42 * tw / 160, 0.42)), own(new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+          m.position.set(side * (halfW - 0.02), 2.5, zc); m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; group.add(m);
+          obstacles.push({ x0: side > 0 ? halfW - WD : -halfW, x1: side > 0 ? halfW : -halfW + WD, z0: z, z1: z + len });
+          wallSecs.push({ name: title.charAt(0) + title.slice(1).toLowerCase(), n: Math.min(games.length, cols * ROWS), x: side * (halfW - 1.4), z: zc, s });
+          z += len + 0.9;
+        }
       }
     }
     // all the letter tabs as one mesh: a small double-sided flag per tab, its letter picked from the tab sheet
@@ -1011,9 +1058,10 @@ async function start() {
       const x = -halfW + (i + 0.5) * cell, z = zBack + (j + 0.5) * cell;
       if (x < -halfW + 0.35 || x > halfW - 0.35 || z < zBack + 0.35 || z > zFront - 0.35 || obstacles.some((o) => x > o.x0 - 0.3 && x < o.x1 + 0.3 && z > o.z0 - 0.3 && z < o.z1 + 0.3)) blocked[j * gw + i] = 1;
     }
-    S = { group, dispose, boxes, obstacles, tvs, faces, starts, list, halfW, zBack, zFront, lights, lever, switchObjs: [plate, lever, staff], doors,
+    S = { group, dispose, boxes, obstacles, tvs, faces, starts, wallSecs, list, halfW, zBack, zFront, lights, lever, switchObjs: [plate, lever, staff], doors,
       grid: { cell, gw, gh, blocked, dist: new Int32Array(gw * gh) }, counter: { x: cx, z: cz }, street, deco, own, popHit, bell, bellHit, btnMat, staffSpot: { x: cx - 0.3, z: cz + 2.2 } };
-    $("secsel").innerHTML = `<option value="">Go to a section…</option>` + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("");
+    $("secsel").innerHTML = `<option value="">Go to a section…</option>` + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("") +
+      (wallSecs.length ? `<optgroup label="On the walls">${wallSecs.map((w, i) => `<option value="w${i}">${esc(w.name)} (${w.n})</option>`).join("")}</optgroup>` : "");
     $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}` : "Stocked from your wall's filters") : `Every game, ${GAMES.length} in all, shelved by genre from A to Z`;
     document.querySelectorAll("[data-stock]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stock === kind)));
     P.x = cx - 0.3; P.z = cz + 2.2; P.yaw = 0; P.pitch = -0.2;   // start behind the counter, facing the shop
@@ -1059,6 +1107,11 @@ async function start() {
     }
   }
   function goSection(i) {
+    if (typeof i === "string" && i[0] === "w") {   // a wall unit: stand back from its middle, facing it
+      const w = S.wallSecs[+i.slice(1)]; if (!w) return;
+      P.x = w.x; P.z = w.z; P.yaw = w.s > 0 ? Math.PI / 2 : -Math.PI / 2; P.pitch = -0.12;
+      camera.position.set(P.x, EYE, P.z); hideHint(); loadNear(); return;
+    }
     // stand in the aisle in front of the shelf where the section starts, facing it
     const s = S.starts[i]; if (!s) return;
     const face = S.faces[Math.floor(s.at / PER_FACE)];
@@ -1834,7 +1887,7 @@ async function start() {
     qPick = e.target.value; try { localStorage.setItem("psplus-shop-quality", qPick); } catch (x) {}
     setQuality(qPick === "auto" ? (slowDevice ? "lite" : "full") : qPick);
   });
-  $("secsel").addEventListener("change", (e) => { if (e.target.value !== "") { if (P.held) putBack(); goSection(+e.target.value); } e.target.value = ""; });
+  $("secsel").addEventListener("change", (e) => { if (e.target.value !== "") { if (P.held) putBack(); goSection(e.target.value[0] === "w" ? e.target.value : +e.target.value); } e.target.value = ""; });
   if (location.hash.includes("debug")) window.__store = { P, night, playArcade, ARC, ZT, SND, cam: camera, V2: THREE.Vector2, V3: THREE.Vector3, mg: () => MG, pick, mouth: () => (MG && MG.clerk ? mouthOf(MG.clerk).toArray() : null), mark: (x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.04), new THREE.MeshBasicMaterial({ color: "#ff00ff", depthTest: false })); m.renderOrder = 9; m.position.set(x, y, z); scene.add(m); return m; }, startPop, startFind, MOUTH, popDown, popThrow, spawn: (x, z, b) => night.zombies.push(makeZombie(x, z, b)), shoot, lightsOut, lightsOn, shop: () => S, goSection, mem: () => ({ loaded, q: qName, tex: renderer.info.memory.textures, sheets: sheetState.filter((x) => x === 2).length, filled: S.boxes.filter((b) => b.material[4] !== M.blank).length, boxes: S.boxes.length }) };
 
   // ---------- frame loop ----------
