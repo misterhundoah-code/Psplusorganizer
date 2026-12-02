@@ -49,7 +49,7 @@ ART = set(load("art.json", []) or [])
 ABOUT = load("about.json", {}) or {}            # id -> {"x": Wikipedia's description, "w": article title}
 LEAVING = CAT.get("leaving", {}) or {}
 COMING = load("coming.json", {}) or {}
-TRIALS = load("trials.json")                    # from tools/fetch_trials.py: PS Plus Premium game trials
+TRIALS = load("trials.json")                    # from tools/fetch_trials.py (weekly): PS Plus Premium game trials
 REGION_NOTES = {k: v for k, v in (load("region-notes.json", {}) or {}).items() if not k.startswith("_")}
 TODAY = date.today()
 
