@@ -46,11 +46,14 @@ jobs:
         run: python tools/fetch_art.py ${{ inputs.refresh && '--refresh' || '' }}
       - if: inputs.probe == ''
         run: mkdir -p art/wide && python -u tools/fetch_wide_art.py ${{ inputs.refresh && '--force' || '' }} | tee art/wide/fetch-log.txt
+      - name: Rebuild the shop's cover sheets, so new games get their boxes
+        if: inputs.probe == ''
+        run: python tools/store_thumbs.py
       - name: Commit any new artwork
         if: inputs.probe == ''
         id: commit
         run: |
-          git add art data/art.json data/links.json
+          git add art data/art.json data/links.json store/thumbs store/thumbs.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No new artwork."

@@ -141,6 +141,15 @@ def main():
     by_title = {}
     for g in load_games():
         by_title.setdefault(norm(g["t"]), g["id"])
+
+    class Titles(dict):
+        """Blog titles often add an edition ("Tony Hawk's Pro Skater 3+4 – Cross-Gen Edition"); the wall doesn't."""
+        def get(self, k, default=None):
+            if k in self:
+                return self[k]
+            bare = re.sub(r"(crossgen|digitaldeluxe|deluxe|standard|complete|definitive|ultimate|gold|goty|gameoftheyear|ps4andps5)?edition$", "", k)
+            return dict.get(self, bare, default) if bare != k else default
+    by_title = Titles(by_title)
     today = date.today().isoformat()
     out_posts, games, seen = [], [], set()
     for p in sorted(posts, key=lambda p: (p["month"], p["kind"])):
