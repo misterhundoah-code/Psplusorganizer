@@ -812,7 +812,7 @@ async function start() {
   // ---------- the shop (rebuilt when the stock changes) ----------
   let S = null;   // the current shop: group, boxes, obstacles, grid, tvs...
   const loader = new THREE.TextureLoader();
-  const coverURL = (g) => BOX.has(g.id) ? `../box/${encodeURIComponent(g.id)}.webp` : ART.has(g.id) ? `../art/${encodeURIComponent(g.id)}.webp` : "";
+  const coverURL = (g) => g.img ? `../${g.img}` : BOX.has(g.id) ? `../box/${encodeURIComponent(g.id)}.webp` : ART.has(g.id) ? `../art/${encodeURIComponent(g.id)}.webp` : "";
   // The full-size cover, for the box in your hand.
   function coverTex(g, th, ready) {
     const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -944,7 +944,11 @@ async function start() {
       const wallZ0 = zBack + 0.9, wallZ1 = zFront - 7.3, WD = 0.42;
       const dated = Object.entries((ADDED && ADDED.d) || {}).filter(([id]) => BYID.has(id)).sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]));
       const leaving = Object.keys((CATL && CATL.leaving) || {}).filter((id) => BYID.has(id));
-      const trials = ((TRIALS && TRIALS.games) || []).map((t) => t.id && BYID.get(t.id)).filter(Boolean);
+      // trials of games on the wall use the wall's game; the rest (most of them: games to buy) get a stand-in with
+      // Sony's key art from trials/ and a link to the store instead of the wall
+      const trials = ((TRIALS && TRIALS.games) || []).map((t) => (t.id && BYID.get(t.id)) ||
+        (t.img ? { id: "trial-" + t.c, t: t.t, y: t.y, g: t.g || [], p: t.p || [], img: t.img, store: t.u, trial: true } : null))
+        .filter(Boolean).map((g, i) => [g, i]).sort((a, b) => (b[0].y || 0) - (a[0].y || 0) || a[1] - b[1]).map(([g]) => g);   // newest first
       const lastMonth = GAMES.reduce((m, g) => (g.e && g.e > m ? g.e : m), "");
       const monthly = lastMonth ? GAMES.filter((g) => g.e === lastMonth) : [];
       const walls = {
@@ -955,7 +959,7 @@ async function start() {
         let z = wallZ0;
         for (const [title, games, col] of walls[side]) {
           if (!games.length) continue;
-          const cols = Math.min(12, Math.max(4, Math.ceil(games.length / ROWS))), len = cols * SP + 0.2;
+          const cols = Math.min(title === "GAME TRIALS" ? 14 : 12, Math.max(4, Math.ceil(games.length / ROWS))), len = cols * SP + 0.2;
           if (z + len > wallZ1) break;
           const zc = z + len / 2, xw = side * (halfW - WD / 2), s = -side;   // boxes face into the shop
           mg.box(M.wood, 0.06, 2.2, len, side * (halfW - 0.03), 1.1, zc);
@@ -1263,7 +1267,9 @@ async function start() {
     $("cmeta").textContent = [g.y, plat(g), (g.g || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
     $("cfacts").innerHTML = [g.m ? `<span>Metascore <b>${esc(g.m)}</b></span>` : "", g.h ? `<span>Main story <b>${esc(hrs(g.h))}</b></span>` : ""].join("");
     $("cdesc").textContent = g.d || "";
-    $("cwall").href = "/?q=" + encodeURIComponent(g.t);
+    if (g.trial) { $("cwall").href = g.store; $("cwall").textContent = "See it on the PlayStation Store"; $("cwall").target = "_blank"; }
+    else { $("cwall").href = "/?q=" + encodeURIComponent(g.t); $("cwall").textContent = "Find it on the wall"; $("cwall").removeAttribute("target"); }
+    if (g.trial) $("cdesc").textContent = "A PS Plus Premium game trial: play the full game for a limited time before deciding whether to buy it.";
     $("watch").hidden = !vidsFor(g).length;
     $("flip").textContent = "Turn it over"; $("card").hidden = false; $("tvbar").hidden = true;
   }

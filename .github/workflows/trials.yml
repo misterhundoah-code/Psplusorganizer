@@ -1,9 +1,12 @@
 name: Game trials
 
-# PS Plus Premium game trials from Sony's public game lists (tools/fetch_trials.py).
-# For now this only runs the probe that finds the trials list; the weekly fetch comes once that's known.
+# PS Plus Premium game trials from Sony's public game list (tools/fetch_trials.py): writes data/trials.json, saves
+# new covers to trials/, and rebuilds the shop's cover sheets so the Game trials wall has them.
+# Runs weekly on Wednesdays, when the script changes, or by hand.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 11 * * 3"
   push:
     branches: [main]
     paths: ["tools/fetch_trials.py"]
@@ -25,12 +28,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pillow
-      - run: python tools/fetch_trials.py --probe
+      - run: python tools/fetch_trials.py
+      - run: python tools/store_thumbs.py
       - name: Save the results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          for f in data/trials-probe.json data/trials.json; do [ -f "$f" ] && git add "$f"; done
+          git add data/trials.json trials store/thumbs store/thumbs.json
           git diff --cached --quiet && exit 0
-          git commit -m "Game trials probe"
+          git commit -m "Update PS Plus Premium game trials"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

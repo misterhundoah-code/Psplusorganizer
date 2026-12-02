@@ -1,4 +1,4 @@
-"""Builds the shop's cover sheets: every game's box art at 64x86, 64 to a sheet (8x8), so the 3D shop can fill
+"""Builds the shop's cover sheets: every game's box art (and the Premium game trials' key art) at 64x86, 64 to a sheet (8x8), so the 3D shop can fill
 every shelf from about twenty small downloads instead of one request per box.
 
 Writes store/thumbs/<n>.webp and store/thumbs.json ({"cols": 8, "rows": 8, "w": 64, "h": 86, "ids": [...]}).
@@ -12,8 +12,12 @@ W, H, COLS, ROWS = 64, 86, 8, 8
 PER = COLS * ROWS
 
 def cover(gid):
-    for folder, square in (("box", False), ("art", True)):
-        p = os.path.join(ROOT, folder, gid + ".webp")
+    if gid.startswith("trial-"):   # a Premium game trial that isn't on the wall: its square key art from trials/
+        places = (("trials", True, gid[6:]),)
+    else:
+        places = (("box", False, gid), ("art", True, gid))
+    for folder, square, name in places:
+        p = os.path.join(ROOT, folder, name + ".webp")
         if os.path.exists(p):
             im = Image.open(p).convert("RGB")
             if square:
@@ -32,6 +36,17 @@ def main():
         im = cover(g["id"])
         if im is not None:
             ids.append(g["id"]); ims.append(im)
+    # Premium game trials that aren't on the wall get a cell too, for the shop's Game trials wall
+    try:
+        trials = json.load(open(os.path.join(ROOT, "data", "trials.json"))).get("games", [])
+    except (OSError, ValueError):
+        trials = []
+    for t in trials:
+        if t.get("id") or not t.get("c"):
+            continue
+        im = cover("trial-" + t["c"])
+        if im is not None:
+            ids.append("trial-" + t["c"]); ims.append(im)
     out = os.path.join(ROOT, "store", "thumbs")
     os.makedirs(out, exist_ok=True)
     n = (len(ims) + PER - 1) // PER

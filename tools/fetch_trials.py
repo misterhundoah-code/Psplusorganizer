@@ -7,9 +7,11 @@ section's list name isn't documented, so this first finds it: it reads the PS Pl
 tries the likely ones, and keeps whichever returns games.
 
   --probe   Writes data/trials-probe.json: which list names returned games, and the fields of a sample entry.
-  (default) Writes data/trials.json for the site and the shop:
-            {"asOf": "2026-12-01", "feed": "<list name>", "games": [
-               {"t": title, "id": wall id or null, "c": concept id, "p": ["PS5"], "img": cover url, "h": trial hours or null}]}
+  (default) Reads the trials list (plus-trials-list, US store) and writes data/trials.json for the site and shop:
+            {"asOf": "2026-12-02", "feed": "plus-trials-list", "games": [
+               {"t": title, "id": wall id or null, "c": concept id, "p": ["PS5"], "g": ["ACTION"], "y": 2024,
+                "u": store page, "img": "trials/<concept>.webp"}]}
+            and saves each trial's cover (Sony's square key art, 256 px) to trials/<concept>.webp, once.
 
 Runs in GitHub Actions (.github/workflows/trials.yml), which can reach playstation.com.
 """
@@ -68,28 +70,37 @@ def find_feed():
     return page, near, tried
 
 
-def entry(g, wall):
-    title = (g.get("name") or g.get("title") or "").strip()
-    concept = str(g.get("conceptId") or g.get("id") or "")
-    img = ""
-    for k in ("imageUrl", "image", "boxArt", "coverImage"):
-        v = g.get(k)
-        if isinstance(v, str) and v.startswith("http"):
-            img = v
-            break
-    plats = sorted({p for p in re.findall(r"PS[45]", json.dumps(g.get("device") or g.get("platforms") or ""))})
-    hours = None
-    m = re.search(r"(\d+)\s*(?:hours?|hrs?)", json.dumps(g), re.I)
-    if m:
-        hours = int(m.group(1))
-    wid = wall.get(norm(title))
-    return {"t": title, "id": wid, "c": concept or None, "p": plats, "img": img or None, "h": hours}
+FEED = "plus-trials-list"
+
+
+def cover(concept, url):
+    """Save Sony's square key art for a trial at 256 px, unless it's already there. Returns the site path or None."""
+    from io import BytesIO
+    from PIL import Image
+    out = ROOT / "trials" / f"{concept}.webp"
+    if out.exists():
+        return f"trials/{concept}.webp"
+    if not url:
+        return None
+    try:
+        r = S.get(url, params={"w": 256}, timeout=40)
+        r.raise_for_status()
+        im = Image.open(BytesIO(r.content)).convert("RGB")
+        w, h = im.size
+        side = min(w, h)
+        im = im.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((256, 256), Image.LANCZOS)
+        out.parent.mkdir(exist_ok=True)
+        im.save(out, "WEBP", quality=78, method=6)
+        return f"trials/{concept}.webp"
+    except Exception as e:
+        print(f"  cover for {concept}: {e}")
+        return None
 
 
 def main(probe):
-    page, near, tried = find_feed()
-    hits = {f: v for f, v in tried.items() if v["games"]}
     if probe:
+        page, near, tried = find_feed()
+        hits = {f: v for f, v in tried.items() if v["games"]}
         sample = {}
         for f in list(hits)[:3]:
             games, _ = gameslist(f)
@@ -97,16 +108,34 @@ def main(probe):
         out = {"asOf": date.today().isoformat(), "namesOnPage": page, "tried": tried, "sample": sample, "pageNearTrials": near}
         (ROOT / "data/trials-probe.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         return
-    feed = next((f for f in hits if "trial" in f), None)
-    if not feed:
-        sys.exit("No trials list found; leaving data/trials.json as it is.")
-    games, _ = gameslist(feed)
-    wall = {norm(g["t"]): g["id"] for g in load_games()}
-    rows = [entry(g, wall) for g in games]
-    rows = [r for r in rows if r["t"]]
-    (ROOT / "data/trials.json").write_text(json.dumps({"asOf": date.today().isoformat(), "feed": feed, "games": rows},
-                                                       indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(rows)} trials from {feed}")
+    games, st = gameslist(FEED)
+    if not games:
+        sys.exit(f"The trials list didn't load ({st}); leaving data/trials.json as it is.")
+    wall_games = load_games()
+    ids = json.loads((ROOT / "data/psn-ids.json").read_text(encoding="utf-8"))
+    by_concept = dict(ids.get("c", {}))
+    for g in wall_games:
+        m = re.search(r"/concept/(\d+)", g.get("u") or "")
+        if m:
+            by_concept[m.group(1)] = g["id"]
+    by_name = {norm(g["t"]): g["id"] for g in wall_games}
+    rows, seen = [], set()
+    for g in games:
+        title = (g.get("name") or "").strip()
+        c = str(g.get("conceptId") or "")
+        if not title or not c or c in seen:
+            continue
+        seen.add(c)
+        wid = by_concept.get(c) or by_name.get(norm(title))
+        y = (g.get("releaseDate") or "")[:4]
+        rows.append({"t": title, "id": wid, "c": c, "p": [d for d in ("PS4", "PS5") if d in (g.get("device") or [])],
+                     "g": [x.replace("_", " ").title() for x in (g.get("genre") or [])][:3], "y": int(y) if y.isdigit() else None,
+                     "u": g.get("conceptUrl") or f"https://store.playstation.com/en-us/concept/{c}",
+                     "img": cover(c, g.get("imageUrl"))})
+    rows.sort(key=lambda r: norm(r["t"]))
+    (ROOT / "data/trials.json").write_text(json.dumps({"asOf": date.today().isoformat(), "feed": FEED, "region": LOC, "games": rows},
+                                                       indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(rows)} trials, {sum(1 for r in rows if r['id'])} also on the wall, {sum(1 for r in rows if r['img'])} with covers")
 
 
 if __name__ == "__main__":

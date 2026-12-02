@@ -49,6 +49,7 @@ ART = set(load("art.json", []) or [])
 ABOUT = load("about.json", {}) or {}            # id -> {"x": Wikipedia's description, "w": article title}
 LEAVING = CAT.get("leaving", {}) or {}
 COMING = load("coming.json", {}) or {}
+TRIALS = load("trials.json")                    # from tools/fetch_trials.py: PS Plus Premium game trials
 REGION_NOTES = {k: v for k, v in (load("region-notes.json", {}) or {}).items() if not k.startswith("_")}
 TODAY = date.today()
 
@@ -194,6 +195,7 @@ NAV = [("", "/", "The wall"), ("store", "/store/", "Walk the shop"), ("coming-to
        ("ps-plus-co-op-games", "/lists/ps-plus-co-op-games", "Co-op"), ("short-ps-plus-games", "/lists/short-ps-plus-games", "Short games"),
        ("ps-plus-horror-games", "/lists/ps-plus-horror-games", "Horror"),
        ("ps-plus-monthly-games-history", "/lists/ps-plus-monthly-games-history", "Every monthly game"),
+       ("ps-plus-premium-game-trials", "/lists/ps-plus-premium-game-trials", "Game trials"),
        ("lists", "/lists/", "All lists"), ("about", "/about", "About"), ("faq", "/faq", "FAQ")]
 COOP_SLUGS = {"ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-online-co-op-games"}
 
@@ -201,7 +203,7 @@ COOP_SLUGS = {"ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-onlin
 def site_nav(current):
     cur = "ps-plus-co-op-games" if current in COOP_SLUGS else current
     links = "".join(f'<a href="{u}"{" aria-current=page" if k == cur else ""}>{esc(t)}</a>' for k, u, t in NAV
-                    if k != "coming-to-ps-plus" or PREDICT)
+                    if (k != "coming-to-ps-plus" or PREDICT) and (k != "ps-plus-premium-game-trials" or (TRIALS and TRIALS.get("games"))))
     # On a phone the bar scrolls sideways; bring the current page's link into view.
     js = ("<script>(function(){var n=document.currentScript.previousElementSibling.firstElementChild,"
           "a=n.querySelector('[aria-current]');if(a&&a.offsetLeft+a.offsetWidth>n.clientWidth)"
@@ -391,7 +393,9 @@ def list_nav(current=None):
     nw = f'<li><a href="/lists/new-on-ps-plus"{" aria-current=page" if current == "new-on-ps-plus" else ""}>New on PS Plus: coming soon</a></li>'
     mo = f'<li><a href="/lists/ps-plus-monthly-games"{" aria-current=page" if current == "ps-plus-monthly-games" else ""}>This month\'s PS Plus monthly games</a></li>'
     hi = f'<li><a href="/lists/ps-plus-monthly-games-history"{" aria-current=page" if current == "ps-plus-monthly-games-history" else ""}>Every PS Plus monthly game since 2013</a></li>'
-    return f'<ul class="lists">{mo}{nw}{lv}{pr}{hi}{items}</ul>'
+    tr = (f'<li><a href="/lists/ps-plus-premium-game-trials"{" aria-current=page" if current == "ps-plus-premium-game-trials" else ""}>PS Plus Premium game trials</a></li>'
+          if TRIALS and TRIALS.get("games") else "")
+    return f'<ul class="lists">{mo}{nw}{lv}{pr}{hi}{tr}{items}</ul>'
 
 
 def plinks(t, x, store=None, reviews=True):
@@ -676,6 +680,41 @@ Spot a gap? <a href="https://github.com/misterhundoah-code/Psplusorganizer/issue
     return slug, page(slug, title, desc, body, f"{SITE}/lists/{slug}")
 
 
+def trials_page():
+    """PS Plus Premium game trials, A to Z, from data/trials.json (Sony's US list)."""
+    slug = "ps-plus-premium-game-trials"
+    ts = TRIALS["games"]
+    byid = {g["id"]: g for g in GAMES}
+    cards = []
+    for t in ts:
+        g = byid.get(t.get("id")) if t.get("id") else None
+        if g and g["id"] in ART:
+            cover = f'<img src="/art/{esc(g["id"])}.webp" alt="" width="48" height="48" loading="lazy" decoding="async">'
+        elif t.get("img"):
+            cover = f'<img src="/{esc(t["img"])}" alt="" width="48" height="48" loading="lazy" decoding="async">'
+        else:
+            cover = '<span class="nocover" aria-hidden="true"></span>'
+        meta = " · ".join(x for x in [" / ".join(t.get("p") or []), ", ".join(t.get("g") or []), str(t.get("y") or "")] if x)
+        also = '<span class="now">In Extra now</span>' if g and g.get("cat") else ""
+        score = f'<span class="ms" title="Metascore" aria-label="Metascore {g.get("m")}">{g["m"]}</span>' if g and g.get("m") else ""
+        link = f'<a href="{esc(t["u"])}" target="_blank" rel="noopener">{esc(t["t"])}</a>' if t.get("u") else esc(t["t"])
+        cards.append(f'<li>{cover}<div><b>{link}</b><span class="meta">{esc(meta)}</span>{also}</div>{score}</li>')
+    n, asof = len(ts), nice_date(TRIALS.get("asOf") or TODAY.isoformat())
+    title = "PS Plus Premium game trials: every game you can try"
+    desc = (f"All {n} PS Plus Premium game trials, A to Z: full games you can play for a limited time before deciding "
+            "whether to buy, with platforms, genres and links to the PlayStation Store.")
+    body = f"""<h1>PS Plus Premium game trials</h1>
+<p class="intro">Game trials are one of the extras in PS Plus Premium. Each one lets you play a full game for a limited time,
+so you can see whether it's worth buying before you spend anything. There are {n} of them on the US PlayStation Store right now,
+listed A to Z below, and each title links to its store page, where you start the trial.</p>
+<p class="small">From Sony's own game trials list, checked weekly; last updated {esc(asof)}. Trials vary a little by country, and the
+time limit is set game by game. Games marked In Extra now are also in the Game Catalog, so Extra and Premium members can play
+the whole thing instead.</p>
+<ul class="mgrid">{"".join(cards)}</ul>
+<h2>More PS Plus lists</h2>{list_nav(slug)}{REGION_JS.replace(".plinks a.ps", ".mgrid a")}"""
+    return slug, page(slug, title, desc, body, f"{SITE}/lists/{slug}")
+
+
 def inline_md(t):
     t = esc(t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
@@ -825,6 +864,9 @@ def build():
     written[ms] = mtext
     hs, htext = monthly_history_page()
     written[hs] = htext
+    if TRIALS and TRIALS.get("games"):
+        ts, ttext = trials_page()
+        written[ts] = ttext
 
     body = ('<h1>PS Plus lists</h1><p class="intro">Ready-made lists from Wall of PS Plus, updated whenever the catalogue '
             'changes. Each one opens on the interactive wall, where you can filter further and keep track of what you\'ve played.</p>'
@@ -848,7 +890,7 @@ def build():
             old.unlink()
 
     update_index(lv, when_txt)
-    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history", f"{SITE}/about", f"{SITE}/faq", f"{SITE}/store/"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
+    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history"] + ([f"{SITE}/lists/ps-plus-premium-game-trials"] if TRIALS and TRIALS.get("games") else []) + [f"{SITE}/about", f"{SITE}/faq", f"{SITE}/store/"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><changefreq>weekly</changefreq></url>" for u in urls]
     sm += [f"  <url><loc>{SITE}/{p}</loc><changefreq>yearly</changefreq></url>" for p in ("privacy", "terms")]
