@@ -9,6 +9,7 @@ import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneRig } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { openArcade, attract, GAMES as CABINETS } from "./arcade.js";
+import { makeMuzak } from "./muzak.js";
 
 const $ = (id) => document.getElementById(id);
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,6 +28,19 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 // the shop's hum, the after-hours drone and the passing cars are made here with the Web Audio API.
 const SND = { ctx: null, buf: null, map: null, on: true, master: null, amb: null, ambNight: null, loading: false };
 try { SND.on = localStorage.getItem("psplus-shop-sound") !== "off"; } catch (e) {}
+// background music (muzak.js): on by default, its own toggle, quiet, and silent at night
+SND.music = true;
+try { SND.music = localStorage.getItem("psplus-shop-music") !== "off"; } catch (e) {}
+function musicSync() {
+  if (!SND.ctx) return;
+  if (!SND.mz) SND.mz = makeMuzak(SND.ctx, SND.master, noiseBuf());
+  if (SND.on && SND.music && !document.body.classList.contains("night")) SND.mz.start(); else SND.mz.stop();
+}
+function setMusic(on) {
+  SND.music = on; try { localStorage.setItem("psplus-shop-music", on ? "on" : "off"); } catch (e) {}
+  const b = $("mus"); if (b) { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Music on" : "Music off"; }
+  if (on) audioStart(); else musicSync();
+}
 function audioStart() {
   if (!SND.on) return;
   if (!SND.ctx) {
@@ -41,6 +55,7 @@ function audioStart() {
       .catch(() => { SND.loading = false; });
   }
   ambience();
+  musicSync();
 }
 function noiseBuf() {
   if (SND.noise) return SND.noise;
@@ -120,6 +135,7 @@ function ambMode(nightOn) {
   if (!SND.amb) return;
   const t = SND.ctx.currentTime;
   SND.amb.gain.setTargetAtTime(nightOn ? 0 : 1, t, 0.6); SND.ambNight.gain.setTargetAtTime(nightOn ? 1 : 0, t, 0.6);
+  setTimeout(musicSync, 0);
 }
 // the service bell, and a crunch for popcorn landing
 function ding() {
@@ -1878,6 +1894,7 @@ async function start() {
   // browsers only allow sound after a tap or key press, so the first one starts it
   for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, audioStart, true);
   $("snd").addEventListener("click", () => setSound(!SND.on));
+  $("mus").addEventListener("click", () => setMusic(!SND.music)); setMusic(SND.music);
   // the menu box folds down to its title bar, and stays that way next visit
   const setMin = (on) => { document.body.classList.toggle("tabmin", on); const b = $("tabmin"); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "Show menu" : "Hide menu"; try { localStorage.setItem("psplus-shop-tabmin", on ? "1" : ""); } catch (e) {} };
   $("tabmin").addEventListener("click", () => setMin(!document.body.classList.contains("tabmin")));
