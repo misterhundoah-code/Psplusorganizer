@@ -1,0 +1,131 @@
+{
+ "asOf": "2026-12-02",
+ "namesOnPage": [
+  "so"
+ ],
+ "tried": {
+  "plus-game-trials-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-trials-list": {
+   "status": 200,
+   "games": 277
+  },
+  "plus-gametrials-list": {
+   "status": 404,
+   "games": null
+  },
+  "game-trials-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-games-trials-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-time-limited-trials-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-game-trial-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-trial-list": {
+   "status": 404,
+   "games": null
+  },
+  "plus-premium-trials-list": {
+   "status": 404,
+   "games": null
+  },
+  "so": {
+   "status": 404,
+   "games": null
+  }
+ },
+ "sample": {
+  "plus-trials-list": [
+   {
+    "conceptId": 10003817,
+    "name": "Absolute Tactics: Daughters of Mercy",
+    "nameEn": "Absolute Tactics: Daughters of Mercy",
+    "conceptUrl": "https://store.playstation.com/en-us/concept/10003817",
+    "imageUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202211/0119/bzg1lJHxOzPfTnOMaWo104KF.png",
+    "genre": [
+     "ADVENTURE",
+     "STRATEGY"
+    ],
+    "ageRating": {
+     "authority": "ESRB",
+     "description": "ESRB Teen",
+     "name": "ESRB_TEEN",
+     "url": "https://image.api.playstation.com/grc/images/ratings/hd/esrb/t.png",
+     "url4k": "https://image.api.playstation.com/grc/images/ratings/4k/esrb/t.png",
+     "descriptors": [
+      {
+       "description": "Blood and Gore",
+       "name": "ESRB_BLOOD_AND_GORE"
+      },
+      {
+       "description": "Violence",
+       "name": "ESRB_VIOLENCE"
+      }
+     ],
+     "interactiveElements": []
+    },
+    "device": [
+     "PS4",
+     "PS5"
+    ],
+    "releaseDate": "2022-11-17T14:00:00Z",
+    "productId": "UP3385-PPSA07312_00-0098164935568230",
+    "streamingSupported": true
+   },
+   {
+    "conceptId": 10012633,
+    "name": "Acre Crisis",
+    "nameEn": "Acre Crisis",
+    "conceptUrl": "https://store.playstation.com/en-us/concept/10012633",
+    "imageUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202506/0215/bb44ce08d4795f619ccc1c1a9062174d74424d49904409d5.png",
+    "genre": [
+     "ACTION"
+    ],
+    "ageRating": {
+     "authority": "ESRB",
+     "description": "ESRB Teen",
+     "name": "ESRB_TEEN",
+     "url": "https://image.api.playstation.com/grc/images/ratings/hd/esrb/t.png",
+     "url4k": "https://image.api.playstation.com/grc/images/ratings/4k/esrb/t.png",
+     "descriptors": [
+      {
+       "description": "Blood and Gore",
+       "name": "ESRB_BLOOD_AND_GORE"
+      },
+      {
+       "description": "Language",
+       "name": "ESRB_LANGUAGE"
+      },
+      {
+       "description": "Mild Suggestive Themes",
+       "name": "ESRB_MILD_SUGGESTIVETHEMES"
+      },
+      {
+       "description": "Violence",
+       "name": "ESRB_VIOLENCE"
+      }
+     ],
+     "interactiveElements": []
+    },
+    "device": [
+     "PS5"
+    ],
+    "releaseDate": "2025-10-24T04:00:00Z",
+    "productId": "UP1675-PPSA26137_00-SYPS5ACRECRISIS0",
+    "streamingSupported": true
+   }
+  ]
+ },
+ "pageNearTrials": "trials and more | PlayStation (US) </title><meta name=\"searchtitle\" content=\"PS Plus games\"/><meta name=\"content-page-ref\" content=\"B6_nTNzYIGPeJ3lGUtKEGEJqtA54e5fWr5zpQvcHMjMFiJ3qMCliNsWBE0aVbYiW6r8p-zsWZhMfev2bPaPnDNTE8dSqK-y_Wf6_zlyVkVw\"/><script defer=\"defer\" type=\"text/javascript\" src=\"/.rum/@adobe/helix-rum-js@%5E2/dist/micro.js\"></script><link rel=\"preconnect\" href=\"https://static.playstation.com\" crossorigin/><link rel=\"preconnect\" href=\"https://gmedia.playstation.com\"/><link rel=\"dns-prefetch\" href=\"https://static.playstation.com\"/><link rel=\"dns-prefetch\" href=\"https://gmedia.playstation.com\"/><link rel=\"preconnect\" href=\"https://web-toolbar.playstation.com\" crossorigin/><link rel=\"dns-prefetch\" href=\"https://web-toolbar.playstation.com\"/><link rel=\"preconnect\" href=\"https://assets.adobedtm.com\" crossorigin/><link rel=\"dns-prefetch\" href=\"https://assets.adobedtm.com\"/><link rel=\"preconnect\" href=\"https://fast.fonts.net\" crossorigin/><link rel=\"dns-prefetch\" href=\"https://fast.fonts.net\"/><link rel=\"icon\" type=\"image/png\" href=\"https://gmedia.playstation.com/is/image/SIEPDC/ps-logo-favicon?$icon-16-16--t$\" sizes=\"16x16\"/><link rel=\"icon\" type=\"image/png\" href=\"https://gmedia.playstation.com/is/image/SIEPDC/ps-logo-favicon?$icon-32-32--t$\" sizes=\"32x32\"/><link rel=\"icon\" type=\"image/png\" href=\"https://gmedia.playstation.com/is/image/SIEPDC/ps-logo-favicon?$icon-96-96--t$\" sizes=\"96x96\"/><link rel=\"icon\" type=\"image/png\" href=\"https://gmedia.playstation.com/is/image/SI"
+}
