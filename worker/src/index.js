@@ -250,31 +250,42 @@ async function tally(request, env) {
 
 /* Visits from Cloudflare Web Analytics (the beacon on every page), through Cloudflare's GraphQL API, read with
    the CF_ANALYTICS_TOKEN secret (Account Analytics: Read only) for account CF_ACCOUNT_ID. Totals only. */
-const RUM_SITE = "beedc080a46745f4acf40f4c5dbf08c8";
+// The beacon's token on the pages isn't the "site tag" the analytics API filters on, so filter by hostname.
+const RUM_HOSTS = ["wallofpsplus.com", "www.wallofpsplus.com"];
 async function rum(env) {
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) return { error: "not_set_up" };
   const from = new Date(Date.now() - 59 * 864e5).toISOString().slice(0, 10), from30 = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
-  const q = `query($a: String!, $s: String!, $f: Date!, $f30: Date!) { viewer { accounts(filter: {accountTag: $a}) {
-    daily: rumPageloadEventsAdaptiveGroups(limit: 100, filter: {siteTag: $s, date_geq: $f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
-    pages: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {siteTag: $s, date_geq: $f30}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
-    refs: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {siteTag: $s, date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { refererHost } }
-    countries: rumPageloadEventsAdaptiveGroups(limit: 10, filter: {siteTag: $s, date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { countryName } }
-  } } }`;
-  try {
+  // first just this site's hostnames; if that comes back empty or the API won't take the filter, the whole account
+  // (which only has this site's beacon on it anyway)
+  const ask = async (byHost) => {
+    const h = byHost ? "requestHost_in: $h, " : "";
+    const q = `query($a: String!, ${byHost ? "$h: [String!], " : ""}$f: Date!, $f30: Date!) { viewer { accounts(filter: {accountTag: $a}) {
+      daily: rumPageloadEventsAdaptiveGroups(limit: 100, filter: {${h}date_geq: $f}, orderBy: [date_ASC]) { count sum { visits } dimensions { date } }
+      pages: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {${h}date_geq: $f30}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
+      refs: rumPageloadEventsAdaptiveGroups(limit: 12, filter: {${h}date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { refererHost } }
+      countries: rumPageloadEventsAdaptiveGroups(limit: 10, filter: {${h}date_geq: $f30}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { countryName } }
+    } } }`;
     const r = await fetch("https://api.cloudflare.com/client/v4/graphql", {
       method: "POST",
       headers: { "Authorization": "Bearer " + env.CF_ANALYTICS_TOKEN, "Content-Type": "application/json" },
-      body: JSON.stringify({ query: q, variables: { a: env.CF_ACCOUNT_ID, s: RUM_SITE, f: from, f30: from30 } }),
+      body: JSON.stringify({ query: q, variables: { a: env.CF_ACCOUNT_ID, ...(byHost ? { h: RUM_HOSTS } : {}), f: from, f30: from30 } }),
     });
     const j = await r.json();
     const acc = j && j.data && j.data.viewer && j.data.viewer.accounts && j.data.viewer.accounts[0];
     if (!acc) return { error: "analytics_" + r.status, detail: ((j && j.errors) || []).map((e) => e.message).slice(0, 2) };
     return {
+      scope: byHost ? "site" : "account",
       daily: acc.daily.map((x) => ({ day: x.dimensions.date, views: x.count, visits: x.sum.visits })),
       pages: acc.pages.map((x) => ({ path: x.dimensions.requestPath, views: x.count, visits: x.sum.visits })),
       refs: acc.refs.map((x) => ({ host: x.dimensions.refererHost || "", visits: x.sum.visits })),
       countries: acc.countries.map((x) => ({ name: x.dimensions.countryName || "", visits: x.sum.visits })),
     };
+  };
+  try {
+    const site = await ask(true);
+    if (site.daily && site.daily.length) return site;
+    const all = await ask(false);
+    return all.daily ? all : site;
   } catch { return { error: "analytics_unreachable" }; }
 }
 
