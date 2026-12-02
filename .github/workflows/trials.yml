@@ -1,0 +1,36 @@
+name: Game trials
+
+# PS Plus Premium game trials from Sony's public game lists (tools/fetch_trials.py).
+# For now this only runs the probe that finds the trials list; the weekly fetch comes once that's known.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/fetch_trials.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trials
+  cancel-in-progress: false
+
+jobs:
+  trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - run: python tools/fetch_trials.py --probe
+      - name: Save the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          for f in data/trials-probe.json data/trials.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet && exit 0
+          git commit -m "Game trials probe"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
