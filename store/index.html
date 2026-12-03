@@ -45,6 +45,10 @@ body.tabmin .tab>:not(.tabtop){display:none!important}body.tabmin .tab{width:aut
 #mus{margin-left:6px;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}#mus[aria-pressed=false]{opacity:.7}
 #snd{margin-left:auto;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}#snd[aria-pressed=false]{opacity:.7}
 .stock{display:flex;gap:6px;margin-top:8px}
+.leave{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;align-items:center}
+.leave legend{float:left;font-weight:700;margin-right:4px;padding:0}
+.leave label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;min-height:28px}
+.leave input{width:16px;height:16px;accent-color:var(--yellow);margin:0}
 .stock button:not(#help),.aisle button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:3px;padding:5px 10px;min-height:36px;cursor:pointer}
 .stock button:not(#help)[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
 #stocknote{margin:6px 0 0;font-size:13px;color:#dfe5ff}
@@ -140,9 +144,15 @@ body.mgpop #cross{display:block}
     <button type="button" data-stock="wall" id="wallstock" aria-pressed="false" hidden>My wall's filters</button>
     <button type="button" id="help">How it works</button>
   </div>
+  <fieldset class="leave"><legend>Leave out</legend>
+    <label><input type="checkbox" data-hide="s3"> PS3 streaming</label>
+    <label><input type="checkbox" data-hide="cl"> Classics</label>
+    <label><input type="checkbox" data-hide="mo"> Past monthly games</label>
+    <label><input type="checkbox" data-hide="tr"> Game trials</label>
+  </fieldset>
   <p id="stocknote"></p>
   <div class="aisle"><select id="secsel" aria-label="Go to a section"></select></div>
-  <div class="aislemeta"><span id="controls"></span><label class="qual">Graphics <select id="qualsel"><option value="auto">Auto</option><option value="lite">Lighter</option><option value="full">Richer</option></select></label><span id="engine"></span></div>
+  <div class="aislemeta"><span id="controls"></span><label class="qual">Graphics <select id="qualsel"><option value="auto">Auto</option><option value="lite">Lighter</option><option value="full">Richer</option><option value="max">Sharpest (fast computers)</option></select></label><span id="engine"></span></div>
 </header>
 <div class="over" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="welcometitle"><h2 id="welcometitle">Welcome to the store</h2>
   <p>Every game in the PS Plus catalogue is on these shelves, so take your time and have a browse.</p>

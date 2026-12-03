@@ -315,6 +315,18 @@ async function start() {
   let fromWall = null;
   try { const j = JSON.parse(sget("psplus-store") || "null"); if (j && Array.isArray(j.ids) && j.ids.length) fromWall = { ids: j.ids.filter((id) => BYID.has(id)), label: String(j.label || "") }; } catch (e) {}
   if (fromWall && !fromWall.ids.length) fromWall = null;
+  // "Leave out" filters in the shop's own menu, remembered between visits: PS3 streaming games, the other
+  // classics (PS1, PS2, PSP), past monthly games that have since left (only playable if claimed back then),
+  // and the Game trials wall.
+  const LAST_MONTH = GAMES.reduce((m, g) => (g.e && g.e > m ? g.e : m), "");
+  const HIDE = new Set();
+  try { (localStorage.getItem("psplus-shop-hide") || "").split(",").filter(Boolean).forEach((k) => HIDE.add(k)); } catch (e) {}
+  const LEAVE = {
+    s3: (g) => !!g.s3,
+    cl: (g) => !!g.cl && !g.s3,
+    mo: (g) => !g.cat && !g.cl && !!g.e && g.e < LAST_MONTH,
+  };
+  const leftOut = (g) => !g.trial && Object.keys(LEAVE).some((k) => HIDE.has(k) && LEAVE[k](g));
   try { await Promise.all(["96px Bungee", "800 38px Archivo", "44px 'Permanent Marker'", "40px VT323"].map((f) => document.fonts.load(f))); } catch (e) {}
 
   // Graphics quality. "lite" for phones and slower machines, "full" for the rest; "auto" picks one and steps
@@ -322,6 +334,9 @@ async function start() {
   const QUALITY = {
     lite: { dpr: 1.25, cap: 120, near: 5, far: 13, fog: [7, 17], lights: 3 },
     full: { dpr: 2, cap: 320, near: 8, far: 18, fog: [10, 25], lights: 6 },
+    // for powerful computers: shelf covers at the full size of the images the site already has (330x440 rather
+    // than 132x176), more of them, sharper rendering and a longer view. Never picked automatically.
+    max: { dpr: 2.5, cap: 420, near: 10, far: 22, fog: [12, 30], lights: 6, sharp: true },
   };
   let qPick = "auto"; try { qPick = localStorage.getItem("psplus-shop-quality") || "auto"; } catch (e) {}
   const slowDevice = TOUCH || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
@@ -847,14 +862,16 @@ async function start() {
   // A small cover for the shelf: the image is drawn down to 132x176 as it arrives, so each one takes about
   // a sixth of the graphics memory of the full image. Square art is cropped to the box shape here.
   function smallTex(g) {
-    const c = document.createElement("canvas"); c.width = 132; c.height = 176;
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2;
+    const W = Q.sharp ? 330 : 132, H = Q.sharp ? 440 : 176;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.sharp ? 8 : 2;
     const url = coverURL(g); if (!url) return t;
     const img = new Image(); img.decoding = "async";
     img.onload = () => {
       if (t.userData.gone) return;
       const x = c.getContext("2d"), sq = !BOX.has(g.id), sw = sq ? img.width * 0.75 : img.width;
-      x.drawImage(img, sq ? img.width * 0.125 : 0, 0, sw, img.height, 0, 0, 132, 176);
+      x.imageSmoothingQuality = "high";
+      x.drawImage(img, sq ? img.width * 0.125 : 0, 0, sw, img.height, 0, 0, W, H);
       t.needsUpdate = true; t.userData.ok = true; if (t.userData.ready) t.userData.ready();
     };
     img.src = url;
@@ -862,7 +879,7 @@ async function start() {
   }
   function build(kind) {
     if (S) { scene.remove(S.group); S.dispose.forEach((d) => d.dispose()); S.boxes.forEach((b) => { setCover(b, false); b.userData.backMat.map && b.userData.backMat.map.dispose(); b.userData.backMat.dispose(); }); loaded = 0; }
-    const games = kind === "wall" && fromWall ? fromWall.ids.map((id) => BYID.get(id)).filter(Boolean) : GAMES;
+    const games = (kind === "wall" && fromWall ? fromWall.ids.map((id) => BYID.get(id)).filter(Boolean) : GAMES).filter((g) => !leftOut(g));
     const { list, starts } = shelve(games, kind === "wall");
     const G = Math.max(4, Math.ceil(list.length / (PER_FACE * 2))), C = Math.ceil(G / 2);
     const halfW = ((C - 1) / 2) * PX + GD / 2 + 2.2;
@@ -953,8 +970,9 @@ async function start() {
       const monthly = lastMonth ? GAMES.filter((g) => g.e === lastMonth) : [];
       const walls = {
         [-1]: [["NEW ARRIVALS", dated.slice(0, 48).map(([id]) => BYID.get(id)), "#ff4fd8"], ["LAST CHANCE", leaving.map((id) => BYID.get(id)), "#e23d28"]],
-        [1]: [["GAME TRIALS", trials, "#4fd8ff"], ["THIS MONTH", monthly, "#ffcf3a"]],
+        [1]: [["GAME TRIALS", HIDE.has("tr") ? [] : trials, "#4fd8ff"], ["THIS MONTH", monthly, "#ffcf3a"]],
       };
+      for (const side of [-1, 1]) for (const w of walls[side]) w[1] = w[1].filter((g) => !leftOut(g));
       for (const side of [-1, 1]) {
         let z = wallZ0;
         for (const [title, games, col] of walls[side]) {
@@ -1082,7 +1100,8 @@ async function start() {
       grid: { cell, gw, gh, blocked, dist: new Int32Array(gw * gh) }, counter: { x: cx, z: cz }, street, deco, own, popHit, bell, bellHit, btnMat, staffSpot: { x: cx - 0.3, z: cz + 2.2 } };
     $("secsel").innerHTML = `<option value="">Go to a section…</option>` + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("") +
       (wallSecs.length ? `<optgroup label="On the walls">${wallSecs.map((w, i) => `<option value="w${i}">${esc(w.name)} (${w.n})</option>`).join("")}</optgroup>` : "");
-    $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}` : "Stocked from your wall's filters") : `Every game, ${GAMES.length} in all, shelved by genre from A to Z`;
+    const leaving = HIDE.size ? `, leaving out ${[...HIDE].map((k) => ({ s3: "PS3 streaming", cl: "classics", mo: "past monthly games", tr: "trials" })[k]).filter(Boolean).join(", ")}` : "";
+    $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}${leaving}` : `Stocked from your wall's filters${leaving}`) : `${HIDE.size ? "Games" : "Every game"}, ${list.length} in all${leaving}, shelved by genre from A to Z`;
     document.querySelectorAll("[data-stock]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stock === kind)));
     P.x = cx - 0.3; P.z = cz + 2.2; P.yaw = 0; P.pitch = -0.2;   // start behind the counter, facing the shop
     camera.position.set(P.x, EYE, P.z);
@@ -1889,7 +1908,9 @@ async function start() {
     build(b.dataset.stock);
   }));
   function setQuality(name, auto) {
+    const resharpen = !!Q.sharp !== !!QUALITY[name].sharp;
     qName = name; Q = QUALITY[name];
+    if (resharpen) S.boxes.forEach((b) => { if (b !== P.held) setCover(b, false); });   // reload covers at the new size
     renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr)); size();
     if (!night.on) { scene.fog.near = Q.fog[0]; scene.fog.far = Q.fog[1]; }
     S.lights.forEach((p, i) => (p.visible = i < Q.lights));
@@ -1897,6 +1918,19 @@ async function start() {
     if (auto) say("Switched to lighter graphics so it moves smoothly", 2200);
   }
   $("qualsel").value = qPick;
+  // "Leave out" checkboxes: rebuild the shop with or without those games
+  document.querySelectorAll("[data-hide]").forEach((c) => {
+    c.checked = HIDE.has(c.dataset.hide);
+    c.addEventListener("change", () => {
+      if (c.checked) HIDE.add(c.dataset.hide); else HIDE.delete(c.dataset.hide);
+      try { localStorage.setItem("psplus-shop-hide", [...HIDE].join(",")); } catch (e) {}
+      if (P.watch) leaveTV();
+      if (P.held) { P.held = null; $("card").hidden = true; }
+      endMG(); if (night.on) lightsOn();
+      const kind = document.querySelector('[data-stock][aria-pressed="true"]');
+      build(kind ? kind.dataset.stock : "all");
+    });
+  });
   // browsers only allow sound after a tap or key press, so the first one starts it
   for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, audioStart, true);
   $("snd").addEventListener("click", () => setSound(!SND.on));
