@@ -36,6 +36,8 @@ ALIASES = {
 EDITION = re.compile(r"(crossgen|digitaldeluxe|deluxe|standard|complete|definitive|ultimate|gold|goty|gameoftheyear|ps4andps5)?edition$")
 # Rows that match a wall title but aren't VR support in that game (The Last Guardian only had a VR demo).
 NOT_VR = {"thelastguardian"}
+# Rows to print in the log when they don't match, so a wrong drop is easy to spot.
+WATCH = ("wipeout", "werewolves", "stardrone", "doom")
 
 
 def wikitext(page):
@@ -52,8 +54,26 @@ def wikitext(page):
         return r.json()["parse"]["wikitext"]
 
 
+def visible(raw):
+    """The cell as a reader sees it: link labels kept, refs and icon templates dropped, sort templates unwrapped."""
+    raw = re.sub(r"<ref.*?(</ref>|/>)", "", raw, flags=re.S)
+    code = mw.parse(raw)
+    for tpl in code.filter_templates(recursive=False):
+        name = str(tpl.name).strip().lower()
+        keep = ""
+        if name in ("sort", "sortname", "nowrap", "nobold", "small", "lang", "vgrelease", "abbr") and tpl.params:
+            pos = [p for p in tpl.params if not p.showkey]
+            keep = str(pos[-1].value) if pos and name not in ("sortname",) else " ".join(str(p.value) for p in pos[:2])
+        try:
+            code.replace(tpl, keep)
+        except ValueError:
+            pass
+    t = code.strip_code()
+    return re.sub(r"\s+", " ", re.sub(r"[‡†*§]", "", t)).strip()
+
+
 def titles(text):
-    """(title, has a double dagger) for the first cell of every data row in every table on the page."""
+    """(visible title, link label, has a double dagger, raw cell) for the first cell of every data row."""
     out = []
     for table in (t for t in mw.parse(text).filter_tags() if t.tag == "table"):
         for tr in table.contents.filter_tags(recursive=False):
@@ -64,12 +84,11 @@ def titles(text):
                 continue
             raw = str(cells[0].contents)
             both = "‡" in raw or "{{double dagger" in raw.lower() or "&Dagger;" in raw
-            raw = re.sub(r"<ref.*?(</ref>|/>)", "", raw, flags=re.S)
-            m = re.search(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", raw)
-            t = (m.group(2) or m.group(1)) if m else raw
-            t = re.sub(r"''+|\{\{[^}]*\}\}|<[^>]+>|[‡†*§]", "", t).strip()
+            m = re.search(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", re.sub(r"<ref.*?(</ref>|/>)", "", raw, flags=re.S))
+            link = re.sub(r"''+", "", (m.group(2) or m.group(1))).strip() if m else ""
+            t = visible(raw)
             if t and len(t) < 120:
-                out.append((t, both))
+                out.append((t, link, both, raw.strip()))
     return out
 
 
@@ -89,14 +108,24 @@ def main():
             sys.exit(f"Only {len(rows)} rows read from {page}; the layout may have changed. Leaving data/vr.json alone.")
         sources.append("https://en.wikipedia.org/wiki/" + page)
         missed = 0
-        for t, both in rows:
+        for t, link, both, raw in rows:
+            ids = None
+            for cand in dict.fromkeys([t, link]):
+                if not cand:
+                    continue
+                k = norm(ALIASES.get(cand, cand))
+                ids = by_title.get(k) or by_title.get(EDITION.sub("", k))
+                if ids:
+                    break
             k = norm(ALIASES.get(t, t))
-            if (re.search(r"vr(edition)?$|vrdemo$|vrexperience$", k) and k not in by_title) or k in NOT_VR:
-                missed += 1
-                continue
-            ids = by_title.get(k) or by_title.get(EDITION.sub("", k))
+            # A visible title ending in VR is a separate VR release unless the wall has that exact title.
+            if ids and ((re.search(r"vr(edition)?$|vrdemo$|vrexperience$", k) and k not in by_title) or k in NOT_VR):
+                print(f"  skipped {vr} row {t!r} (separate VR release or demo); raw: {raw[:160]!r}")
+                ids = None
             if not ids:
                 missed += 1
+                if any(w in k for w in WATCH):
+                    print(f"  unmatched {vr} row {t!r}; link {link!r}; raw: {raw[:160]!r}")
                 continue
             for gid in ids:
                 e = out.setdefault(gid, {"v": []})
