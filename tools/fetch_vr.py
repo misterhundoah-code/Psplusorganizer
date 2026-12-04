@@ -31,7 +31,11 @@ WIKI_UA = "WallOfPSPlus/1.0 (https://wallofpsplus.com/about; weekly VR list upda
 ALIASES = {
     "Tetris Effect": "Tetris Effect: Connected",
 }
-EDITION = re.compile(r"(crossgen|digitaldeluxe|deluxe|standard|complete|definitive|ultimate|gold|goty|gameoftheyear|ps4andps5|vr)?edition$|vr$")
+# Edition words are stripped so "X: Deluxe Edition" finds "X". VR is deliberately NOT stripped: a Wikipedia row like
+# "Among Us VR" or "DOOM 3: VR Edition" is a separate VR release, not VR support in the flat game on the wall.
+EDITION = re.compile(r"(crossgen|digitaldeluxe|deluxe|standard|complete|definitive|ultimate|gold|goty|gameoftheyear|ps4andps5)?edition$")
+# Rows that match a wall title but aren't VR support in that game (The Last Guardian only had a VR demo).
+NOT_VR = {"thelastguardian"}
 
 
 def wikitext(page):
@@ -87,6 +91,9 @@ def main():
         missed = 0
         for t, both in rows:
             k = norm(ALIASES.get(t, t))
+            if (re.search(r"vr(edition)?$|vrdemo$|vrexperience$", k) and k not in by_title) or k in NOT_VR:
+                missed += 1
+                continue
             ids = by_title.get(k) or by_title.get(EDITION.sub("", k))
             if not ids:
                 missed += 1
