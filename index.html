@@ -981,7 +981,10 @@ dialog.dlgbox#madedlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh 
             <button type="button" data-v="PS5">PS5 version</button>
             <button type="button" data-v="PS4">PS4 version</button>
             <button type="button" data-v="only5">PS5 only</button>
+            <button type="button" data-v="vr" title="Supports the original PlayStation VR headset (on PS4, or PS5 with the camera adaptor)">PS VR</button>
+            <button type="button" data-v="vr2" title="Supports PlayStation VR2 on PS5">PS VR2</button>
           </div>
+          <span class="hint">PS VR and PS VR2 come from Wikipedia's lists of <a href="https://en.wikipedia.org/wiki/List_of_PlayStation_VR_games" target="_blank" rel="noopener">PS VR</a> and <a href="https://en.wikipedia.org/wiki/List_of_PlayStation_VR2_games" target="_blank" rel="noopener">PS VR2</a> games, which cover both VR-only games and games with a VR mode.</span>
         </div>
         <div class="grp">
           <span class="lab">Perspective</span>
@@ -1296,11 +1299,12 @@ dialog.dlgbox#madedlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh 
 (()=>{const f=()=>document.documentElement.style.setProperty("--sbw",(innerWidth-document.documentElement.clientWidth)+"px");addEventListener("resize",f);addEventListener("load",f);new ResizeObserver(f).observe(document.documentElement);})();
 (async function main(){
 "use strict";
-let GAMES,META,ARTLIST,LINKS,REGDATA,FACTS={},XPLAY={},COMING={games:[],posts:[]},REGNOTES={},BOXLIST=[],ADDD={},IGM={},SIMREV={};
+let GAMES,META,ARTLIST,LINKS,REGDATA,FACTS={},XPLAY={},VR={},COMING={games:[],posts:[]},REGNOTES={},BOXLIST=[],ADDD={},IGM={},SIMREV={};
 try{
   const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(u+" "+r.status);return r.json();});
-  [GAMES,META,ARTLIST,LINKS,REGDATA,FACTS,XPLAY,COMING]=await Promise.all([get("data/games.json"),get("data/catalogue.json"),get("data/art.json").catch(()=>[]),get("data/links.json").catch(()=>({})),get("data/regions.json").catch(()=>({})),get("data/facts.json").catch(()=>({})),get("data/crossplay.json").then(j=>j&&j.games&&typeof j.games==="object"?j.games:{}).catch(()=>({})),
-  get("data/coming.json").then(j=>({games:Array.isArray(j&&j.games)?j.games:[],posts:Array.isArray(j&&j.posts)?j.posts:[],monthly:j&&j.monthly&&typeof j.monthly==="object"?j.monthly:null})).catch(()=>({games:[],posts:[]}))]);
+  [GAMES,META,ARTLIST,LINKS,REGDATA,FACTS,XPLAY,COMING,VR]=await Promise.all([get("data/games.json"),get("data/catalogue.json"),get("data/art.json").catch(()=>[]),get("data/links.json").catch(()=>({})),get("data/regions.json").catch(()=>({})),get("data/facts.json").catch(()=>({})),get("data/crossplay.json").then(j=>j&&j.games&&typeof j.games==="object"?j.games:{}).catch(()=>({})),
+  get("data/coming.json").then(j=>({games:Array.isArray(j&&j.games)?j.games:[],posts:Array.isArray(j&&j.posts)?j.posts:[],monthly:j&&j.monthly&&typeof j.monthly==="object"?j.monthly:null})).catch(()=>({games:[],posts:[]})),
+    get("data/vr.json").then(j=>j&&j.games&&typeof j.games==="object"?j.games:{}).catch(()=>({}))]);
   // data/region-notes.json: month (YYYY-MM) -> one sentence on how that month's lineup differs by country.
   REGNOTES=await get("data/region-notes.json").catch(()=>({}));if(!REGNOTES||typeof REGNOTES!=="object")REGNOTES={};
   // data/box.json: games with IGDB's portrait box art in box/ (tools/igdb_extras.py). The rest keep art/.
@@ -1341,7 +1345,7 @@ try{const s=JSON.parse(localStorage.getItem("psplus-sorter")||"null");if(s&&type
   const LINK={src:v=>{const a=v.split(",").filter(x=>["all","c","e","cl","s3","plus","buy"].includes(x));return a.length?a.join(","):undefined;},players:one(["all","c","l","m","s1","xp"]),age:one(["all","7","12","16"]),
     tlen:v=>/^\d{1,4}-\d{1,4}$/.test(v)?v:undefined,tmode:one(["h","x","c"]),sort:one(["m","time","p","g","t","y","add"]),
     desc:v=>v==="0"?false:v==="1"?true:undefined,minm:v=>/^\d{1,2}$/.test(v)?+v:undefined,styles:list,pv:list,
-    plat:one(["all","PS5","PS4","only5"]),sys:one(["all","PS1","PS2","PSP","PS3","PS4 remaster","Arcade"]),
+    plat:one(["all","PS5","PS4","only5","vr","vr2"]),sys:one(["all","PS1","PS2","PSP","PS3","PS4 remaster","Arcade"]),
     onlyleave:v=>v==="1"?true:undefined,layout:one(["wall","list"]),q:v=>v.slice(0,60)};
   const got=Object.keys(LINK).filter(k=>P.has(k));
   if(got.length){
@@ -1795,6 +1799,8 @@ function pass(g){
   if(S.plat==="PS5"&&!g.p.includes("PS5"))return false;
   if(S.plat==="PS4"&&!g.p.includes("PS4"))return false;
   if(S.plat==="only5"&&g.pk!=="PS5")return false;
+  if(S.plat==="vr"&&!(VR[g.id]&&VR[g.id].v.includes("PSVR")))return false;
+  if(S.plat==="vr2"&&!(VR[g.id]&&VR[g.id].v.includes("PSVR2")))return false;
   if(S.minm>0&&(g.m==null||g.m<S.minm))return false;
   if(S.hideun&&g.m==null)return false;
   if(S.tlen!=="all"){const [lo,hi]=S.tlen.split("-").map(Number);const t=timeOf(g)[0];if(t==null||t<lo||t>=hi)return false;}
@@ -2622,6 +2628,9 @@ function fillFacts(g){
     // Say which PlayStation version only when it matters: "Xbox, and PC from the PS5 version only".
     const w=[xp.x&&"Xbox"+(only(xp.x)?` from the ${xp.x.join(" and ")} version only`:""),xp.p&&"PC"+(only(xp.p)?` from the ${xp.p.join(" and ")} version only`:"")].filter(Boolean);
     rows.push(["Crossplay",`Play with friends on ${w.join(w.some(x=>x.includes("only"))?", and ":" and ")} <a class="src" href="https://en.wikipedia.org/wiki/List_of_video_games_that_support_cross-platform_play" target="_blank" rel="noopener">(Wikipedia)</a>`]);}
+  const vr=VR[g.id];
+  if(vr){const n=vr.v.map(v=>v==="PSVR2"?"PS VR2":"PS VR");
+    rows.push(["VR",`${n.join(" and ")} support${vr.both?", and playable without a headset too":""} <a class="src" href="https://en.wikipedia.org/wiki/List_of_PlayStation_${vr.v.includes("PSVR2")?"VR2":"VR"}_games" target="_blank" rel="noopener">(Wikipedia)</a>`]);}
   const im=IGM[g.id];
   if(im&&im.th&&im.th.length)rows.push(["Themes",im.th.map(esc).join(", ")]);
   const oc=ocFact(g);

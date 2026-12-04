@@ -1,0 +1,41 @@
+name: Fetch VR lists
+
+# Which games support PS VR and PS VR2, from Wikipedia's lists of PlayStation VR and VR2 games
+# (see tools/fetch_vr.py). Runs weekly, whenever the game data changes, or by hand.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 12 * * 4"
+  push:
+    branches: [main]
+    paths: ["data/games.json", "tools/fetch_vr.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vr
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow mwparserfromhell
+      - run: python tools/fetch_vr.py
+      - name: Commit any changes
+        run: |
+          git add data/vr.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update VR lists"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi

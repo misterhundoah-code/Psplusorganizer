@@ -49,6 +49,7 @@ ART = set(load("art.json", []) or [])
 ABOUT = load("about.json", {}) or {}            # id -> {"x": Wikipedia's description, "w": article title}
 LEAVING = CAT.get("leaving", {}) or {}
 COMING = load("coming.json", {}) or {}
+VRD = load("vr.json")                          # from tools/fetch_vr.py: PS VR and PS VR2 support, from Wikipedia
 TRIALS = load("trials.json")                    # from tools/fetch_trials.py (weekly): PS Plus Premium game trials
 REGION_NOTES = {k: v for k, v in (load("region-notes.json", {}) or {}).items() if not k.startswith("_")}
 TODAY = date.today()
@@ -196,6 +197,7 @@ NAV = [("", "/", "The wall"), ("store", "/store/", "Walk the shop"), ("coming-to
        ("ps-plus-horror-games", "/lists/ps-plus-horror-games", "Horror"),
        ("ps-plus-monthly-games-history", "/lists/ps-plus-monthly-games-history", "Every monthly game"),
        ("ps-plus-premium-game-trials", "/lists/ps-plus-premium-game-trials", "Game trials"),
+       ("ps-plus-vr-games", "/lists/ps-plus-vr-games", "VR games"),
        ("lists", "/lists/", "All lists"), ("about", "/about", "About"), ("faq", "/faq", "FAQ")]
 COOP_SLUGS = {"ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-online-co-op-games"}
 
@@ -203,7 +205,8 @@ COOP_SLUGS = {"ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-onlin
 def site_nav(current):
     cur = "ps-plus-co-op-games" if current in COOP_SLUGS else current
     links = "".join(f'<a href="{u}"{" aria-current=page" if k == cur else ""}>{esc(t)}</a>' for k, u, t in NAV
-                    if (k != "coming-to-ps-plus" or PREDICT) and (k != "ps-plus-premium-game-trials" or (TRIALS and TRIALS.get("games"))))
+                    if (k != "coming-to-ps-plus" or PREDICT) and (k != "ps-plus-premium-game-trials" or (TRIALS and TRIALS.get("games")))
+                    and (k != "ps-plus-vr-games" or (VRD and VRD.get("games"))))
     # On a phone the bar scrolls sideways; bring the current page's link into view.
     js = ("<script>(function(){var n=document.currentScript.previousElementSibling.firstElementChild,"
           "a=n.querySelector('[aria-current]');if(a&&a.offsetLeft+a.offsetWidth>n.clientWidth)"
@@ -393,9 +396,11 @@ def list_nav(current=None):
     nw = f'<li><a href="/lists/new-on-ps-plus"{" aria-current=page" if current == "new-on-ps-plus" else ""}>New on PS Plus: coming soon</a></li>'
     mo = f'<li><a href="/lists/ps-plus-monthly-games"{" aria-current=page" if current == "ps-plus-monthly-games" else ""}>This month\'s PS Plus monthly games</a></li>'
     hi = f'<li><a href="/lists/ps-plus-monthly-games-history"{" aria-current=page" if current == "ps-plus-monthly-games-history" else ""}>Every PS Plus monthly game since 2013</a></li>'
+    vr = (f'<li><a href="/lists/ps-plus-vr-games"{" aria-current=page" if current == "ps-plus-vr-games" else ""}>PS Plus games you can play in VR</a></li>'
+          if VRD and VRD.get("games") else "")
     tr = (f'<li><a href="/lists/ps-plus-premium-game-trials"{" aria-current=page" if current == "ps-plus-premium-game-trials" else ""}>PS Plus Premium game trials</a></li>'
           if TRIALS and TRIALS.get("games") else "")
-    return f'<ul class="lists">{mo}{nw}{lv}{pr}{hi}{tr}{items}</ul>'
+    return f'<ul class="lists">{mo}{nw}{lv}{pr}{hi}{tr}{vr}{items}</ul>'
 
 
 def plinks(t, x, store=None, reviews=True):
@@ -680,6 +685,46 @@ Spot a gap? <a href="https://github.com/misterhundoah-code/Psplusorganizer/issue
     return slug, page(slug, title, desc, body, f"{SITE}/lists/{slug}")
 
 
+def vr_page():
+    """Wall games with PS VR or PS VR2 support (data/vr.json, from Wikipedia's lists), PS VR2 first."""
+    slug = "ps-plus-vr-games"
+    byid = {g["id"]: g for g in GAMES}
+    vr = {k: v for k, v in VRD["games"].items() if k in byid}
+
+    def card(g, e):
+        cover = (f'<img src="/art/{esc(g["id"])}.webp" alt="" width="48" height="48" loading="lazy" decoding="async">'
+                 if g["id"] in ART else '<span class="nocover" aria-hidden="true"></span>')
+        tier = "Extra" if g.get("cat") else "Premium" if g.get("cl") else f"Monthly game, {g.get('el', '')}".strip(", ")
+        mode = " · also without VR" if e.get("both") else ""
+        meta = " · ".join(x for x in [" / ".join(g.get("p") or []), tier, ", ".join((g.get("g") or [])[:2])] if x) + mode
+        score = f'<span class="ms" title="Metascore" aria-label="Metascore {g.get("m")}">{g["m"]}</span>' if g.get("m") else ""
+        return (f'<li>{cover}<div><b><a href="/?q={esc(urllib.parse.quote(g["t"]))}">{esc(g["t"])}</a></b>'
+                f'<span class="meta">{esc(meta)}</span></div>{score}</li>')
+
+    def grid(key):
+        rows = sorted((byid[k] for k, e in vr.items() if key in e["v"]), key=lambda g: (-(g.get("m") or 0), g["t"].lower()))
+        return len(rows), "".join(card(g, vr[g["id"]]) for g in rows)
+
+    n2, g2 = grid("PSVR2")
+    n1, g1 = grid("PSVR")
+    total = len(vr)
+    title = "PS Plus games you can play in VR (PS VR and PS VR2)"
+    desc = (f"{total} PS Plus games with PS VR or PS VR2 support, from the Game Catalog, Classics and monthly games, "
+            "with Metascores and which ones you can also play without a headset.")
+    body = f"""<h1>PS Plus games you can play in VR</h1>
+<p class="intro">These are the games on the wall that support a PlayStation VR headset: {n2} with PS VR2 and {n1} with the original
+PS VR. Some are made for VR, and others are regular games with a VR mode, like a set of missions or the whole campaign in a headset.
+On the wall, the PS VR and PS VR2 buttons under Platform filter to the same games.</p>
+<p class="small">From Wikipedia's lists of <a href="https://en.wikipedia.org/wiki/List_of_PlayStation_VR2_games">PS VR2</a> and
+<a href="https://en.wikipedia.org/wiki/List_of_PlayStation_VR_games">PS VR</a> games, checked weekly. "Also without VR" is from the
+PS VR2 list, which marks games that have both modes; the PS VR list doesn't say. The original PS VR works on PS5 with PS4 games,
+using the PlayStation Camera adaptor. Sorted by Metascore.</p>
+<h2>PS VR2</h2><ul class="mgrid">{g2 or "<li>None on the wall yet.</li>"}</ul>
+<h2>PS VR</h2><ul class="mgrid">{g1 or "<li>None on the wall yet.</li>"}</ul>
+<h2>More PS Plus lists</h2>{list_nav(slug)}"""
+    return slug, page(slug, title, desc, body, f"{SITE}/lists/{slug}")
+
+
 def trials_page():
     """PS Plus Premium game trials, A to Z, from data/trials.json (Sony's US list)."""
     slug = "ps-plus-premium-game-trials"
@@ -867,6 +912,9 @@ def build():
     if TRIALS and TRIALS.get("games"):
         ts, ttext = trials_page()
         written[ts] = ttext
+    if VRD and VRD.get("games"):
+        vs, vtext = vr_page()
+        written[vs] = vtext
 
     body = ('<h1>PS Plus lists</h1><p class="intro">Ready-made lists from Wall of PS Plus, updated whenever the catalogue '
             'changes. Each one opens on the interactive wall, where you can filter further and keep track of what you\'ve played.</p>'
@@ -890,7 +938,7 @@ def build():
             old.unlink()
 
     update_index(lv, when_txt)
-    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history"] + ([f"{SITE}/lists/ps-plus-premium-game-trials"] if TRIALS and TRIALS.get("games") else []) + [f"{SITE}/about", f"{SITE}/faq", f"{SITE}/store/"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
+    urls = [f"{SITE}/", f"{SITE}/lists/", f"{SITE}/lists/new-on-ps-plus", f"{SITE}/lists/leaving-ps-plus"] + ([f"{SITE}/lists/coming-to-ps-plus"] if PREDICT else []) + [f"{SITE}/lists/ps-plus-monthly-games", f"{SITE}/lists/ps-plus-monthly-games-history"] + ([f"{SITE}/lists/ps-plus-premium-game-trials"] if TRIALS and TRIALS.get("games") else []) + ([f"{SITE}/lists/ps-plus-vr-games"] if VRD and VRD.get("games") else []) + [f"{SITE}/about", f"{SITE}/faq", f"{SITE}/store/"] + [f"{SITE}/lists/{s}" for s, *_ in LISTS]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><changefreq>weekly</changefreq></url>" for u in urls]
     sm += [f"  <url><loc>{SITE}/{p}</loc><changefreq>yearly</changefreq></url>" for p in ("privacy", "terms")]
