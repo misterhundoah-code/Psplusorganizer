@@ -100,7 +100,9 @@ def parse_post(url, title, body, posted):
         name = text(g.group(1)).strip(" –-:")
         if not name or len(name) > 100:
             continue
-        head = next((h for pos, h in reversed(heads) if pos < g.start()), "")
+        # The nearest tier heading above the game. Image pop-ups add headings with game names, so skip those.
+        head = next((h for pos, h in reversed(heads) if pos < g.start()
+                     and re.search(r"premium|extra|essential|catalog|classics|monthly", h, re.I)), "")
         if kind == "monthly":
             tier = "Essential"
         elif "premium" in head.lower() and "extra" not in head.lower():
@@ -138,9 +140,11 @@ def main():
     for p in sorted(posts, key=lambda p: p["month"])[-4:]:
         print(f"  {p['month']} {p['kind']}: {len(p['games'])} games from {p['date']}")
 
-    by_title = {}
+    by_title, classics = {}, {}
     for g in load_games():
         by_title.setdefault(norm(g["t"]), g["id"])
+        if g.get("cl"):
+            classics.setdefault(norm(g["t"]), g["id"])
 
     class Titles(dict):
         """Blog titles often add an edition ("Tony Hawk's Pro Skater 3+4 – Cross-Gen Edition"); the wall doesn't."""
@@ -166,7 +170,10 @@ def main():
             if key in seen:
                 continue
             seen.add(key)
-            games.append({**g, "id": by_title.get(norm(g["t"])), "post": idx})
+            # A Premium game is a classic, which can share a name with a newer game on the wall (Ratchet & Clank
+            # the PS2 game vs the 2016 remake), so it only matches the wall's classics.
+            ids = classics if g["tier"] == "Premium" else by_title
+            games.append({**g, "id": ids.get(norm(g["t"])), "post": idx})
     # The monthly games you can claim right now: the latest Monthly Games post that has started and whose
     # "until" date (the last day to claim) hasn't passed. Kept even though its games have arrived, so the
     # wall can show this month's games before data/games.json lists them.
