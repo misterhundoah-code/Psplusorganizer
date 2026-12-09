@@ -30,7 +30,7 @@ import html
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -49,7 +49,7 @@ TITLE_RE = re.compile(r"^PlayStation Plus (Monthly Games|Game Catalog)(?: and Ga
 # "<strong>Name | PS5, PS4</strong>", or with the platforms after the bold name ("<strong>Name</strong> | PS5").
 GAME_RE = re.compile(r"<strong>\s*([^<|]{2,120}?)\s*(?:</strong>\s*)?\|\s*((?:PS5|PS4|PS VR2|PS VR|PC)(?:\s*(?:,|&amp;|&|and)\s*(?:PS5|PS4|PS VR2|PS VR|PC))*)", re.I)
 HEAD_RE = re.compile(r"<h[23](?![^>]*screen-reader-text)[^>]*>(.*?)</h[23]>", re.S)   # skips the image pop-ups' hidden headings
-DATE_RE = re.compile(r"\b(?:from|on|starting)\s+(?:\w+day,?\s+)?(" + "|".join(MONTHS) + r")\s+(\d{1,2})")
+DATE_RE = re.compile(r"\b(?:from|on|starting|available(?: to play)?)\s+(?:\w+day,?\s+)?(" + "|".join(MONTHS) + r")\s+(\d{1,2})")
 UNTIL_RE = re.compile(r"\buntil\s+(?:\w+day,?\s+)?(" + "|".join(MONTHS) + r")\s+(\d{1,2})")
 LATE_RE = re.compile(r"(?:will be|is) available (?:to play )?(?:from |on )?(" + "|".join(MONTHS) + r")\s+(\d{1,2})")
 
@@ -128,7 +128,7 @@ def parse_post(url, title, body, posted):
         um = MONTHS[u.group(1)]
         until = date(year + 1 if um < month else year, um, int(u.group(2))).isoformat()
     return {"url": url, "title": title, "kind": kind, "month": f"{year}-{month:02d}",
-            "date": start.isoformat() if start else None, "until": until, "games": games}
+            "date": start.isoformat() if start else None, "until": until, "games": games, "posted": posted.isoformat()}
 
 
 def main():
@@ -153,7 +153,10 @@ def main():
     today = date.today().isoformat()
     out_posts, games, seen = [], [], set()
     for p in sorted(posts, key=lambda p: (p["month"], p["kind"])):
-        upcoming = [g for g in p["games"] if (g["date"] or p["date"] or "") >= today]
+        # No date found anywhere (Sony reworded the intro): keep a post's games for three weeks after it's
+        # published rather than dropping them, since catalogue posts go up about a week before the games arrive.
+        fresh = p.get("posted", "") >= (date.today() - timedelta(days=21)).isoformat()
+        upcoming = [g for g in p["games"] if (g["date"] or p["date"] or (today if fresh else "")) >= today]
         if not upcoming:
             continue
         idx = len(out_posts)
