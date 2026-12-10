@@ -1,5 +1,5 @@
 {
-"asOf": "2026-12-02",
+"asOf": "2026-12-10",
 "feed": "plus-trials-list",
 "region": "en-us",
 "games": [
@@ -201,8 +201,7 @@
 "id": null,
 "c": "10005233",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Role Playing Games",
@@ -483,6 +482,21 @@
 "img": "trials/10008882.webp"
 },
 {
+"t": "Breath of Life",
+"id": null,
+"c": "10019173",
+"p": [
+"PS5"
+],
+"g": [
+"Role Playing Games",
+"Action"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10019173",
+"img": "trials/10019173.webp"
+},
+{
 "t": "Bright Lights of Svetlov",
 "id": null,
 "c": "10004566",
@@ -732,6 +746,20 @@
 "y": 2026,
 "u": "https://store.playstation.com/en-us/concept/10002363",
 "img": "trials/10002363.webp"
+},
+{
+"t": "Cronos: The New Dawn",
+"id": null,
+"c": "10011556",
+"p": [
+"PS5"
+],
+"g": [
+"Horror"
+],
+"y": 2025,
+"u": "https://store.playstation.com/en-us/concept/10011556",
+"img": "trials/10011556.webp"
 },
 {
 "t": "Crown Wars: The Black Prince",
@@ -1582,6 +1610,21 @@
 "img": "trials/10004422.webp"
 },
 {
+"t": "Horripilant",
+"id": null,
+"c": "10019147",
+"p": [
+"PS5"
+],
+"g": [
+"Horror",
+"Adventure"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10019147",
+"img": "trials/10019147.webp"
+},
+{
 "t": "HOT WHEELS UNLEASHED™ 2 - Turbocharged PS4 & PS5",
 "id": "hot-wheels-unleashed-2-turbocharged",
 "c": "10005765",
@@ -1688,7 +1731,8 @@
 "id": null,
 "c": "10011644",
 "p": [
-"PS4"
+"PS4",
+"PS5"
 ],
 "g": [
 "Casual",
@@ -2219,6 +2263,20 @@
 "img": "trials/10005466.webp"
 },
 {
+"t": "Monster Hunter Wilds",
+"id": null,
+"c": "10005176",
+"p": [
+"PS5"
+],
+"g": [
+"Action"
+],
+"y": 2025,
+"u": "https://store.playstation.com/en-us/concept/10005176",
+"img": "trials/10005176.webp"
+},
+{
 "t": "Moonlight Peaks",
 "id": null,
 "c": "10020700",
@@ -2533,6 +2591,20 @@
 "y": 2022,
 "u": "https://store.playstation.com/en-us/concept/10003285",
 "img": "trials/10003285.webp"
+},
+{
+"t": "Phantom Blade Zero",
+"id": null,
+"c": "10017620",
+"p": [
+"PS5"
+],
+"g": [
+"Action"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10017620",
+"img": "trials/10017620.webp"
 },
 {
 "t": "Phoenix Point",
@@ -3953,8 +4025,7 @@
 "id": null,
 "c": "10006942",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Role Playing Games",
