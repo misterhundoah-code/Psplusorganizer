@@ -3578,7 +3578,7 @@
 "url": "https://blog.playstation.com/2025/07/09/playstation-plus-game-catalog-for-july-cyberpunk-2077-abiotic-factor-banishers-ghosts-of-new-eden-and-more/",
 "kind": "catalog",
 "month": "2025-07",
-"date": "2025-07-15",
+"date": "2025-07-09",
 "title": "PlayStation Plus Game Catalog for July: Cyberpunk 2077, Abiotic Factor, Banishers: Ghosts of New Eden and more",
 "games": [
 {
@@ -3771,7 +3771,7 @@
 "url": "https://blog.playstation.com/2025/09/10/playstation-plus-game-catalog-for-september-wwe-2k25-persona-5-tactica-green-hell-fate-samurai-remnant-and-more/",
 "kind": "catalog",
 "month": "2025-09",
-"date": null,
+"date": "2025-09-16",
 "title": "PlayStation Plus Game Catalog for September: WWE 2K25, Persona 5 Tactica, Green Hell, Fate/Samurai Remnant, and more",
 "games": [
 {
@@ -3873,7 +3873,7 @@
 "url": "https://blog.playstation.com/2025/10/15/playstation-plus-game-catalog-for-october-silent-hill-2-until-dawn-v-rising-yakuza-like-a-dragon-and-more/",
 "kind": "catalog",
 "month": "2025-10",
-"date": null,
+"date": "2025-10-21",
 "title": "PlayStation Plus Game Catalog for October: Silent Hill 2, Until Dawn, V Rising, Yakuza: Like a Dragon and more",
 "games": [
 {
@@ -3930,7 +3930,7 @@
 },
 {
 "t": "Tekken 3",
-"tier": "Extra",
+"tier": "Premium",
 "p": [
 "PS4",
 "PS5"
@@ -4092,7 +4092,7 @@
 "url": "https://blog.playstation.com/2025/12/10/playstation-plus-game-catalog-for-december-assassins-creed-mirage-wo-long-fallen-dynasty-skate-story-and-more/",
 "kind": "catalog",
 "month": "2025-12",
-"date": null,
+"date": "2025-12-16",
 "title": "PlayStation Plus Game Catalog for December: Assassin’s Creed Mirage, Wo Long: Fallen Dynasty, Skate Story and more",
 "games": [
 {
@@ -4407,7 +4407,7 @@
 },
 {
 "t": "Disney Pixar Wall-E",
-"tier": "Extra",
+"tier": "Premium",
 "p": [
 "PS4",
 "PS5"
@@ -4910,7 +4910,7 @@
 "url": "https://blog.playstation.com/2026/08/12/playstation-plus-game-catalog-for-august-helldivers-2-kingdom-come-deliverance-ii-vampire-survivors-hell-is-us-and-more/",
 "kind": "catalog",
 "month": "2026-08",
-"date": null,
+"date": "2026-08-18",
 "title": "PlayStation Plus Game Catalog for August: Helldivers 2, Kingdom Come Deliverance II, Vampire Survivors, Hell is Us and more",
 "games": [
 {
@@ -5328,6 +5328,82 @@
 },
 {
 "t": "Freedom Wars Remastered",
+"tier": "Premium",
+"p": [
+"PS4",
+"PS5"
+]
+}
+]
+},
+{
+"url": "https://blog.playstation.com/2026/12/09/playstation-plus-game-catalog-for-december-astro-bot-mass-effect-legendary-edition-dynasty-warriors-origins-and-more/",
+"kind": "catalog",
+"month": "2026-12",
+"date": "2026-12-15",
+"title": "PlayStation Plus Game Catalog for December: Astro Bot, Mass Effect Legendary Edition, Dynasty Warriors: Origins and more",
+"games": [
+{
+"t": "Astro Bot",
+"tier": "Extra",
+"p": [
+"PS5"
+]
+},
+{
+"t": "Mass Effect Legendary Edition",
+"tier": "Extra",
+"p": [
+"PS4"
+]
+},
+{
+"t": "Dynasty Warriors: Origins",
+"tier": "Extra",
+"p": [
+"PS5"
+]
+},
+{
+"t": "LEGO Party!",
+"tier": "Extra",
+"p": [
+"PS4",
+"PS5"
+]
+},
+{
+"t": "Marvel Cosmic Invasion",
+"tier": "Extra",
+"p": [
+"PS4",
+"PS5"
+]
+},
+{
+"t": "The Alters",
+"tier": "Extra",
+"p": [
+"PS5"
+]
+},
+{
+"t": "Tales of the Shire: A The Lord of The Rings Game",
+"tier": "Extra",
+"p": [
+"PS5"
+]
+},
+{
+"t": "Ratchet & Clank",
+"tier": "Premium",
+"p": [
+"PS4",
+"PS5"
+]
+},
+{
+"t": "Tetris Forever",
 "tier": "Premium",
 "p": [
 "PS4",
