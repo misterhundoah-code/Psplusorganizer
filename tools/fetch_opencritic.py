@@ -68,6 +68,11 @@ class Api:
             raise OutOfQuota("API says the daily allowance is used up (429)")
         if r.status_code in (401, 403):
             raise SystemExit(f"::error::OpenCritic API refused the key ({r.status_code}): {r.text[:200]}")
+        if r.status_code in (500, 502, 503, 504):
+            # OpenCritic's own servers are down (seen 8 Dec 2026: 502 "API is unreachable"). Keep what this run found
+            # and stop quietly; tomorrow's run carries on, so a short outage on their side doesn't send a failure e-mail.
+            print(f"::warning::OpenCritic API unavailable ({r.status_code}) on {path}; stopping for today.")
+            raise OutOfQuota(f"OpenCritic is unavailable ({r.status_code})")
         if not r.ok:
             raise SystemExit(f"::error::OpenCritic API error {r.status_code} on {path}: {r.text[:200]}")
         return r.json()
