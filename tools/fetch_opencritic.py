@@ -31,6 +31,8 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 GAMES = ROOT / "data" / "games.json"
 OUT = ROOT / "data" / "opencritic.json"
+LAST_RUN = ROOT / "data" / "opencritic-last-run.txt"   # when the API was last used, so two runs never land in one quota day
+MIN_GAP_HOURS = 23
 HOST = "opencritic-api.p.rapidapi.com"
 REFRESH_DAYS, RETRY_DAYS = 30, 90
 EDITION = re.compile(r"\b(remastered|remaster|definitive|deluxe|complete|ultimate|digital|enhanced|director'?s cut|"
@@ -119,7 +121,7 @@ def priority(g):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--budget", type=int, default=int(os.environ.get("OC_BUDGET") or 25))
+    ap.add_argument("--budget", type=int, default=int(os.environ.get("OC_BUDGET") or 20))
     ap.add_argument("--probe")
     a = ap.parse_args()
     key = os.environ.get("OPENCRITIC_KEY", "").strip()
@@ -132,6 +134,20 @@ def main():
         if hits:
             print(json.dumps(api.get(f"/game/{hits[0]['id']}"), indent=1)[:3000])
         return
+
+    # The RapidAPI plan allows about two runs' worth of requests a day, and GitHub often starts the daily schedule
+    # hours late, so two runs can land close together. Skip a run that comes too soon after the last one, unless it
+    # was started by hand (OC_FORCE=1).
+    if LAST_RUN.exists() and os.environ.get("OC_FORCE") != "1":
+        try:
+            from datetime import datetime, timezone
+            last = datetime.fromisoformat(LAST_RUN.read_text().strip())
+            hours = (datetime.now(timezone.utc) - last).total_seconds() / 3600
+            if hours < MIN_GAP_HOURS:
+                print(f"Last run used the API {hours:.1f} hours ago; skipping until {MIN_GAP_HOURS} hours have passed.")
+                return
+        except ValueError:
+            pass
 
     games = json.loads(GAMES.read_text(encoding="utf-8"))
     ids = {g["id"] for g in games}
@@ -162,6 +178,9 @@ def main():
     except OutOfQuota as e:
         print(f"Stopping: {e}.")
     finally:
+        if api.used:
+            from datetime import datetime, timezone
+            LAST_RUN.write_text(datetime.now(timezone.utc).isoformat(timespec="seconds") + "\n", encoding="utf-8")
         OUT.write_text(json.dumps(dict(sorted(data.items())), ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n",
                        encoding="utf-8")
         have = sum(1 for v in data.values() if v.get("s") is not None or v.get("r") is not None)

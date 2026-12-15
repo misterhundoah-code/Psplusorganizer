@@ -9,16 +9,13 @@ on:
       budget:
         description: "Most API requests to spend on this run"
         type: number
-        default: 25
+        default: 20
       probe:
         description: "Debug only: print what the API returns for this title, save nothing"
         type: string
         default: ""
   schedule:
     - cron: "41 7 * * *"
-  push:
-    branches: [main]
-    paths: ["tools/fetch_opencritic.py", ".github/workflows/opencritic.yml"]
 
 permissions:
   contents: write
@@ -33,7 +30,8 @@ jobs:
     timeout-minutes: 20
     env:
       OPENCRITIC_KEY: ${{ secrets.OPENCRITIC_KEY || secrets.RAPIDAPI_KEY }}
-      OC_BUDGET: ${{ inputs.budget || 25 }}
+      OC_BUDGET: ${{ inputs.budget || 20 }}
+      OC_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +48,7 @@ jobs:
         if: inputs.probe == '' || inputs.probe == null
         run: |
           git add data/opencritic.json
+          if [ -f data/opencritic-last-run.txt ]; then git add data/opencritic-last-run.txt; fi
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
