@@ -1,5 +1,5 @@
 {
-"asOf": "2026-12-16",
+"asOf": "2026-12-23",
 "feed": "plus-trials-list",
 "region": "en-us",
 "games": [
@@ -332,6 +332,20 @@
 "y": 2022,
 "u": "https://store.playstation.com/en-us/concept/10004835",
 "img": "trials/10004835.webp"
+},
+{
+"t": "Berry Bury Berry",
+"id": null,
+"c": "10019099",
+"p": [
+"PS5"
+],
+"g": [
+"Adventure"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10019099",
+"img": "trials/10019099.webp"
 },
 {
 "t": "Biomutant PS4 & PS5",
@@ -926,6 +940,20 @@
 "img": "trials/10003808.webp"
 },
 {
+"t": "Deep Rock Galactic: Survivor",
+"id": null,
+"c": "10019431",
+"p": [
+"PS5"
+],
+"g": [
+"Action"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10019431",
+"img": "trials/10019431.webp"
+},
+{
 "t": "DE-EXIT - Eternal Matters",
 "id": null,
 "c": "10001984",
@@ -955,21 +983,6 @@
 "y": 2018,
 "u": "https://store.playstation.com/en-us/concept/232254",
 "img": "trials/232254.webp"
-},
-{
-"t": "Directive 8020",
-"id": null,
-"c": "10008357",
-"p": [
-"PS5"
-],
-"g": [
-"Horror",
-"Adventure"
-],
-"y": 2026,
-"u": "https://store.playstation.com/en-us/concept/10008357",
-"img": "trials/10008357.webp"
 },
 {
 "t": "Dispatch",
@@ -1272,8 +1285,7 @@
 "id": null,
 "c": "10010737",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Horror"
@@ -1599,13 +1611,13 @@
 "id": null,
 "c": "10004422",
 "p": [
-"PS5"
+"PS4"
 ],
 "g": [
 "Shooter",
 "Arcade"
 ],
-"y": 2025,
+"y": 2022,
 "u": "https://store.playstation.com/en-us/concept/10004422",
 "img": "trials/10004422.webp"
 },
@@ -3028,6 +3040,20 @@
 "img": "trials/10012598.webp"
 },
 {
+"t": "Serious Sam: Shatterverse",
+"id": null,
+"c": "10009253",
+"p": [
+"PS5"
+],
+"g": [
+"Shooter"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10009253",
+"img": "trials/10009253.webp"
+},
+{
 "t": "Serious Sam: Siberian Mayhem",
 "id": null,
 "c": "10004759",
@@ -3467,7 +3493,8 @@
 "id": null,
 "c": "10001276",
 "p": [
-"PS4"
+"PS4",
+"PS5"
 ],
 "g": [
 "Adventure"
