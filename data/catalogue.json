@@ -1,12 +1,7 @@
 {
- "asOf": "17 November 2026",
- "leaveNote": "Sony confirmed these on 17 November 2026; they leave the Game Catalogue on 15 December 2026, when December's additions arrive.",
- "leaving": {
-  "granblue-fantasy-relink": "2026-12-15",
-  "somerville": "2026-12-15",
-  "fade-to-silence": "2026-12-15",
-  "dark-rose-valkyrie": "2026-12-15"
- },
+ "asOf": "24 December 2026",
+ "leaveNote": "",
+ "leaving": {},
  "removed": [],
  "added": []
 }

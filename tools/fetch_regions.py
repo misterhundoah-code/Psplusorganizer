@@ -174,6 +174,13 @@ def main():
         #    Director's Cut, Uncharted 4 and The Lost Legacy), so the title comes first.
         names = [n for n in (entry.get("nameEn"), entry.get("name")) if n]
         cands = next((by_title[norm(n)] for n in names if norm(n) in by_title), [])
+        flag = (lambda x: x.get("cat")) if kind == "cat" else (lambda x: x.get("cl") and x.get("sys") != "PS3")
+        # A Classic can share its title with a newer game (Ratchet & Clank, the PS2 original, and the 2016
+        # remake). If no game with that title is in this list but the store id points to one that is, use it.
+        if cands and not any(flag(c) for c in cands):
+            by_id = [c for c in by_cid.get(str(entry.get("conceptId") or ""), []) if flag(c)]
+            if by_id:
+                cands = by_id
         # 2. Store id.
         if not cands:
             cands = by_cid.get(str(entry.get("conceptId") or ""), [])
@@ -186,7 +193,6 @@ def main():
                     break
         if not cands:
             return None
-        flag = (lambda x: x.get("cat")) if kind == "cat" else (lambda x: x.get("cl") and x.get("sys") != "PS3")
         best = [c for c in cands if flag(c)] or cands
         return best[0]["id"]
 
