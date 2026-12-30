@@ -1,5 +1,5 @@
 {
-"asOf": "2026-12-23",
+"asOf": "2026-12-30",
 "feed": "plus-trials-list",
 "region": "en-us",
 "games": [
@@ -181,6 +181,20 @@
 "y": 2026,
 "u": "https://store.playstation.com/en-us/concept/10020869",
 "img": "trials/10020869.webp"
+},
+{
+"t": "Angel Engine",
+"id": null,
+"c": "10018058",
+"p": [
+"PS5"
+],
+"g": [
+"Adventure"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10018058",
+"img": "trials/10018058.webp"
 },
 {
 "t": "Arizona Sunshine® VR 2",
@@ -1270,13 +1284,13 @@
 "id": null,
 "c": "10011729",
 "p": [
-"PS5"
+"PS4"
 ],
 "g": [
 "Action",
 "Adventure"
 ],
-"y": 2025,
+"y": 2024,
 "u": "https://store.playstation.com/en-us/concept/10011729",
 "img": "trials/10011729.webp"
 },
@@ -1521,8 +1535,7 @@
 "id": null,
 "c": "10002537",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Action",
@@ -1611,13 +1624,13 @@
 "id": null,
 "c": "10004422",
 "p": [
-"PS4"
+"PS5"
 ],
 "g": [
 "Shooter",
 "Arcade"
 ],
-"y": 2022,
+"y": 2025,
 "u": "https://store.playstation.com/en-us/concept/10004422",
 "img": "trials/10004422.webp"
 },
@@ -1635,6 +1648,21 @@
 "y": 2026,
 "u": "https://store.playstation.com/en-us/concept/10019147",
 "img": "trials/10019147.webp"
+},
+{
+"t": "HOT WHEELS™ Infinite Rush",
+"id": null,
+"c": "10010731",
+"p": [
+"PS5"
+],
+"g": [
+"Racing",
+"Arcade"
+],
+"y": 2026,
+"u": "https://store.playstation.com/en-us/concept/10010731",
+"img": "trials/10010731.webp"
 },
 {
 "t": "HOT WHEELS UNLEASHED™ 2 - Turbocharged PS4 & PS5",
@@ -1892,15 +1920,14 @@
 "id": null,
 "c": "10005532",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Adventure",
 "Shooter",
 "Casual"
 ],
-"y": 2023,
+"y": 2024,
 "u": "https://store.playstation.com/en-us/concept/10005532",
 "img": "trials/10005532.webp"
 },
@@ -3493,8 +3520,7 @@
 "id": null,
 "c": "10001276",
 "p": [
-"PS4",
-"PS5"
+"PS4"
 ],
 "g": [
 "Adventure"
