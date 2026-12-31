@@ -218,16 +218,8 @@ mark.hit{background:var(--yellow);color:var(--yellow-ink);padding:0 1px}
 .shelfband small{font-family:var(--font);font-size:13px;color:var(--muted);font-weight:500}
 .case{font:inherit;color:inherit;text-align:left;cursor:pointer;width:auto;padding:10px 10px 12px;display:flex;flex-direction:column;gap:4px;border:0}
 .wall .case .tile{width:100%;height:auto;aspect-ratio:3/4}
-.case:hover,.case:focus-visible{transform:translateY(-4px) rotate(-.6deg)}
+.case:hover,.case:focus-visible{transform:translateY(-4px)}
 .case{transition:transform .15s ease}
-/* On a mouse or trackpad the box leans towards the pointer, with light catching the cover (see tiltCase). */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .wall{perspective:900px}
-  .wall .case.tilting{transition:transform .08s linear;transform:translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
-  .wall .case .tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
-    background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),rgba(255,255,255,0) 55%)}
-  .wall .case.tilting .tile::after{opacity:1}
-}
 /* While the page is scrolling, boxes don't lift as they slide under a still mouse (see the scroll handler). */
 .wall.scrolling .case{pointer-events:none}
 /* The box that flies out of the shelf and turns over as a game's details open (see flipOpen). */
@@ -848,12 +840,7 @@ dialog.dlgbox#madedlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh 
 .wall .case .cmark{top:calc(10cqw + 5px);left:7%;z-index:3}
 .wall .case .talk.due{top:calc(133cqw - 30px);bottom:auto;left:-4px;z-index:3}
 /* picking a box up off the shelf */
-.wall .case:hover .box,.wall .case:focus-visible .box{transform:translateY(-7px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),3px 0 0 -1px rgba(0,0,0,.22),0 12px 14px -6px rgba(0,0,0,.45)}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .wall .case.tilting{transform:none}
-  .wall .case.tilting .box{transition:transform .08s linear;transform:translateY(-7px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-  .wall .case .box .tile::after{display:block}
-}
+.wall .case:hover .box,.wall .case:focus-visible .box{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),3px 0 0 -1px rgba(0,0,0,.22),0 12px 14px -6px rgba(0,0,0,.45)}
 @media (prefers-reduced-motion:reduce){.wall .box{transition:none}.wall .case:hover .box,.wall .case:focus-visible .box{transform:none}}
 
 /* The list view scrolls sideways if it must; the cover wall shouldn't crop its end boxes, stickers or planks. */
@@ -3285,20 +3272,6 @@ function flipOpen(caseEl,id){
   d.animate([{opacity:0},{opacity:1}],{duration:200,delay:380,fill:"backwards"});
   a.onfinish=a.oncancel=done;setTimeout(done,900);
 }
-// Pointer tilt: the box under the mouse leans towards it.
-(()=>{
-  if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
-  let cur=null;
-  const clear=()=>{if(cur){cur.classList.remove("tilting");cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null;}};
-  $("wall").addEventListener("pointermove",e=>{
-    if(CALM())return;const c=e.target.closest(".case");if(c!==cur)clear();if(!c)return;
-    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    cur=c;c.classList.add("tilting");
-    c.style.setProperty("--ry",((x-.5)*14).toFixed(1)+"deg");c.style.setProperty("--rx",((.5-y)*10).toFixed(1)+"deg");
-    c.style.setProperty("--gx",(x*100).toFixed(0)+"%");c.style.setProperty("--gy",(y*100).toFixed(0)+"%");
-  });
-  $("wall").addEventListener("pointerleave",clear);
-})();
 // Keep the wall still while it scrolls (no lifting boxes under the mouse), and offer a way back up once you're deep in it.
 (()=>{
   let timer=0;const w=$("wall"),top=$("totop");
