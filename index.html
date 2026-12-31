@@ -228,8 +228,8 @@ mark.hit{background:var(--yellow);color:var(--yellow-ink);padding:0 1px}
     background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.38),rgba(255,255,255,0) 55%)}
   .wall .case.tilting .tile::after{opacity:1}
 }
-/* The shelf leans back a touch while you scroll quickly, and settles when you stop (see shelfLean). */
-.wall.leaning .case:not(.tilting){transform:perspective(700px) rotateX(var(--lean,0deg));transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+/* While the page is scrolling, boxes don't lift as they slide under a still mouse (see the scroll handler). */
+.wall.scrolling .case{pointer-events:none}
 /* The box that flies out of the shelf and turns over as a game's details open (see flipOpen). */
 .flipbox{position:fixed;z-index:9999;pointer-events:none;transform-style:preserve-3d;margin:0;background:#16171D;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .flipbox img{width:100%;height:100%;object-fit:cover;display:block;backface-visibility:hidden}
@@ -907,6 +907,43 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
   .qrow .quick::-webkit-scrollbar{display:none}.qrow .quick button{flex:none}
   .qrow #addopen{margin:0}
 }
+/* ---------- getting around the wall ---------- */
+.searchbar #filtbtn{display:none;align-items:center;justify-content:center;gap:6px;flex:none;width:auto;height:auto;border-radius:0;align-self:stretch;margin:0 -10px 0 2px;padding:0 14px;border:0;border-left:3px solid var(--ink);background:var(--yellow);color:#0E1636;font:800 15px var(--font);cursor:pointer}
+#filtbtn svg{width:18px;height:18px;color:inherit}
+#filtbtn b{background:#0E1636;color:#fff;border-radius:9px;min-width:18px;padding:1px 5px;font-size:12px;line-height:16px;text-align:center}#filtbtn b:empty{display:none}
+.active{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px;align-items:center}
+.active button[data-off]:not(.linkbtn){font:700 13.5px var(--font);color:var(--accent-ink);background:var(--accent);border:2px solid var(--accent);border-radius:3px;padding:5px 10px;cursor:pointer}
+.active button span{margin-left:4px;opacity:.8}
+.active .linkbtn{padding:6px 4px}
+/* marking everything shown is rarely what someone's after, so it's one quiet line above the games */
+.bulkbar{background:none;border:0;box-shadow:none;padding:0;margin:8px 0 0;gap:4px 10px;font-size:13.5px;color:var(--muted)}
+.bulkbar .btn{background:none;border:0;padding:4px 0;font-size:inherit;color:var(--accent);text-decoration:underline;width:auto}
+.bulkbar .btn.armed{padding:4px 10px;text-decoration:none}
+.sheetfoot,.tabs .smo{display:none}
+@media (max-width:640px){.tabs .smo{display:inline}}
+.totop{position:fixed;right:14px;bottom:16px;z-index:30;font:800 14px var(--font);color:#0E1636;background:var(--yellow);border:2px solid #0E1636;border-radius:3px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 10px rgba(14,22,54,.3)}
+.totop[hidden]{display:none}
+/* the round "?" buttons are small, so give them a bigger area to tap */
+.qbtn{position:relative}.qbtn::after{content:"";position:absolute;inset:-12px}
+@media (max-width:980px){
+  .searchbar #filtbtn{display:inline-flex}.searchbar #qkey{display:none}.searchbar{gap:8px}
+  .rail:not(.sheet){display:none}
+  .rail.sheet{position:fixed;inset:0;z-index:70;max-height:none;overflow:auto;overscroll-behavior:contain;border-top-width:0;padding:0}
+  .rail.sheet summary{position:sticky;top:0;z-index:3;background:var(--blue);color:#fff;padding:14px 16px}
+  .rail.sheet[open] summary::after{content:"✕";font:800 20px var(--font)}
+  .rail.sheet .inner{padding-top:14px;display:flex;flex-direction:column}
+  .rail.sheet .sortgrp{order:-1}
+  .rail .sheetfoot{display:block;position:sticky;bottom:0;z-index:3;margin:14px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--case);border-top:2px solid var(--line)}
+  .sheetfoot .btn{width:100%;padding:13px;font-size:16px}
+  .rail.sheet .seg button,.rail.sheet .chips button{padding-top:8px;padding-bottom:8px}
+  .rail.sheet .check{padding:5px 0}
+  html.sheeton{overflow:hidden}html.sheeton .totop{display:none}
+}
+@media (max-width:760px){
+
+  .qrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-10px;margin-right:-10px;padding:0 10px}.qrow::-webkit-scrollbar{display:none}
+  .qrow .quick{overflow:visible;width:auto;margin:0;padding:0}.qrow #addopen{flex:none}
+}
 </style>
 </head>
 <body>
@@ -986,7 +1023,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
 
   <div class="layout">
     <details class="rail" id="rail" open>
-      <summary>Filters and sorting</summary>
+      <summary id="railsum">Sort and filter</summary>
       <div class="inner">
         <div class="grp myplus" id="myplus">
           <h2 class="railhead">Your PS Plus</h2>
@@ -1020,7 +1057,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
           <label class="check"><input type="checkbox" id="syn"> Synopsis (list view)</label>
           <span class="hint">Only changes what's shown on the wall and in the list. Sorting and filters still use everything.</span>
         </div>
-        <div class="grp">
+        <div class="grp sortgrp">
           <label for="sort">Sort by</label>
           <div class="row2">
             <select id="sort">
@@ -1145,6 +1182,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
         </div>
         <button class="btn" id="reset" type="button">Reset filters</button>
         <span class="hint">Resetting filters keeps all your marks.</span>
+        <div class="sheetfoot"><button type="button" class="btn primary" id="sheetgo">Show games</button></div>
       </div>
     </details>
 
@@ -1155,6 +1193,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
         <input type="search" id="q" placeholder="Search games, styles or your notes" aria-label="Search games" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <kbd id="qkey" title="Press / to search">/</kbd>
         <button type="button" id="qclear" aria-label="Clear search" hidden>✕</button>
+        <button type="button" id="filtbtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M5 10h10M8 15h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>Filter<b id="filtn"></b></button>
       </div>
       <div class="qrow"><div class="quick" id="quick" role="group" aria-label="Quick filters">
         <button type="button" data-k="short" aria-pressed="false">Under 10 hours</button>
@@ -1188,7 +1227,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
       </div>
       <div class="tabs" role="tablist" id="tabs">
         <button type="button" role="tab" data-v="browse">Browse</button>
-        <button type="button" role="tab" data-v="g">▶ <span class="lg">Now </span>playing<b id="ng">0</b></button>
+        <button type="button" role="tab" data-v="g">▶ <span class="lg">Now playing</span><span class="smo">Playing</span><b id="ng">0</b></button>
         <button type="button" role="tab" data-v="w">★ Want<span class="lg"> to play</span><b id="nw">0</b></button>
         <div class="mymenu" id="mymenu">
           <button type="button" class="mybtn" id="mybtn" aria-haspopup="true" aria-expanded="false" aria-controls="mylist"><span id="mylabel">My games</span> ▾</button>
@@ -1206,6 +1245,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
       <div class="countrow"><div class="count" id="count" aria-live="polite"></div>
         <button type="button" class="btn qsopen" id="qsopen" title="Go through the unmarked games shown here one at a time">Quick sort</button>
         <div class="layoutsw" role="group" aria-label="Show games as"><button type="button" data-layout="wall">Cover wall</button><button type="button" data-layout="list">List</button><button type="button" id="walkaisles" title="Walk through the shop in 3D, stocked with the games shown here">Walk the aisles</button></div></div>
+      <div class="active" id="active" role="group" aria-label="Filters that are on" hidden></div>
       <div class="ctx" id="ctx" hidden></div>
       <div class="bulkbar" id="bulkbar" hidden><span id="bulktxt"></span><button type="button" class="btn" id="bulkx"></button></div>
       <div class="tablebox" style="margin-top:8px">
@@ -1377,6 +1417,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
     </div>
   </dialog>
 
+  <button type="button" class="totop" id="totop" hidden><span aria-hidden="true">↑</span> Top</button>
   <div class="notice" id="notice" role="region" aria-label="Storage notice" hidden>
     <p><b>No cookies here.</b> This site saves your marks and settings in your browser's local storage so they are there next time. There are no ads or trackers, and visits are counted anonymously without cookies. <a href="/privacy">Privacy Policy</a></p>
     <div class="row"><button type="button" class="btn primary" id="noticeok">Got it</button></div>
@@ -2291,6 +2332,33 @@ function fillRows(n){const end=Math.min(PEND.length,n);
 const ROWOBS="IntersectionObserver" in window?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))fillRows(SHOWN+MORE_ROWS);},{rootMargin:"1500px 0px"}):null;
 /* Let the browser paint the tap first, then do the heavy redraw. */
 const soon=f=>requestAnimationFrame(()=>setTimeout(f,0));
+/* When a search, filter, sort or view changes which games show, start at the first of them. Without this, a list that
+   got shorter while you were deep in it left you looking at the footer. Marking a game doesn't move the page. */
+let LAST_SIG=null;
+function listSig(){const {syn,...f}=S;HIDE_KEYS.forEach(k=>delete f[k]);return JSON.stringify([f,CTX]);}
+function toResults(){
+  const bar=document.querySelector(".searchbar"),head=document.querySelector(".countrow").getBoundingClientRect().top,want=bar.offsetHeight+22;
+  if(head<want)scrollTo(0,Math.max(0,scrollY+head-want));
+}
+/* The filters that are on, as chips you can tap off. Each entry is a label and how to undo it. */
+function activeFilters(){
+  const out=[],text=(id,v)=>{const b=[...$(id).querySelectorAll("button")].find(b=>b.dataset.v===v);const q=document.querySelector(`#quick button[data-k="${Object.keys(QUICK).find(k=>QUICK[k][1]===v)}"]`);return b?b.textContent.trim():q?q.textContent.trim():v;};
+  [["plat","plat"],["players","players"],["sysf","sys"],["tlen","tlen"]].forEach(([id,k])=>{if(S[k]!==DEF[k])out.push([text(id,S[k]),()=>{S[k]=DEF[k];}]);});
+  if(S.age!==DEF.age)out.push(["Age: "+text("agef",S.age),()=>{S.age=DEF.age;}]);
+  if(S.minm>0)out.push([`Metascore ${S.minm}+`,()=>{S.minm=0;}]);
+  const src=srcSet();if(src)src.forEach(v=>out.push([text("src",v),()=>{const n=srcSet();n.delete(v);S.src=n.size?srcAll().filter(x=>n.has(x)).join(","):"all";}]));
+  S.styles.forEach(v=>out.push([text("styles",v),()=>{S.styles=S.styles.filter(x=>x!==v);}]));
+  S.pv.forEach(v=>out.push([text("pvs",v),()=>{S.pv=S.pv.filter(x=>x!==v);}]));
+  [["hideun","Has a Metascore"],["hidew","Not on my want-to-play list"],["hidelib","No untagged monthly games"],["onlyleave","Leaving soon"]].forEach(([k,l])=>{if(S[k])out.push([l,()=>{S[k]=false;}]);});
+  return out;
+}
+let ACTIVE=[];
+function activeUI(n){
+  ACTIVE=activeFilters();const el=$("active");el.hidden=!ACTIVE.length;
+  el.innerHTML=ACTIVE.map(([l],i)=>`<button type="button" data-off="${i}" aria-label="Remove filter: ${esc(l)}">${esc(l)} <span aria-hidden="true">✕</span></button>`).join("")+(ACTIVE.length>1?`<button type="button" class="linkbtn" data-off="all">Clear all</button>`:"");
+  $("filtn").textContent=ACTIVE.length||"";$("filtbtn").setAttribute("aria-label",`Sort and filter${ACTIVE.length?`, ${ACTIVE.length} on`:""}`);
+  $("sheetgo").textContent=n?`Show ${n.toLocaleString("en-CA")} ${n===1?"game":"games"}`:"No games match";
+}
 function render(animate){
   applyRegion();
   HIDE_KEYS.forEach(k=>document.body.classList.toggle(k,!!S[k]));
@@ -2312,7 +2380,8 @@ function render(animate){
   }
   renderCtx(list);
   LASTLIST=list;bulkBar(list);
-  const keep=animate===false?SHOWN:0;PEND=[];let last=null,i=0;
+  const sig=listSig(),moved=LAST_SIG!==null&&sig!==LAST_SIG;LAST_SIG=sig;
+  const keep=animate===false&&!moved?SHOWN:0;PEND=[];let last=null,i=0;
   const tally=new Map();list.forEach(g=>{const b=bandOf(g)[0];tally.set(b,(tally.get(b)||0)+1);});
   for(const g of list){
     const [label,note,col]=bandOf(g);
@@ -2348,6 +2417,7 @@ function render(animate){
     else th.removeAttribute("aria-sort");
   });
   try{localStorage.setItem("psplus-sorter",JSON.stringify(S));}catch(e){}
+  activeUI(list.length);if(moved)toResults();
 }
 
 /* ---- saving marks: this browser always, plus the account when signed in ---- */
@@ -2950,7 +3020,7 @@ function setSort(k){if(S.sort===k)S.desc=!S.desc;else{S.sort=k;S.desc=defaultDes
   const show=()=>{const ok=/^\d{4}-\d{2}$/.test(S.since||"");sy.value=ok?S.since.slice(0,4):"";sm.value=ok?S.since.slice(5):"01";sm.disabled=!ok;};
   const set=()=>{S.since=sy.value?`${sy.value}-${sm.value}`:"";sm.disabled=!sy.value;render(false);renderHero();sinceHint();};
   sm.addEventListener("change",set);sy.addEventListener("change",set);show();sinceHint();}
-function showMyPlus(){const r=$("rail");if(r&&!r.open)r.open=true;const box=$("myplus");box.scrollIntoView({block:"center",behavior:"smooth"});box.classList.add("flash");setTimeout(()=>box.classList.remove("flash"),1600);}
+function showMyPlus(){const r=$("rail");if(PHONE.matches)sheet(true);else if(r&&!r.open)r.open=true;const box=$("myplus");box.scrollIntoView({block:"center",behavior:"smooth"});box.classList.add("flash");setTimeout(()=>box.classList.remove("flash"),1600);}
 function tierUI(){
   const top=regionStreams()?"Premium":"Deluxe";
   document.querySelectorAll('#tierf button[data-v="premium"],#welcometier button[data-v="premium"]').forEach(b=>b.textContent=top);
@@ -3017,6 +3087,25 @@ $("sort").addEventListener("change",e=>{S.sort=e.target.value;S.desc=defaultDesc
 $("dir").addEventListener("click",()=>{S.desc=!S.desc;soon(render);});
 $("tmode").addEventListener("change",e=>{S.tmode=e.target.value;soon(render);});
 $("minm").addEventListener("input",e=>{S.minm=+e.target.value;render(false);});
+/* On phones and small tablets the filters open as a full-screen panel from the search bar, so they're a tap away
+   anywhere on the wall. On a wide screen they stay in the sidebar. */
+var PHONE=window.matchMedia("(max-width:980px)"),SHEETW=null;
+function sheet(on){
+  const r=$("rail");if(on===r.classList.contains("sheet"))return;
+  r.classList.toggle("sheet",on);document.documentElement.classList.toggle("sheeton",on);
+  document.querySelectorAll(".wrap > *:not(.layout),.layout > main,nav.sitenav").forEach(e=>{e.inert=on;});
+  if(on){r.open=true;r.setAttribute("role","dialog");r.setAttribute("aria-modal","true");r.setAttribute("aria-label","Sort and filter");r.scrollTop=0;$("railsum").focus({preventScroll:true});
+    // the phone's Back button closes the panel, where the browser supports it
+    if(window.CloseWatcher)try{SHEETW=new CloseWatcher();SHEETW.onclose=()=>{SHEETW=null;sheet(false);};}catch(e){}}
+  else{["role","aria-modal","aria-label"].forEach(a=>r.removeAttribute(a));if(SHEETW){const w=SHEETW;SHEETW=null;w.onclose=null;w.destroy();}$("filtbtn").focus({preventScroll:true});}
+}
+$("filtbtn").addEventListener("click",()=>sheet(true));
+$("sheetgo").addEventListener("click",()=>sheet(false));
+$("railsum").addEventListener("click",e=>{if($("rail").classList.contains("sheet")){e.preventDefault();sheet(false);}});
+$("rail").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("rail").classList.contains("sheet")){e.preventDefault();sheet(false);}});
+const hintQ=()=>{$("q").placeholder=PHONE.matches?"Search games":"Search games, styles or your notes";};hintQ();
+PHONE.addEventListener("change",()=>{sheet(false);$("rail").open=true;hintQ();});
+$("active").addEventListener("click",e=>{const b=e.target.closest("[data-off]");if(!b)return;if(b.dataset.off==="all")ACTIVE.forEach(a=>a[1]());else if(ACTIVE[+b.dataset.off])ACTIVE[+b.dataset.off][1]();soon(render);});
 const chk=(id)=>$(id).addEventListener("change",e=>{S[id]=e.target.checked;soon(render);});
 chk("hideun");chk("hidep");chk("hideb");chk("hidew");chk("hidelib");chk("onlyleave");chk("syn");HIDE_KEYS.forEach(k=>$(k).addEventListener("change",e=>{S[k]=!e.target.checked;soon(()=>{render();renderHero();});}));
 $("pvs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;S.pv=S.pv.includes(v)?S.pv.filter(x=>x!==v):S.pv.concat(v);soon(render);});
@@ -3210,16 +3299,14 @@ function flipOpen(caseEl,id){
   });
   $("wall").addEventListener("pointerleave",clear);
 })();
-// Scroll lean: scroll fast and the shelf tips back a few degrees, then settles.
+// Keep the wall still while it scrolls (no lifting boxes under the mouse), and offer a way back up once you're deep in it.
 (()=>{
-  let lastY=scrollY,lastT=performance.now(),timer=0;const w=$("wall");
+  let timer=0;const w=$("wall"),top=$("totop");
   addEventListener("scroll",()=>{
-    if(CALM()||!WALL())return;
-    const t=performance.now(),v=(scrollY-lastY)/Math.max(16,t-lastT);lastY=scrollY;lastT=t;
-    const lean=Math.max(-9,Math.min(9,v*5));
-    w.classList.add("leaning");w.style.setProperty("--lean",lean.toFixed(2)+"deg");
-    clearTimeout(timer);timer=setTimeout(()=>w.style.setProperty("--lean","0deg"),90);
+    if(!timer)w.classList.add("scrolling");clearTimeout(timer);timer=setTimeout(()=>{timer=0;w.classList.remove("scrolling");},140);
+    top.hidden=scrollY<innerHeight*2.5;
   },{passive:true});
+  top.addEventListener("click",()=>{scrollTo(0,0);$("q").focus({preventScroll:true});$("q").blur();});
 })();
 // Cards in the This month panel (Claim now, Leaving, Coming soon, Staff picks) open the game's pop-up on the wall, which
 // has the store and trailer links, so visitors stay on the site. Ctrl, Cmd or middle click still opens the store page.
@@ -3288,7 +3375,6 @@ function foldState(){
     if(first.matches(".lab")&&own===key){if(qb){qb.addEventListener("click",e=>e.stopPropagation());hd.insertBefore(qb,hd.querySelector(".on"));}first.remove();}
   });
 })();
-if(window.matchMedia("(max-width:980px)").matches)$("rail").removeAttribute("open");
 renderHero();render();
 await initAccount();
 
