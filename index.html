@@ -809,6 +809,52 @@ dialog.dlgbox#madedlg{width:min(720px,calc(100vw - 32px));max-height:calc(100vh 
 .sitenav a[aria-current=page]{color:#fff;border-bottom-color:#FFC925}
 .sitenav a:focus-visible{outline:2px solid #FFC925;outline-offset:-2px}
 @media (max-width:720px){.sitenav::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;background:linear-gradient(90deg,rgba(14,22,54,0),#0E1636);pointer-events:none}.sitenav a{font-size:13.5px;padding:10px 10px 8px}}
+
+/* ---------- the wall as a shelf of game boxes ----------
+   Each game is a plastic case (spine, sheen, platform band) standing on a shelf plank; the title and details
+   sit under the plank like a shelf label. The planks run edge to edge so a row reads as one shelf. */
+.wall{--shelf-top:#C5CCDC;--shelf-front:#A2ABC2;--shelf-low:#8C96B0;--shelf-edge:#6F7996;gap:30px 16px;overflow-x:clip;padding:8px 0 10px}
+:root[data-theme="dark"] .wall{--shelf-top:#3A4A86;--shelf-front:#26336A;--shelf-low:#1D2858;--shelf-edge:#0B1130}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wall{--shelf-top:#3A4A86;--shelf-front:#26336A;--shelf-low:#1D2858;--shelf-edge:#0B1130}}
+.wall .case{background:none;box-shadow:none;margin:0;padding:0;gap:0;container-type:inline-size;border-radius:0}
+.wall .case:hover,.wall .case:focus-visible{transform:none;outline:none}
+.wall .case:focus-visible{outline:none}
+.wall .case:focus-visible .box{outline:3px solid var(--yellow);outline-offset:3px}
+.wall .box{position:relative;display:flex;flex-direction:column;aspect-ratio:3/4;border-radius:4px 4px 3px 3px;overflow:hidden;background:#16171D;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),3px 0 0 -1px rgba(0,0,0,.22),0 3px 4px -1px rgba(0,0,0,.35);
+  transform-origin:50% 100%;transition:transform .16s ease,box-shadow .16s ease;z-index:1}
+.wall .box .tile{flex:1 1 auto;width:100%;height:auto;min-height:0;aspect-ratio:auto}
+/* spine hinge down the left edge, and a plastic sheen across the whole box */
+.wall .box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5.5%;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.12) 60%,rgba(255,255,255,.28) 78%,rgba(0,0,0,.18))}
+.wall .box::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(110deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.13) 60%,rgba(255,255,255,0) 72%)}
+.wall .case .tile::after{display:none}
+.bband{flex:none;height:10cqw;display:flex;align-items:center;padding:0 0 0 9%;font-family:var(--display);font-size:6.4cqw;line-height:1;letter-spacing:.04em;
+  position:relative;z-index:1;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.k5 .bband{background:linear-gradient(180deg,#FFFFFF,#E7EAF1);color:#0E1636}
+.k4 .bband{background:linear-gradient(180deg,#2F63D4,#1D46A8);color:#fff}
+.k3 .bband{background:linear-gradient(180deg,#3A3D47,#1E2028);color:#E9EBF2}
+.kc .bband{background:linear-gradient(180deg,#22252E,#0F1015);color:#FFD43B}
+/* the plank: a lit top face, a darker front edge and a shadow, wide enough to meet its neighbours */
+.plank{display:block;height:24px;margin:-5px -8px 0;position:relative;z-index:2;
+  background:linear-gradient(180deg,var(--shelf-top) 0 8px,rgba(255,255,255,.4) 8px 9px,var(--shelf-front) 9px,var(--shelf-low) calc(100% - 3px),var(--shelf-edge) calc(100% - 3px));
+  box-shadow:0 10px 12px -8px rgba(14,22,54,.55)}
+/* a soft shadow where each box stands on the plank */
+.plank::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(180deg,rgba(14,22,54,.28),rgba(14,22,54,0))}
+.wall .case .ct{margin-top:10px}
+.wall .case .cm{margin-top:2px}
+.wall .case .cstick{top:-8px;right:-6px;z-index:3}
+.wall .case .cmark{top:calc(10cqw + 5px);left:7%;z-index:3}
+.wall .case .talk.due{top:calc(133cqw - 30px);bottom:auto;left:-4px;z-index:3}
+/* picking a box up off the shelf */
+.wall .case:hover .box,.wall .case:focus-visible .box{transform:translateY(-7px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),3px 0 0 -1px rgba(0,0,0,.22),0 12px 14px -6px rgba(0,0,0,.45)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .wall .case.tilting{transform:none}
+  .wall .case.tilting .box{transition:transform .08s linear;transform:translateY(-7px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .wall .case .box .tile::after{display:block}
+}
+@media (prefers-reduced-motion:reduce){.wall .box{transition:none}.wall .case:hover .box,.wall .case:focus-visible .box{transform:none}}
 </style>
 </head>
 <body>
@@ -2092,12 +2138,18 @@ function claimTag(g){const st=claimState(g);if(!st)return "";
     no:["Not claimed","You didn't claim this monthly game in its month, so you can't play it unless it returns to PS Plus"],
     ask:["Claimed?","A past monthly game: you can only play it if you claimed it in its month. Use Check my monthly games to tag it"]}[st];
   return `<span class="cclaim c${st}" title="${esc(T[1])}">${T[0]}</span>`;}
+/* The band across the top of each box on the wall: the platform the case is for. */
+function boxKind(g){
+  if(g.cl&&g.s3)return["k3","PS3"];
+  if(g.cl){const y=String(g.sys||"").match(/^PS[1-4P]|^PSP/);return["kc",y?y[0].replace("PS1","PS one"):"Classic"];}
+  return g.p.includes("PS5")?["k5","PS5"]:["k4",g.p[0]||"PS4"];
+}
 function caseHTML(g,i){
   const mk=MARKS[g.id]||"",[t]=timeOf(g),r=RATE[g.id];
   const kind=g.cl?(g.s3?"PS3 stream":"Classic"):g.e&&!g.cat?"Monthly "+g.el.replace(/ \d{2}(\d{2})$/," '$1"):(g.p.includes("PS5")?"PS5":g.p[0]||"");
   const sub=[kind?`<span class="ckind">${esc(kind)}</span>`:"",t!=null?`<span class="ctm">${fmtT(t)}</span>`:""].filter(Boolean).join("")+ratingChip(g)+claimTag(g);
   return `<button type="button" class="card case${mk?" is-"+mk:""}" data-open="${esc(g.id)}" aria-label="${esc(g.t)}${g.m!=null?", Metascore "+g.m:""}${mk?", "+MKNAME[mk]:""}">`
-    +tile(g)+(g.m!=null?`<span class="cstick">${scoreHTML(g.m)}</span>`:"")
+    +`<span class="box ${boxKind(g)[0]}"><span class="bband" aria-hidden="true">${esc(boxKind(g)[1])}</span>${tile(g)}</span><span class="plank" aria-hidden="true"></span>`+(g.m!=null?`<span class="cstick">${scoreHTML(g.m)}</span>`:"")
     +(mk?`<span class="cmark m${mk}" title="${MKNAME[mk]}">${MKICON[mk]}${mk==="p"&&r?" "+"★".repeat(r):""}</span>`:"")
     +(LEAVING[g.id]?`<span class="talk due">Due back ${esc(fmtD(LEAVING[g.id]).replace(/ \d{4}$/,""))}</span>`:"")
     +`<span class="ct">${hl(g.t)}</span><span class="cm">${sub}</span></button>`;
