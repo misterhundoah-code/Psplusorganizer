@@ -74,8 +74,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
 .acts a{color:var(--blue);font-weight:800;font-size:14px}
 #tv{position:fixed;z-index:2;background:#000;box-shadow:0 0 0 2px #000,0 0 40px rgba(160,255,180,.18)}
 #tv iframe{display:block;width:100%;height:100%;border:0}
-#tvbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;
+#tvbar{position:fixed;left:50%;width:max-content;box-sizing:border-box;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;
   background:#f4f6fb;color:var(--ink);border-top:6px solid var(--yellow);padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100vw - 24px)}
+#tvbar .tvhelp{flex:1 0 100%;width:min(100%,440px);font-size:13.5px}#tvbar .tvhelp button{display:inline;min-height:0;padding:6px 0;border:0;background:none;color:var(--blue);font-weight:700;font-size:inherit;text-decoration:underline}#tvbar .tvhelp a{color:var(--blue);font-weight:700;padding:6px 0}
 #tvbar p{margin:0;font-size:14.5px;line-height:1.3;text-align:center}#tvbar b{display:block;font-size:16px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 20px Bungee,sans-serif;color:var(--yellow)}
 #say{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font:400 clamp(20px,4vw,34px)/1.2 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 20px rgba(13,18,48,.7);text-align:center;max-width:min(680px,calc(100vw - 40px));pointer-events:none}
@@ -147,6 +148,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
   <p><b id="tvtitle"></b><span id="tvwhat"></span></p>
   <button type="button" id="tvnext">Next video</button>
   <button type="button" id="tvleave" class="plain">Step back</button>
+  <p class="tvhelp">YouTube asking you to sign in? <button type="button" id="tvlogin" class="txt">Use my YouTube login</button> (YouTube's regular player, which sets cookies) or <a id="tvyt" target="_blank" rel="noopener">open it on YouTube</a>.</p>
 </div>
 <div id="say" hidden></div>
 <script>{const t=matchMedia("(pointer:coarse)").matches;document.getElementById("hint").textContent=t?"Walk with the stick in the corner, drag to look around, and tap any box to pick it up.":"Walk with WASD, drag to look around, and click any box to pick it up.";document.getElementById("controls").textContent=t?"":"WASD to walk, drag to look";}
@@ -158,6 +160,6 @@ w.addEventListener("click",e=>{if(e.target===w)close();});
 addEventListener("keydown",e=>{if(!w.hidden){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();close();}e.stopPropagation();}},true);
 document.getElementById("help").addEventListener("click",open);
 let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}if(!seen)open();}</script>
-<script type="module" src="store.js?v=3"></script>
+<script type="module" src="store.js?v=4"></script>
 </body>
 </html>

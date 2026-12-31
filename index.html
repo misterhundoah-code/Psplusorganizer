@@ -1297,7 +1297,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
       <div class="vidhead"><p><b id="vidtitle"></b><span id="vidwhat"></span></p>
         <button type="button" class="btn" id="vidnext">Next video</button><button type="button" class="btn" id="vidclose">Close</button></div>
       <div class="vidframe"><iframe id="vidframe" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      <p class="vidfoot"><a id="vidyt" target="_blank" rel="noopener">Open on YouTube</a></p>
+      <p class="vidfoot">YouTube asking you to sign in? <button type="button" class="linkbtn" id="vidlogin">Use my YouTube login</button> (YouTube's regular player, which sets cookies) or <a id="vidyt" target="_blank" rel="noopener">open it on YouTube</a>.</p>
     </div>
   </dialog>
   <dialog class="dlgbox gamebox" id="gamedlg" aria-label="Game details">
@@ -2475,12 +2475,16 @@ setTimeout(()=>fetch("data/igdb-meta.json").then(r=>r.ok?r.json():null).then(j=>
 }).catch(()=>{}),600);
 if(location.hash==="#debug")window.__wall={GAMES,BYID,S,MARKS,RATE,learn,priority,simTo,render,openGame,ig:()=>IGM,ad:()=>ADDD,facts:()=>FACTS};
 const vidsFor=id=>VIDS&&Array.isArray(VIDS[id])?VIDS[id].filter(v=>Array.isArray(v)&&/^[\w-]{6,20}$/.test(v[1]||"")):[];
+// YouTube asks some connections to sign in first. Its private player can't see a sign-in, so there's a switch to the regular one.
+let YTL=false;try{YTL=localStorage.getItem("psplus-yt-login")==="1";}catch(e){}
+const ytLogin=()=>YTL;
 function playVid(){
   const v=VID.list[VID.i];
   $("vidtitle").textContent=VID.g.t;
   $("vidwhat").textContent=String(v[0]||"Trailer")+(VID.list.length>1?` (${VID.i+1} of ${VID.list.length})`:"");
   $("vidnext").hidden=VID.list.length<2;
-  $("vidframe").src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[1])}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+  const yl=ytLogin();$("vidlogin").textContent=yl?"Go back to the private player":"Use my YouTube login";
+  $("vidframe").src=`https://www.youtube${yl?"":"-nocookie"}.com/embed/${encodeURIComponent(v[1])}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
   $("vidyt").href=`https://www.youtube.com/watch?v=${encodeURIComponent(v[1])}`;
 }
 // Returns true when it opened the player; otherwise the link carries on to a YouTube search.
@@ -2489,6 +2493,7 @@ function openTrailer(g){
   VID={g,list,i:0};playVid();$("viddlg").showModal();return true;
 }
 $("vidnext").addEventListener("click",()=>{if(!VID)return;VID.i=(VID.i+1)%VID.list.length;playVid();});
+$("vidlogin").addEventListener("click",()=>{YTL=!YTL;try{if(YTL)localStorage.setItem("psplus-yt-login","1");else localStorage.removeItem("psplus-yt-login");}catch(e){}if(VID)playVid();});
 $("vidclose").addEventListener("click",()=>$("viddlg").close());
 $("viddlg").addEventListener("close",()=>{$("vidframe").src="about:blank";VID=null;});
 $("dlgtrailer").addEventListener("click",e=>{const g=BYID.get(DLG_ID);if(g&&!e.metaKey&&!e.ctrlKey&&openTrailer(g))e.preventDefault();});
@@ -3305,6 +3310,21 @@ const markSeen=k=>{try{localStorage.setItem(k,"1");}catch(e){}};
 function showNotice(){$("notice").hidden=false;}
 $("noticeok").addEventListener("click",()=>{markSeen("psplus-notice");$("notice").hidden=true;});
 $("shownotice").addEventListener("click",showNotice);
+/* A privacy policy update: returning visitors see this once, until they close it or open the policy. Raise
+   POLICY_ID with each change to the policy. It runs before whatsNew, which sets psplus-news on a first visit. */
+function policyBanner(){
+  const POLICY_ID="2026-12-31",KEY="psplus-policy";
+  let last=null,before=false;try{last=localStorage.getItem(KEY);before=!!localStorage.getItem("psplus-news");}catch(e){return null;}
+  if(last===POLICY_ID)return null;
+  const done=()=>{try{localStorage.setItem(KEY,POLICY_ID);}catch(e){}};
+  if(!before&&!seen("psplus-notice")&&!Object.keys(MARKS).length){done();return null;}
+  const b=document.createElement("div");b.className="moved news";b.setAttribute("role","region");b.setAttribute("aria-label","Privacy policy update");
+  b.innerHTML=`<div class="newsbody"><p><b>We've updated our Privacy Policy.</b> It now explains how YouTube trailers play, including a new option to use your YouTube login, which sets YouTube's own cookies. <a href="/privacy#trailers">Read the update</a></p></div><button type="button" class="newsx" aria-label="Close">✕</button>`;
+  b.querySelector(".newsx").addEventListener("click",()=>{done();b.remove();});
+  b.querySelector("a").addEventListener("click",done);
+  return b;
+}
+const POLICY_BANNER=policyBanner();
 /* What's new: a banner shown once to returning visitors after a feature release. Raise NEWS_ID for the next
    one. First-time visitors don't see it (they get the welcome instead) and are marked as up to date. */
 (function whatsNew(){
@@ -3330,6 +3350,7 @@ $("shownotice").addEventListener("click",showNotice);
   b.querySelector("[data-go=psn]").addEventListener("click",()=>{done();b.remove();$("psnbtn").click();});
   document.body.prepend(b);
 })();
+if(POLICY_BANNER)document.body.prepend(POLICY_BANNER);
 if(!seen("psplus-notice"))showNotice();
 $("madebtn").addEventListener("click",()=>$("madedlg").showModal());
 /* Check my monthly games: one list of the past monthly games whose availability depends on whether you claimed them,

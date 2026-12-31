@@ -1263,7 +1263,9 @@ async function start() {
     $("tvtitle").textContent = w.g.t;
     $("tvwhat").textContent = `${v[0]}${w.list.length > 1 ? ` (${w.i + 1} of ${w.list.length})` : ""}`;
     $("tvnext").hidden = w.list.length < 2;
-    $("tvframe").src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v[1])}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+    // YouTube asks some connections to sign in first. Its private player can't see a sign-in, so there's a switch to the regular one.
+    $("tvframe").src = `https://www.youtube${ytLogin() ? "" : "-nocookie"}.com/embed/${encodeURIComponent(v[1])}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+    $("tvyt").href = `https://www.youtube.com/watch?v=${encodeURIComponent(v[1])}`; $("tvlogin").textContent = ytLogin() ? "Go back to the private player" : "Use my YouTube login";
     $("tvframe").title = `${w.g.t}: ${v[0]}`; $("tv").hidden = false;
   }
   function leaveTV() {
@@ -1272,6 +1274,10 @@ async function start() {
     if (watchScreen) { watchScreen.material = tvMat; watchScreen = null; }
     Object.assign(P, w.back); tvLabel = ["CH 3", "PICK UP A BOX"];
   }
+  let ytOn = false; try { ytOn = localStorage.getItem("psplus-yt-login") === "1"; } catch (e) {}
+  function ytLogin() { return ytOn; }
+  $("tvlogin").addEventListener("click", () => { ytOn = !ytOn; try { if (ytOn) localStorage.setItem("psplus-yt-login", "1"); else localStorage.removeItem("psplus-yt-login"); } catch (e) {} if (P.watch) play(); });
+  $("tvyt").addEventListener("click", leaveTV);
   $("watch").addEventListener("click", watchTV);
   $("tvnext").addEventListener("click", () => { const w = P.watch; if (!w) return; w.i = (w.i + 1) % w.list.length; play(); });
   $("tvleave").addEventListener("click", leaveTV);
