@@ -5443,5 +5443,44 @@
 ]
 }
 ]
+},
+{
+"url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/",
+"kind": "monthly",
+"month": "2027-01",
+"date": "2027-01-05",
+"title": "PlayStation Plus Monthly Games for January: Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter",
+"games": [
+{
+"t": "Ghost of Yōtei Legends",
+"tier": "Essential",
+"p": [
+"PS5"
+]
+},
+{
+"t": "Kena: Bridge of Spirits",
+"tier": "Essential",
+"p": [
+"PS4",
+"PS5"
+]
+},
+{
+"t": "Party Animals",
+"tier": "Essential",
+"p": [
+"PS5"
+]
+},
+{
+"t": "Tails of Iron 2: Whiskers of Winter",
+"tier": "Essential",
+"p": [
+"PS4",
+"PS5"
+]
+}
+]
 }
 ]
