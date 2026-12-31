@@ -96,6 +96,10 @@ def main():
     games = load_games()
     by_title = {}
     for g in games:
+        # PS1 to PS3 versions can't run in a headset, whatever a newer game of the same name does: the wall's
+        # Resident Evil 4 is the PS3 one, and the PS VR2 mode belongs to the 2023 remake.
+        if re.match(r"PS([123P]\b|one|P)", str(g.get("sys") or "")) or g.get("s3"):
+            continue
         by_title.setdefault(norm(g["t"]), []).append(g["id"])
         bare = EDITION.sub("", norm(g["t"]))
         if bare and bare != norm(g["t"]):

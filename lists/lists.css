@@ -168,3 +168,22 @@ td.cv img.wide{object-fit:cover}
 
 /* Small print under a lineup that differs by country */
 .regnote{font-size:14px;line-height:1.5;color:var(--muted,#5b6480);margin:10px 0 0;max-width:68ch}
+
+/* The lists page: each list as a card with three of its covers */
+.lhub{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.lhub a{display:flex;flex-direction:column;height:100%;background:var(--case);text-decoration:none;border-radius:4px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 0 var(--line)}
+.lhub a:hover b{text-decoration:underline}
+.lhub a:hover,.lhub a:focus-visible{outline:3px solid var(--yellow);outline-offset:0}
+.lhub b{font-size:16px;line-height:1.25;padding:10px 12px 0}.lhub a>span:last-child:not(.fan){color:var(--muted);font-size:13.5px;padding:2px 12px 12px}
+.lhub a>b:last-child{padding-bottom:14px}
+.fan{display:flex;justify-content:center;align-items:flex-end;height:112px;background:var(--blue);overflow:hidden}
+.fan img{width:72px;height:96px;object-fit:cover;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.45);margin:0 -7px -6px;transition:transform .16s ease}
+.fan img:nth-child(1){transform:rotate(-7deg)}.fan img:nth-child(2){z-index:1;transform:translateY(-6px)}.fan img:nth-child(3){transform:rotate(7deg)}
+.lhub a:hover .fan img:nth-child(2){transform:translateY(-11px)}
+.fan:empty{background:var(--blue) url(/favicon.svg) center/52px no-repeat}
+@media (max-width:560px){.lhub{grid-template-columns:1fr 1fr;gap:10px}.fan{height:92px}.fan img{width:56px;height:75px}.lhub b{font-size:14.5px;padding:8px 10px 0}}
+@media (prefers-reduced-motion:reduce){.fan img{transition:none}}
+/* No box art: a blank game case instead of a grey square */
+.nocover{background:linear-gradient(90deg,#05070F 0 7%,#4A5270 7% 9%,transparent 9%),linear-gradient(180deg,var(--yellow) 0 13%,transparent 13%),linear-gradient(135deg,#2A3768,#141C3D) !important}
+/* A slimmer sign on inner pages */
+.sign{padding-top:10px;padding-bottom:8px}.sign .home img{width:128px}

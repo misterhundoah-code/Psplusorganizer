@@ -193,9 +193,7 @@ except FileNotFoundError:
 NAV = [("", "/", "The wall"), ("store", "/store/", "Walk the shop"), ("coming-to-ps-plus", "/lists/coming-to-ps-plus", "Predictions"),
        ("leaving-ps-plus", "/lists/leaving-ps-plus", "Leaving soon"), ("new-on-ps-plus", "/lists/new-on-ps-plus", "New this month"),
        ("best-ps-plus-extra-games", "/lists/best-ps-plus-extra-games", "Best of Extra"),
-       ("ps-plus-co-op-games", "/lists/ps-plus-co-op-games", "Co-op"), ("short-ps-plus-games", "/lists/short-ps-plus-games", "Short games"),
-       ("ps-plus-horror-games", "/lists/ps-plus-horror-games", "Horror"),
-       ("ps-plus-monthly-games-history", "/lists/ps-plus-monthly-games-history", "Every monthly game"),
+       ("ps-plus-co-op-games", "/lists/ps-plus-co-op-games", "Co-op"),
        ("ps-plus-premium-game-trials", "/lists/ps-plus-premium-game-trials", "Game trials"),
        ("ps-plus-vr-games", "/lists/ps-plus-vr-games", "VR games"),
        ("lists", "/lists/", "All lists"), ("about", "/about", "About"), ("faq", "/faq", "FAQ")]
@@ -204,6 +202,8 @@ COOP_SLUGS = {"ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-onlin
 
 def site_nav(current):
     cur = "ps-plus-co-op-games" if current in COOP_SLUGS else current
+    if cur == "index" or cur in {k for k, *_ in LISTS} - {k for k, *_ in NAV} or cur == "ps-plus-monthly-games-history":
+        cur = "lists"   # lists without a tab of their own light up All lists
     links = "".join(f'<a href="{u}"{" aria-current=page" if k == cur else ""}>{esc(t)}</a>' for k, u, t in NAV
                     if (k != "coming-to-ps-plus" or PREDICT) and (k != "ps-plus-premium-game-trials" or (TRIALS and TRIALS.get("games")))
                     and (k != "ps-plus-vr-games" or (VRD and VRD.get("games"))))
@@ -385,6 +385,66 @@ def faq_html(faq, vals):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in qa]}
     return ('<h2>Questions</h2><div class="faq">' + "".join(f"<h3>{esc(q)}</h3><p>{a}</p>" for q, a in qa) + "</div>"
             + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
+
+def list_hub():
+    """The lists page: every list as a card with three covers, grouped by what you'd come looking for."""
+    keep = {s: k for s, _, _, _, k, *_ in LISTS}
+    names = {s: t for s, t, *_ in LISTS}
+    byid = {g["id"]: g for g in GAMES}
+    # The month you can claim now, which isn't always the newest one on the wall (next month's are added early).
+    months = sorted({g["e"] for g in GAMES if g.get("e")})
+    current = ((load("coming.json", {}) or {}).get("monthly") or {}).get("month")
+    latest = current if current in months else (months[-1] if months else "")
+    news = [g for g in GAMES if g.get("new") and g.get("cat")]
+    special = {
+        "ps-plus-monthly-games": ("This month's monthly games", [g for g in GAMES if g.get("e") == latest]),
+        "new-on-ps-plus": ("New and coming soon", news),
+        "leaving-ps-plus": ("Leaving soon", [byid[i] for i in LEAVING if i in byid]),
+        "ps-plus-monthly-games-history": ("Every monthly game since 2013", [g for g in GAMES if g.get("e")]),
+    }
+    if PREDICT:
+        special["coming-to-ps-plus"] = ("Predictions: likely to join next", [])
+    if TRIALS and TRIALS.get("games"):
+        special["ps-plus-premium-game-trials"] = ("Premium game trials", [])
+    if VRD and VRD.get("games"):
+        special["ps-plus-vr-games"] = ("Games you can play in VR", [byid[i] for i in VRD["games"] if i in byid])
+    groups = [
+        ("What's changing", ["ps-plus-monthly-games", "new-on-ps-plus", "leaving-ps-plus", "coming-to-ps-plus"]),
+        ("Best of the catalogue", ["best-ps-plus-extra-games", "best-ps-plus-premium-classics", "best-ps3-games-ps-plus-premium",
+                                   "ps-plus-ps5-games"]),
+        ("Play together", ["ps-plus-co-op-games", "ps-plus-couch-co-op-games", "ps-plus-online-co-op-games",
+                           "ps-plus-crossplay-games"]),
+        ("By style and length", ["ps-plus-rpgs", "ps-plus-jrpgs", "ps-plus-horror-games", "ps-plus-shooters",
+                                 "ps-plus-open-world-games", "ps-plus-games-for-kids", "short-ps-plus-games", "long-ps-plus-games"]),
+        ("Also worth a look", ["ps-plus-vr-games", "ps-plus-premium-game-trials", "ps-plus-monthly-games-history"]),
+    ]
+    placed = {s for _, ss in groups for s in ss}
+    rest = [s for s in names if s not in placed]
+    if rest:
+        groups.append(("More", rest))   # a list added later still shows up
+    used, out = set(), []
+    for head, slugs in groups:
+        cards = []
+        for s in slugs:
+            if s in special:
+                name, gs = special[s]
+            elif s in names:
+                name, gs = names[s], [g for g in GAMES if keep[s](g)]
+            else:
+                continue
+            if s in COPY:
+                gs = one_per_game(by_score(gs))   # the count the list's own page gives
+            ranked = [g for g in one_per_game(by_score(gs)) if g["id"] in ART]
+            # Prefer covers no other card has used, so the page isn't the same three games over and over.
+            pick = ([g for g in ranked if g["id"] not in used] + [g for g in ranked if g["id"] in used])[:3]
+            used.update(g["id"] for g in pick)
+            art = "".join(f'<img src="/{"box" if (ROOT / "box" / (g["id"] + ".webp")).exists() else "art"}/{esc(g["id"])}.webp" alt="" loading="lazy" decoding="async">' for g in pick)
+            n = f'<span>{len(gs)} games</span>' if gs else '<span>None confirmed yet</span>' if s == "leaving-ps-plus" else ""
+            cards.append(f'<li><a href="/lists/{s}"><span class="fan" aria-hidden="true">{art}</span><b>{esc(name)}</b>{n}</a></li>')
+        if cards:
+            out.append(f'<h2>{esc(head)}</h2><ul class="lhub">{"".join(cards)}</ul>')
+    return "".join(out)
 
 
 def list_nav(current=None):
@@ -918,7 +978,7 @@ def build():
 
     body = ('<h1>PS Plus lists</h1><p class="intro">Ready-made lists from Wall of PS Plus, updated whenever the catalogue '
             'changes. Each one opens on the interactive wall, where you can filter further and keep track of what you\'ve played.</p>'
-            + list_nav())
+            + list_hub())
     written["index"] = page("index", "PS Plus lists", "Ready-made lists of PS Plus Extra and Premium games: best-rated, co-op, crossplay, short, for kids, leaving soon and more.",
                             body, f"{SITE}/lists/")
 
