@@ -9,4 +9,12 @@ almost nothing. Everything borrowed is CC0.
 4. `python3 post.py <folder> store/street` makes the .webp files. The -s copies are for phones.
 5. cars.glb: `gltf-transform weld`, `simplify --ratio 0.28 --error 0.004`, then `quantize`.
 
+## The fittings inside
+
+`kit.py` models the shelving, counter, TVs and the rest: `WORK=<folder> python3 kit.py`, then `gltf-transform weld` and
+`gltf-transform meshopt --quantize-position 14 --quantize-color 8 --quantize-normal 8` into store/street/kit.glb.
+In main.js, `fit.put(name, x, y, z, turn, length)` places a piece. All of it is original, nothing borrowed.
+
+## Notes
+
 The street is 72 m long and repeats. In scene.py y runs from 0 (the shops opposite) to -13.5 (our window).

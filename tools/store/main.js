@@ -7,6 +7,7 @@ import { pass, uniform, texture, uv, positionWorld, cameraPosition, smoothstep, 
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { makeMuzak } from "./muzak.js";
 
 const $ = (id) => document.getElementById(id);
@@ -377,6 +378,11 @@ async function start() {
   M.tile.opacityNode = float(0.96).sub(graze().pow(3).mul(0.26));
   // the counter: red laminate with a fleck
   M.counter.map = tile(128, 0.5, (x, w, h) => { x.fillStyle = "#d42a3f"; x.fillRect(0, 0, w, h); grain(x, w, h, 700, 0.09); });
+  // the price cards on the shelf edges
+  const ticketMat = new THREE.MeshStandardMaterial({ roughness: 0.6, map: canvasTex(128, 48, (x, w, h) => {
+    x.fillStyle = "#fbfaf4"; x.fillRect(0, 0, w, h); x.fillStyle = "#1d358f"; x.fillRect(0, 0, 34, h); x.fillStyle = "#ffc925"; x.beginPath(); x.arc(17, 24, 9, 0, 6.3); x.fill();
+    x.fillStyle = "#3a3f55"; x.fillRect(44, 9, 72, 7); x.fillStyle = "#9aa0b4"; x.fillRect(44, 22, 54, 4); for (let i = 0; i < 18; i++) if (i % 3) { x.fillStyle = "#3a3f55"; x.fillRect(44 + i * 4, 32, 2, 9); }
+  }) });
   // letter tabs for the shelves: one sheet of #, A to Z
   const LETTERS = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const tabTex = canvasTex(512, 256, (x, w, h) => {
@@ -566,16 +572,10 @@ async function start() {
     });
   }
   const DM = {
-    red: new THREE.MeshStandardMaterial({ color: "#c81e2e", roughness: 0.5 }),
     chrome: new THREE.MeshStandardMaterial({ color: "#c9ccd6", roughness: 0.25, metalness: 0.8 }),
-    glassy: new THREE.MeshStandardMaterial({ color: "#ffe9a8", roughness: 0.2, transparent: true, opacity: 0.35, emissive: "#ffcc55", emissiveIntensity: 0.35 }),
-    corn: new THREE.MeshStandardMaterial({ color: "#fff1b8", roughness: 0.9, emissive: "#ffcc55", emissiveIntensity: 0.25 }),
-    drop: new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.6 }),
-    slot: new THREE.MeshStandardMaterial({ color: "#0a0d18", roughness: 0.9 }),
-    basket: new THREE.MeshStandardMaterial({ color: "#d7263d", roughness: 0.55 }),
     bell: new THREE.MeshStandardMaterial({ color: "#e4c46a", roughness: 0.25, metalness: 0.35, emissive: "#3a2a00", emissiveIntensity: 0.4 }),
   };
-  function decorate(group, mg, own, obstacles, halfW, zBack, zFront, wallEnd) {
+  function decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd) {
     const flatOn = (tex, w, h, x, y, z, ry, extra = {}) => {
       const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, ...extra })));
       m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m;
@@ -587,7 +587,7 @@ async function start() {
       const z1 = zFront - 6.3, z0 = Math.max(zBack + 1, wallEnd[side] + 0.7), n = Math.max(1, Math.min(6, Math.floor((z1 - z0) / 1.5) + 1));
       for (let i = 0; i < n; i++) {
         const z = z1 - (n > 1 ? (i * (z1 - z0)) / (n - 1) : 0), pz = POSTERS[pi++ % POSTERS.length], tex = own(posterTex(pz, null));
-        mg.box(M.tv, 0.03, 1.33, 0.95, side * (halfW - 0.015), 1.32, z);
+        fit.put("posterframe", side * halfW, 1.32, z, side > 0 ? -Math.PI / 2 : Math.PI / 2);
         flatOn(tex, 0.88, 1.26, side * (halfW - 0.032), 1.32, z, side > 0 ? -Math.PI / 2 : Math.PI / 2);
         if (pz.icon === "cover" && best.length) { const img = new Image(); img.onload = () => { const t2 = posterTex(pz, img); tex.image = t2.image; tex.needsUpdate = true; t2.dispose(); }; img.src = coverURL(best[Math.floor(Math.random() * best.length)]); }
       }
@@ -603,29 +603,62 @@ async function start() {
     const bill = best.slice().sort(() => Math.random() - 0.5), room = halfW * 2 - 8.4, nB = Math.max(2, Math.min(bill.length, Math.floor(room / 1.75)));
     for (let i = 0; i < nB; i++) {
       const g = bill[i], x = -room / 2 + ((i + 0.5) * room) / nB, w = 0.9, h = 1.2;
-      mg.box(M.tv, w + 0.12, h + 0.12, 0.07, x, 1.32, zBack + 0.035);
+      fit.put("lightbox", x, 1.32, zBack);
       const mat = own(new THREE.MeshBasicMaterial({ color: "#20264a" })), m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), mat);
       m.position.set(x, 1.32, zBack + 0.073); group.add(m);
       loader.load(coverURL(g), (t) => { if (S && S.group !== group) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; own(t); mat.map = t; mat.color.set("#f2f2f2"); mat.needsUpdate = true; });
     }
     // the returns box by the door
-    const rx = -halfW + 3.5, rz = zFront - 0.55;
-    mg.box(DM.drop, 0.7, 1.05, 0.5, rx, 0.525, rz); mg.box(DM.drop, 0.74, 0.08, 0.54, rx, 1.09, rz);
-    mg.box(DM.slot, 0.42, 0.06, 0.02, rx, 0.88, rz - 0.255);
-    flatOn(own(sign("RETURNS", null, 512, 160)), 0.6, 0.19, rx, 0.68, rz - 0.256, Math.PI);
+    const rx = -halfW + 4.7, rz = zFront - 0.42;   // clear of the spot by the door where you start
+    fit.put("returns", rx, 0, rz);
+    flatOn(own(sign("RETURNS", null, 512, 160)), 0.6, 0.19, rx, 0.68, rz - 0.2525, Math.PI);
     obstacles.push({ x0: rx - 0.4, x1: rx + 0.4, z0: rz - 0.3, z1: rz + 0.3 });
     // a stack of baskets just inside the door
     const bx = -halfW + 0.55, bz = zFront - 1.6;
-    for (let i = 0; i < 5; i++) {
-      const y = 0.04 + i * 0.075;
-      mg.box(DM.basket, 0.5, 0.03, 0.36, bx, y, bz);
-      for (const s of [-1, 1]) { mg.box(DM.basket, 0.5, 0.2, 0.02, bx, y + 0.1, bz + s * 0.17); mg.box(DM.basket, 0.02, 0.2, 0.36, bx + s * 0.24, y + 0.1, bz); }
-    }
-    mg.box(DM.chrome, 0.03, 0.03, 0.4, bx, 0.6, bz);
+    fit.put("baskets", bx, 0, bz, Math.PI / 2);
+    // and a gumball machine beside the returns bin
+    const gx = rx + 0.85, gz = zFront - 0.4;
+    fit.put("gumball", gx, 0, gz); obstacles.push({ x0: gx - 0.18, x1: gx + 0.18, z0: gz - 0.18, z1: gz + 0.18 });
     obstacles.push({ x0: bx - 0.3, x1: bx + 0.3, z0: bz - 0.24, z1: bz + 0.24 });
     return { neons };
   }
 
+
+  // ---------- the fittings: shelving, counter, TVs and so on, modelled in Blender (tools/store/street/kit.py) ----------
+  // Each piece is drawn as many times as it's needed in one go. Its soft shadows are baked into its corners.
+  const KM = {
+    blue: M.cap, yellow: M.edge, white: M.shelf, cream: M.top, glassy: new THREE.MeshStandardMaterial({ color: "#dfeaff", roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false }),
+    dark: std("#15161b", 0.55), black: std("#25262c", 0.38), steel: std("#9aa1b0", 0.34, { metalness: 0.55 }), chrome: std("#e2e6ec", 0.14, { metalness: 0.92 }),
+    red: std("#cf2438", 0.32), beige: std("#d3c8ae", 0.5), screen: std("#27507a", 0.12, { emissive: "#123a5c", emissiveIntensity: 0.9 }), corn: std("#ffe7a0", 0.75),
+    gum0: std("#ff4f70", 0.25), gum1: std("#ffc21a", 0.25), gum2: std("#3f98ff", 0.25), gum3: std("#5fd8a4", 0.25), gum4: std("#f4f6fb", 0.25),
+  };
+  const KIT = await (async () => {
+    const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("street/kit.glb?v=1"), kit = {};
+    gl.scene.updateMatrixWorld(true);
+    // plain unpacked copies, so no two pieces share a buffer that a restock might throw away
+    const plain = (a, n) => { const o = new THREE.BufferAttribute(new Float32Array(a.count * n), n); for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) o.setComponent(i, k, a.getComponent(i, k)); return o; };
+    gl.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      let top = o; while (top.parent !== gl.scene) top = top.parent;
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", plain(o.geometry.attributes.position, 3)); g.setAttribute("normal", plain(o.geometry.attributes.normal, 3)); g.setAttribute("color", plain(o.geometry.attributes.color, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(o.geometry.index.array), 1));
+      g.applyMatrix4(o.matrixWorld); (kit[top.name] ||= []).push([g, KM[o.material.name] || M.shelf]);
+    });
+    return kit;
+  })();
+  // what shows in the polished floor: the big shapes near the door on a phone, a few more elsewhere
+  const BIG = new Set(["counter", "table", "returns"]), MORE = new Set(["endcap", "run", "topper", "endframe", "tv", "gumball", "baskets"]);
+  function fitter() {
+    const at = new Map();
+    return {
+      put(name, x, y, z, ry = 0, len = 1) { if (!at.has(name)) at.set(name, []); at.get(name).push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, len))); },
+      build(group, under, own) {
+        for (const [name, ms] of at) for (const [g0, mat] of KIT[name]) {
+          const g = own(g0.clone()), m = own(new THREE.InstancedMesh(g, mat, ms.length)); ms.forEach((q, i) => m.setMatrixAt(i, q)); group.add(m);
+          if (mat !== KM.glassy && (BIG.has(name) || (!Q.lite && MORE.has(name)))) { const r = own(new THREE.InstancedMesh(own(g0.clone()), mat, ms.length)); ms.forEach((q, i) => r.setMatrixAt(i, q)); under.add(r); }
+        }
+      },
+    };
+  }
 
   // ---------- the shop (rebuilt when the stock changes) ----------
   let S = null;   // the current shop: group, boxes, obstacles, grid, tvs...
@@ -685,7 +718,7 @@ async function start() {
     const COL = few ? Math.min(COLS, Math.max(1, Math.ceil(list.length / runs / ROWS))) : COLS, GAP = Math.min(1.45, (COLS * SP) / COL), PF = COL * ROWS;
     const halfW = ((C - 1) / 2) * PX + GD / 2 + 2.2;
     const zBack = -ROWZ - GL / 2 - 2.4, zFront = ROWZ + GL / 2 + 5.5;
-    const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [], tabs = [], alpha = kind !== "wall";
+    const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [], tabs = [], tickets = [], fit = fitter(), alpha = kind !== "wall";
     const own = (o) => { dispose.push(o); return o; };
     // One game box. Boxes on the shelves are drawn in bulk (see stockShelves), so this is only a stand-in that
     // knows where the box is; it joins the scene as a real box while you're holding it.
@@ -715,23 +748,20 @@ async function start() {
     // a run of shelving: pegboard back (shaded under each shelf), blue ends, white shelves with a yellow lip
     const bays = [0.08, ...SHELF_Y, 2.2];
     function gondola(mg, x, z, depth, len, sides) {
-      mg.box(M.cap, 0.05, 0.06, len, x, 2.21, z);
-      for (const s of sides) for (let b = 0; b < bays.length - 1; b++) {
-        const y0 = bays[b], h = bays[b + 1] - y0;
-        mg.plane(M.wood, len, h, x + s * 0.03, y0 + h / 2, z, s * Math.PI / 2, 0, (_, y) => (b === bays.length - 2 ? 0.86 : 0.5) + (y < 0 ? 0.14 : 0) + (b === bays.length - 2 ? 0.05 : 0.12));
+      const two = sides.length > 1, wall = two ? "" : "wall";
+      for (const s of sides) {
+        for (let b = 0; b < bays.length - 1; b++) {
+          const y0 = bays[b], h = bays[b + 1] - y0;
+          mg.plane(M.wood, len, h, x + s * 0.03, y0 + h / 2, z, s * Math.PI / 2, 0, (_, y) => (b === bays.length - 2 ? 0.86 : 0.5) + (y < 0 ? 0.14 : 0) + (b === bays.length - 2 ? 0.05 : 0.12));
+        }
+        const ry = s > 0 ? 0 : Math.PI, n = Math.max(1, Math.round((len - 0.2) / 1.5));
+        fit.put("run" + wall, x, 0, z, ry, len);
+        if (!(Q.lite && two && z < 0)) for (let i = 0; i <= n; i++) fit.put("post" + wall, x, 0, z + (i / n - 0.5) * (len - 0.05), ry);   // slotted posts, in the gaps between boxes (phones skip them on the far row)
       }
-      // end panels a touch wider than the shelves, and the lips just proud of the shelf edge, so no two
-      // surfaces share a plane (coplanar faces flicker against each other as you move)
-      const two = sides.length > 1, cx = two ? x : x + sides[0] * depth / 2, cw = two ? depth + 0.03 : depth;
-      for (const end of [-1, 1]) { mg.box(M.cap, cw, 2.24, 0.05, cx, 1.12, z + end * (len / 2 + 0.026)); mg.box(M.edge, cw + 0.012, 0.05, 0.06, cx, 2.24, z + end * (len / 2 + 0.026)); }
-      const half = two ? depth / 2 : depth;
-      for (const s of sides) for (const y of [0.06, ...SHELF_Y.map((v) => v - 0.01)]) {
-        const w = half - 0.034;
-        mg.box(M.shelf, w, 0.03, len - 0.002, x + s * (0.032 + w / 2), y, z, 0, (_x, _y, _z, ny) => (ny < -0.5 ? 0.42 : _x * s < 0 ? 0.6 : 0.95));
-        mg.box(M.edge, 0.022, 0.055, len - 0.01, x + s * (half + 0.009), y + 0.006, z);
-      }
-      mg.box(M.cap, half * sides.length - 0.02, 0.05, len - 0.01, two ? x : x + sides[0] * half / 2, 0.025, z);
+      for (const end of [-1, 1]) fit.put(two ? "endcap" : "endwall", two ? x : x + sides[0] * depth / 2, 0, z + end * len / 2, end > 0 ? 0 : Math.PI);
     }
+    // a price card on the shelf edge under each box
+    const ticket = (edge, s, y, z) => tickets.push(new THREE.Matrix4().makeTranslation(edge + s * 0.0145, y - 0.0055, z).multiply(new THREE.Matrix4().makeRotationY(s * Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationX(-0.25)));
     // gondolas: row 0 at the front, row 1 at the back
     const gx = (i) => (i - (C - 1) / 2) * PX;
     let k = 0; const shown = new Set();
@@ -747,7 +777,7 @@ async function start() {
         if (names.length) {
           const tx = own(sign(names.join(" / ").toUpperCase(), null, 1024, 200));
           const m = new THREE.Mesh(own(new THREE.PlaneGeometry(2.6, 0.5)), own(new THREE.MeshBasicMaterial({ map: tx })));
-          m.position.set(x + s * (GD / 2 + 0.005), 2.42, z); m.rotation.y = s * Math.PI / 2; group.add(m);
+          m.position.set(x + s * (GD / 2 + 0.005), 2.42, z); m.rotation.y = s * Math.PI / 2; group.add(m); fit.put("topper", x, 0, z, s > 0 ? 0 : Math.PI);
         }
         let prevL = null;
         items.forEach((it, j) => {
@@ -758,7 +788,7 @@ async function start() {
           prevL = L;
           // read left to right as you face the shelf
           const along = (c - (COL - 1) / 2) * GAP * (s > 0 ? -1 : 1);
-          makeBox(it.g, x + s * 0.2, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, z + along, s);
+          makeBox(it.g, x + s * 0.2, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, z + along, s); ticket(x + s * GD / 2, s, SHELF_Y[ROWS - 1 - r], z + along);
         });
       }
       // end caps say what's in the aisles on each side
@@ -767,13 +797,13 @@ async function start() {
         const txt = [...new Set([...lf, ...rt])].slice(0, 3).join(" · ");
         const tx = own(sign(txt.toUpperCase(), null, 1024, 180));
         const m = new THREE.Mesh(own(new THREE.PlaneGeometry(GD + 0.3, 0.2)), own(new THREE.MeshBasicMaterial({ map: tx })));
-        m.position.set(x, 2.3, z + end * (GL / 2 + 0.075)); m.rotation.y = end > 0 ? 0 : Math.PI; group.add(m);
+        m.position.set(x, 2.345, z + end * (GL / 2 + 0.075)); m.rotation.y = end > 0 ? 0 : Math.PI; group.add(m);
         // and show off the best-reviewed game on that side's shelves, framed (only the ends you meet first on a phone)
         if (Q.lite && !(row === 0 && end > 0)) continue;
         const near = list.slice((k - 2) * PF, k * PF).map((it) => it.g).filter((g) => BOX.has(g.id) && !shown.has(g.id)).sort((a, b) => (b.m || 0) - (a.m || 0))[0];
         if (!near) continue; shown.add(near.id);
         const zc = z + end * (GL / 2 + 0.052);
-        mg.box(M.edge, 0.6, 0.78, 0.02, x, 1.42, zc + end * 0.008); mg.box(M.shelf, 0.6, 0.15, 0.02, x, 0.92, zc + end * 0.008);
+        fit.put("endframe", x, 0, zc, end > 0 ? 0 : Math.PI);
         const fm = own(new THREE.MeshStandardMaterial({ color: "#20264a", roughness: 0.3 })), pic = new THREE.Mesh(own(new THREE.PlaneGeometry(0.54, 0.72)), fm);
         pic.position.set(x, 1.42, zc + end * 0.0195); pic.rotation.y = end > 0 ? 0 : Math.PI; group.add(pic);
         loader.load(coverURL(near), (t) => { if (S && S.group !== group) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; own(t); fm.map = t; fm.color.set("#ffffff"); fm.needsUpdate = true; });
@@ -823,7 +853,7 @@ async function start() {
           shown.forEach((g, j) => {
             const r = r0 + Math.floor(j / cols), inRow = Math.min(cols, shown.length - Math.floor(j / cols) * cols), c = j % cols + (cols - inRow) / 2;
             const along = (c - (cols - 1) / 2) * SP * (s > 0 ? -1 : 1);
-            makeBox(g, side * (halfW - WD / 2) + s * 0.03, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, zc + along, s);
+            makeBox(g, side * (halfW - WD / 2) + s * 0.03, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, zc + along, s); ticket(side * (halfW - 0.005 - WD), s, SHELF_Y[ROWS - 1 - r], zc + along);
           });
           const tw = Math.max(512, title.length * 72 + 80), tx = own(neonTex(title, col, tw, 160));
           const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.42 * tw / 160, 0.42)), own(new THREE.MeshBasicMaterial({ color: NEON, map: tx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
@@ -855,33 +885,25 @@ async function start() {
     for (let i = 0; i <= C; i++) tvSpots.push([(i - C / 2) * PX, 0]);
     for (let i = 0; i < C; i += 2) tvSpots.push([gx(i) + PX / 2, ROWZ + GL / 2 + 2.2]);
     for (const [x, z] of tvSpots) {
-      mg.box(M.pole, 0.04, CEIL - TVY - 0.25, 0.04, x, (CEIL + TVY + 0.25) / 2, z);
-      mg.box(M.tv, 0.74, 0.58, 0.6, x, TVY, z);
+      fit.put("tv", x, TVY, z);
       for (const f of [-1, 1]) {
         const scr = new THREE.Mesh(own(new THREE.PlaneGeometry(TVW, TVH)), tvMat);
         scr.position.set(x, TVY, z + f * 0.305); scr.rotation.y = f > 0 ? 0 : Math.PI; group.add(scr);
         tvs.push({ scr, x, z, f });
       }
     }
-    // the counter by the door. Behind it, where you start: a service bell, a popcorn machine on the counter
-    // and the red button that puts the lights out.
+    // the counter by the door, with the till, a popcorn machine and a service bell
     const cx = halfW - 2.0, cz = zFront - 3.2;
-    const toe = (_x, y) => (y < 0 ? 0.62 : 1);
-    mg.box(M.counter, 2.6, 1.0, 0.7, cx - 0.4, 0.5, cz, 0, toe); mg.box(M.top, 2.7, 0.045, 0.8, cx - 0.4, 1.021, cz); mg.box(M.edge, 2.71, 0.02, 0.81, cx - 0.4, 0.985, cz);
-    mg.box(M.counter, 0.7, 0.98, 1.6, cx + 1.25, 0.49, cz + 0.45, 0, toe); mg.box(M.top, 0.76, 0.045, 1.66, cx + 1.25, 1.0, cz + 0.45);
+    fit.put("counter", cx, 0, cz);
     const nameTx = own(sign("WALL OF PS PLUS", null, 1024, 200)), nm = new THREE.Mesh(own(new THREE.PlaneGeometry(1.9, 0.37)), own(new THREE.MeshStandardMaterial({ map: nameTx, roughness: 0.4 })));
     nm.position.set(cx - 0.4, 0.55, cz - 0.352); nm.rotation.y = Math.PI; group.add(nm);
-    mg.box(M.tv, 0.36, 0.24, 0.3, cx + 1.25, 1.12, cz + 0.75);
     obstacles.push({ x0: cx - 1.7, x1: cx + 0.9, z0: cz - 0.35, z1: cz + 0.35 }, { x0: cx + 0.9, x1: cx + 1.6, z0: cz - 0.35, z1: cz + 1.25 });
     const hitBox = (w, h, d, x, y, z) => { const m = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d))); m.visible = false; m.position.set(x, y, z); group.add(m); return m; };
     // popcorn machine
-    const ppx = cx - 1.1, ppz = cz, top = 1.04;
-    mg.box(DM.red, 0.5, 0.12, 0.4, ppx, top + 0.06, ppz); mg.box(DM.glassy, 0.48, 0.46, 0.38, ppx, top + 0.35, ppz); mg.box(DM.red, 0.52, 0.12, 0.42, ppx, top + 0.64, ppz);
-    mg.box(DM.corn, 0.44, 0.06, 0.34, ppx, top + 0.15, ppz);
-    for (let i = 0; i < 70; i++) mg.box(DM.corn, 0.028, 0.028, 0.028, ppx + rnd(-0.2, 0.2), top + 0.2 + rnd(0, 0.08), ppz + rnd(-0.15, 0.15), rnd(0, 1.5));
-    for (const sx of [-0.25, 0.25]) for (const sz of [-0.19, 0.19]) mg.box(DM.chrome, 0.025, 0.46, 0.025, ppx + sx, top + 0.35, ppz + sz);
+    const ppx = cx - 1.1, ppz = cz, top = 1.043;
+    fit.put("popcorn", ppx, top, ppz);
     const popSign = own(sign("POPCORN", null, 512, 128, "#c81e2e"));
-    for (const f of [1, -1]) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.5, 0.12)), own(new THREE.MeshBasicMaterial({ map: popSign }))); m.position.set(ppx, top + 0.64, ppz + f * 0.215); m.rotation.y = f > 0 ? 0 : Math.PI; group.add(m); }
+    for (const f of [1, -1]) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.5, 0.12)), own(new THREE.MeshBasicMaterial({ map: popSign }))); m.position.set(ppx, top + 0.645, ppz + f * 0.232); m.rotation.y = f > 0 ? 0 : Math.PI; group.add(m); }
     // service bell
     const bell = new THREE.Group(); bell.position.set(cx - 0.4, top, cz + 0.1);
     const bellBase = new THREE.Mesh(own(new THREE.CylinderGeometry(0.075, 0.08, 0.025, 20)), M.tv); bellBase.position.y = 0.0125;
@@ -891,10 +913,10 @@ async function start() {
     const bellCard = own(canvasTex(256, 96, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = INK; x.textAlign = "center"; x.font = "26px Bungee, sans-serif"; x.fillText("RING FOR", w / 2, 40); x.fillText("SERVICE", w / 2, 78); }));
     const bc = new THREE.Mesh(own(new THREE.PlaneGeometry(0.16, 0.06)), own(new THREE.MeshStandardMaterial({ map: bellCard }))); bc.position.set(cx - 0.4, top + 0.035, cz + 0.27); bc.rotation.x = -Math.PI / 2 + 0.5; group.add(bc);
     const bellHit = hitBox(0.3, 0.25, 0.3, cx - 0.4, top + 0.1, cz + 0.12);
-    const doors = [-halfW + 2.4, halfW - 2.4].map((x) => { mg.box(M.door, 1.1, 2.1, 0.06, x, 1.05, zBack + 0.03); return { x, z: zBack + 0.6 }; });
+    const doors = [-halfW + 2.4, halfW - 2.4].map((x) => { fit.put("door", x, 0, zBack); return { x, z: zBack + 0.6 }; });
     const doorTx = own(sign("STAFF ROOM", null, 512, 128, "#5a1d24"));
-    for (const d of doors) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.22)), own(new THREE.MeshBasicMaterial({ map: doorTx }))); m.position.set(d.x, 2.3, zBack + 0.07); group.add(m); }
-    const deco = decorate(group, mg, own, obstacles, halfW, zBack, zFront, wallEnd);
+    for (const d of doors) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.22)), own(new THREE.MeshBasicMaterial({ map: doorTx }))); m.position.set(d.x, 2.31, zBack + 0.02); group.add(m); }
+    const deco = decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd);
     const shopTx = own(sign("WALL OF PS PLUS", "Rentals and recommendations"));
     const shop = new THREE.Mesh(own(new THREE.PlaneGeometry(2.84, 0.71)), own(new THREE.MeshBasicMaterial({ map: shopTx }))); shop.position.set(0, 2.56, zBack + 0.03); group.add(shop);
     const outTx = own(sign("EXIT", null, 256, 96, "#1d6b3a"));
@@ -917,11 +939,7 @@ async function start() {
     {
       const newest = Object.entries((ADDED && ADDED.d) || {}).filter(([id]) => { const g = BYID.get(id); return g && (g.cat || g.cl) && !leftOut(g); }).sort((a, b) => b[1].localeCompare(a[1]) || (BYID.get(b[0]).m || 0) - (BYID.get(a[0]).m || 0)).slice(0, 14).map(([id]) => BYID.get(id));
       if (kind !== "wall" && newest.length) {
-        const mg2 = new Merger(), n0 = group.children.length;
-        mg2.box(M.cap, 2.3, 0.62, 1.3, fx, 0.31, fz, 0, (_x, y) => (y < 0 ? 0.6 : 1)); mg2.box(M.edge, 2.34, 0.04, 1.34, fx, 0.63, fz);
-        mg2.box(M.shelf, 1.75, 0.36, 0.62, fx, 0.83, fz, 0, (_x, y) => (y < 0 ? 0.72 : 1)); mg2.box(M.edge, 1.79, 0.03, 0.66, fx, 1.02, fz);
-        mg2.box(M.pole, 0.04, 0.75, 0.04, fx - 0.8, 1.4, fz); mg2.box(M.pole, 0.04, 0.75, 0.04, fx + 0.8, 1.4, fz);
-        mg2.build(group); reflect(n0);
+        fit.put("table", fx, 0, fz);
         const newTx = own(sign("NEW IN THE CATALOGUE", null, 1024, 190));
         for (const f of [1, -1]) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(1.8, 0.334)), own(new THREE.MeshBasicMaterial({ map: newTx }))); m.position.set(fx, 1.86, fz + f * 0.025); m.rotation.y = f > 0 ? 0 : Math.PI; group.add(m); }
         // four along the front of each side at the bottom, three on the step above
@@ -940,8 +958,10 @@ async function start() {
         x.fillStyle = INK; x.font = "600 30px Archivo, sans-serif"; l.forEach((t, k) => x.fillText(t, cx0 + cw / 2, 300 + k * 44));
       });
     }));
-    const bf = new THREE.Mesh(own(new THREE.BoxGeometry(0.04, 1.2, 2.14)), M.tv); bf.position.set(halfW - 0.021, 1.36, zFront - 3.0); group.add(bf);
+    fit.put("boardframe", halfW, 1.36, zFront - 3.0, -Math.PI / 2);
     const board = new THREE.Mesh(own(new THREE.PlaneGeometry(2.06, 1.126)), own(new THREE.MeshStandardMaterial({ map: boardTx, color: "#e4e4e4", roughness: 0.8 }))); board.position.set(halfW - 0.042, 1.36, zFront - 3.0); board.rotation.y = -Math.PI / 2; group.add(board);
+    fit.build(group, under, own);
+    if (tickets.length) { const t = own(new THREE.InstancedMesh(own(new THREE.PlaneGeometry(0.105, 0.04)), ticketMat, tickets.length)); tickets.forEach((q, i) => t.setMatrixAt(i, q)); group.add(t); }
     floorShade(group, own, obstacles, halfW, zBack, zFront, panels);
     const { cases, fronts } = stockShelves(group, own, boxes);
     S = { group, dispose, boxes, cases, fronts, obstacles, tvs, faces, PF, COL, GAP, starts, wallSecs, list, halfW, zBack, zFront, lights, doors, counter: { x: cx, z: cz }, street, deco, own, bellHit };
@@ -1079,6 +1099,14 @@ async function start() {
     if (x < -S.halfW + R || x > S.halfW - R || z < S.zBack + R || z > S.zFront - R) return true;
     return S.obstacles.some((o) => x > o.x0 - R && x < o.x1 + R && z > o.z0 - R && z < o.z1 + R);
   }
+  // Never leave anyone standing inside something: step to the nearest clear bit of floor.
+  function unstick() {
+    if (!blockedAt(P.x, P.z)) return;
+    for (let d = 0.1; d < 6; d += 0.1) for (let a = 0; a < 24; a++) {
+      const x = P.x + Math.sin((a / 12) * Math.PI) * d, z = P.z + Math.cos((a / 12) * Math.PI) * d;
+      if (!blockedAt(x, z)) { P.x = x; P.z = z; return; }
+    }
+  }
   function move(dt, speed) {
     let f = 0, r = 0;
     if (keys.has("w") || keys.has("arrowup")) f += 1; if (keys.has("s") || keys.has("arrowdown")) f -= 1;
@@ -1090,6 +1118,7 @@ async function start() {
     const sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
     const dx = (sx * f + rx * r) * speed * dt, dz = (sz * f + rz * r) * speed * dt;
     const ox = P.x, oz = P.z;
+    unstick();
     if (!blockedAt(P.x + dx, P.z)) P.x += dx;
     if (!blockedAt(P.x, P.z + dz)) P.z += dz;
     P.stride = (P.stride || 0) + Math.hypot(P.x - ox, P.z - oz);
