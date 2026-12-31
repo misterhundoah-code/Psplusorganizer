@@ -15,14 +15,14 @@
 <meta property="og:title" content="Walk the aisles | Wall of PS Plus">
 <meta property="og:description" content="Every PS Plus game on the shelves of a 90s video shop you can walk around, with trailers on the TVs.">
 <meta property="og:url" content="https://wallofpsplus.com/store/">
-<meta property="og:image" content="https://wallofpsplus.com/store/og.png">
+<meta property="og:image" content="https://wallofpsplus.com/store/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A video shop aisle lined with PS Plus game boxes under a Walk the aisles title">
+<meta property="og:image:alt" content="A bright video shop with shelves of PS Plus game boxes and a Walk the aisles title">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* VOICE: the Wall of PS Plus as a neighbourhood rental shop you can walk into; after hours, something else.
+/* VOICE: the Wall of PS Plus as a bright neighbourhood rental shop you can walk into.
    IDEA: the whole shop, rows of shelves by genre with TVs hanging from the ceiling, stocked with every game or with your wall.
    PICTURE: the 3D aisle fills the screen; the controls float over it.
    COLOUR and TYPE: the site's blue #1E3A9E and yellow #FFC925 on night navy; Bungee signs, Archivo text.
@@ -34,7 +34,6 @@ html,body{margin:0;height:100%;background:var(--night);color:#fff;font:16px/1.5 
 #stage{position:fixed;inset:0;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
 #stage canvas:active{cursor:grabbing}
-body.night #stage canvas{cursor:crosshair}
 [hidden]{display:none!important}
 .tab{position:fixed;left:12px;top:12px;z-index:3;background:var(--blue);border-bottom:5px solid var(--yellow);padding:10px 12px 10px;width:min(430px,calc(100vw - 24px));box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .tabtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -60,10 +59,6 @@ body.tabmin .tab>:not(.tabtop){display:none!important}body.tabmin .tab{width:aut
 #knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:var(--yellow);opacity:.9}
 #stickhint{position:fixed;left:16px;bottom:16px;z-index:2;width:92px;height:92px;border-radius:50%;border:3px dashed rgba(255,201,37,.6);display:none;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;pointer-events:none}
 @media (pointer:coarse){#stickhint{display:flex}}
-#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:2;pointer-events:none;display:none}
-#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px #000}
-#cross::before{left:10px;top:0;width:2px;height:22px}#cross::after{top:10px;left:0;height:2px;width:22px}
-body.night #cross{display:block}
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(13,18,48,.86);border:2px solid var(--yellow);padding:10px 16px;font-size:15px;text-align:center;max-width:calc(100vw - 32px);transition:opacity .5s;pointer-events:none}
 #hint.gone{opacity:0}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -83,20 +78,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
   background:#f4f6fb;color:var(--ink);border-top:6px solid var(--yellow);padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100vw - 24px)}
 #tvbar p{margin:0;font-size:14.5px;line-height:1.3;text-align:center}#tvbar b{display:block;font-size:16px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 20px Bungee,sans-serif;color:var(--yellow)}
-/* after hours */
-body.night .tab{background:#2a0b10;border-bottom-color:var(--red)}
-body.night .stock,body.night #stocknote,body.night .aisle,body.night .aislemeta{display:none}
-#hud{position:fixed;right:12px;top:12px;z-index:3;background:rgba(20,4,8,.88);border:2px solid var(--red);padding:8px 12px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:14px;align-items:center;min-width:190px}
-#hud b{font:400 18px Bungee,sans-serif;color:#fff;text-align:right}
-#hhp{grid-column:1/-1;height:12px;background:#3a0a12;border:1px solid #ff5d6c;position:relative;margin:4px 0 2px}
-#hhp::after{content:"";position:absolute;inset:0;width:calc(var(--hp,1)*100%);background:linear-gradient(90deg,#ff3b4e,#ffc925);transition:width .2s}
-#fx{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:3;font:400 15px Bungee,sans-serif;color:var(--yellow);text-shadow:0 2px 0 #000;white-space:pre;pointer-events:none}
-#hud button{grid-column:1/-1;margin-top:6px;font:inherit;font-weight:800;font-size:13.5px;padding:6px 10px;min-height:36px;border:2px solid #fff;background:transparent;color:#fff;border-radius:3px;cursor:pointer}
-#throwbtn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;font:400 18px Bungee,sans-serif;padding:12px 22px;min-height:56px;background:var(--red);color:#fff;border:3px solid #fff;border-radius:4px;cursor:pointer;touch-action:manipulation}
-#say{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font:400 clamp(20px,4vw,34px)/1.2 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 20px rgba(255,40,40,.6);text-align:center;max-width:min(680px,calc(100vw - 40px));pointer-events:none}
-#ouch{position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 140px 40px rgba(220,0,20,.75);opacity:0}
-#ouch.on{animation:ouch .6s ease-out}
-@keyframes ouch{from{opacity:1}to{opacity:0}}
+#say{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font:400 clamp(20px,4vw,34px)/1.2 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 20px rgba(13,18,48,.7);text-align:center;max-width:min(680px,calc(100vw - 40px));pointer-events:none}
 .over{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(10,0,4,.7);padding:20px}
 .over div{background:#f4f6fb;color:var(--ink);border-top:6px solid var(--red);padding:18px 20px;max-width:420px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .over h2{margin:0 0 6px;font:400 24px Bungee,sans-serif;color:var(--red)}
@@ -107,31 +89,12 @@ body.night .stock,body.night #stocknote,body.night .aisle,body.night .aislemeta{
 #welcome ul{margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.45}#welcome li{margin:0 0 6px}
 #help{font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:auto;align-self:center;min-height:30px}
 
-#arcade{position:fixed;inset:0;z-index:20;background:#05061a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}
-#arcade[hidden]{display:none!important}
-.arctop{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100vw - 16px,calc((100dvh - 120px)*4/3))}
-#arctitle{font:400 18px Bungee,sans-serif;color:var(--yellow)}
-#arcclose{font:inherit;font-weight:800;font-size:14px;color:#fff;background:transparent;border:2px solid #fff;border-radius:3px;padding:6px 12px;min-height:40px;cursor:pointer}
-#arcv{width:min(100vw - 16px,calc((100dvh - 120px)*4/3));aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #1f2e7a;box-shadow:0 0 40px rgba(79,216,255,.25);background:#000}
-#archint{margin:0;max-width:min(100vw - 16px,560px);color:#c9cff0;font-size:13.5px;text-align:center;line-height:1.4}
-.mgover div{border-top-color:var(--yellow)}.mgover h2{color:var(--blue)}
-#mg{position:fixed;right:12px;top:12px;z-index:3;width:min(340px,calc(100vw - 24px));background:#f4f6fb;color:var(--ink);border-top:6px solid var(--yellow);padding:10px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.mgtop{display:flex;justify-content:space-between;align-items:center;gap:10px}#mgtitle{font:400 16px/1.1 Bungee,sans-serif;color:var(--blue)}
-#mgstop,.mgacts button{font:inherit;font-weight:800;font-size:13.5px;padding:5px 10px;min-height:34px;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:3px;cursor:pointer}
-#mgtext{margin:6px 0 8px;font-size:15px;line-height:1.4}#mgtext q{font-style:italic}#mgtext small{display:block;margin-top:6px;color:#4a5170;font-size:13.5px}
-#mgstats{display:flex;gap:16px;font-size:13.5px;align-items:baseline;flex-wrap:wrap}#mgstats b{font:400 17px Bungee,sans-serif;margin-left:4px}
-.mgacts{display:flex;gap:8px;margin-top:8px}.mgacts:empty{display:none}
-#mgpow{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:220px;height:16px;border:2px solid #fff;background:rgba(0,0,0,.45);z-index:3;pointer-events:none}#mgpow i{display:block;height:100%;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#ffc925,#ff3b4e)}
-body.mg .stock,body.mg #stocknote,body.mg .aislemeta{display:none}
-body.mgpop #cross{display:block}
 @media (max-width:600px){
   .tab{padding:8px 10px}.tab h1{font-size:16px}#stocknote,.aislemeta span:last-child{display:none}
   #card{left:8px;right:8px;width:auto;bottom:8px}
-  body.night #throwbtn{left:auto;right:14px;transform:none;bottom:24px}
-  #hint{bottom:120px}#hud{top:auto;bottom:118px;right:8px}
-  #mg{top:auto;bottom:8px;left:8px;right:8px;width:auto;padding:8px 12px 10px}body.held #mg{display:none}#mgpow{bottom:auto;top:236px}
+  #hint{bottom:120px}
 }
-@media (prefers-reduced-motion:reduce){#hint{transition:none}#ouch.on{animation:none;opacity:.6}}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 </head>
 <body>
@@ -161,13 +124,12 @@ body.mgpop #cross{display:block}
     <li>Games are shelved by genre, with the sign above each aisle telling you what's in it. Within each section they run from A to Z, and the yellow letter flags show where each letter starts.</li>
     <li>If you know what you're after, the section list in the menu will take you straight to that aisle.</li>
     <li id="wpick">Click any box to pick it up. From there you can turn it over to read the back, watch the trailer on the TV, or find the game on the wall.</li>
-    <li>You start behind the counter. Ring the bell to serve a customer, or try the popcorn machine. There's an arcade machine somewhere in the shop too, and a big red button we'd rather you didn't press.</li>
+    <li>The table by the door has the newest arrivals, and the walls have game trials, this month's games and the top rated.</li>
   </ul>
   <button type="button" id="welcomego">Start browsing</button></div></div>
 <div id="hint"></div>
 <div id="stick" hidden><span id="knob"></span></div>
 <div id="stickhint" aria-hidden="true">Walk</div>
-<div id="cross" aria-hidden="true"></div>
 <section id="card" hidden aria-live="polite">
   <h2 id="ctitle"></h2>
   <p id="cmeta"></p>
@@ -186,20 +148,8 @@ body.mgpop #cross{display:block}
   <button type="button" id="tvnext">Next video</button>
   <button type="button" id="tvleave" class="plain">Step back</button>
 </div>
-<div id="hud" hidden><span>Score</span><b id="hscore">0</b><span>Floored</span><b id="hfloored">0</b><span>Time</span><b id="htime">0:00</b><div id="hhp" role="img" aria-label="Health"></div><button type="button" id="lightson">Lights back on</button></div>
-<div id="fx" aria-live="polite"></div>
 <div id="say" hidden></div>
-<section id="mg" hidden aria-live="polite"><div class="mgtop"><b id="mgtitle"></b><button type="button" id="mgstop">Stop</button></div><p id="mgtext"></p><div id="mgstats"></div><div class="mgacts" id="mgacts"></div></section>
-<div id="mgpow" hidden aria-hidden="true"><i></i></div>
-<section id="arcade" hidden aria-label="Arcade game"><div class="arctop"><b id="arctitle"></b><button type="button" id="arcclose">Back to the shop</button></div>
-  <canvas id="arcv" width="320" height="240"></canvas><p id="archint"></p></section>
-<div class="over mgover" id="mgover" hidden><div role="dialog" aria-labelledby="mgovertitle"><h2 id="mgovertitle"></h2><p id="mgovertext"></p>
-  <button type="button" id="mgagain">Play again</button> <button type="button" id="mgdone" class="plain">Done</button></div></div>
-<div id="ouch"></div>
-<button type="button" id="throwbtn" hidden>Throw</button>
-<div class="over" id="over" hidden><div role="dialog" aria-labelledby="overtitle"><h2 id="overtitle">The shop's overrun</h2><p id="overtext"></p>
-  <button type="button" id="again">Try again</button> <button type="button" id="lightson2" class="plain">Lights back on</button></div></div>
-<script>{const t=matchMedia("(pointer:coarse)").matches;document.getElementById("hint").textContent=t?"You're behind the counter. Ring the bell to serve a customer, tap the popcorn machine to feed a clerk, or walk out with the stick and tap any box.":"You're behind the counter. Ring the bell to serve a customer, click the popcorn machine to feed a clerk, or walk out with WASD and click any box.";document.getElementById("controls").textContent=t?"":"WASD to walk, drag to look";}
+<script>{const t=matchMedia("(pointer:coarse)").matches;document.getElementById("hint").textContent=t?"Walk with the stick in the corner, drag to look around, and tap any box to pick it up.":"Walk with WASD, drag to look around, and click any box to pick it up.";document.getElementById("controls").textContent=t?"":"WASD to walk, drag to look";}
 {const w=document.getElementById("welcome"),t=matchMedia("(pointer:coarse)").matches;
 if(t){document.getElementById("wmove").textContent="Walk around with the stick in the bottom corner, and drag anywhere else to look around.";document.getElementById("wpick").textContent=document.getElementById("wpick").textContent.replace("Click","Tap");}
 const open=()=>{w.hidden=false;document.getElementById("welcomego").focus();},close=()=>{w.hidden=true;try{localStorage.setItem("psplus-shop-welcomed","1")}catch(e){}};
@@ -207,8 +157,7 @@ document.getElementById("welcomego").addEventListener("click",close);
 w.addEventListener("click",e=>{if(e.target===w)close();});
 addEventListener("keydown",e=>{if(!w.hidden){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();close();}e.stopPropagation();}},true);
 document.getElementById("help").addEventListener("click",open);
-let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}if(!seen)open();}
-new MutationObserver(()=>{const n=document.body.classList.contains("night");document.getElementById("throwbtn").hidden=!n||!matchMedia("(pointer:coarse)").matches;}).observe(document.body,{attributes:true,attributeFilter:["class"]});</script>
-<script type="module" src="store.js"></script>
+let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}if(!seen)open();}</script>
+<script type="module" src="store.js?v=2"></script>
 </body>
 </html>
