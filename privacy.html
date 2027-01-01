@@ -16,7 +16,7 @@
 <header>
   <a href="./">Back to the rental wall</a>
   <h1>Privacy Policy</h1>
-  <p class="meta">Effective 31 December 2026 (updated to explain how YouTube trailers play)</p>
+  <p class="meta">Effective 1 January 2027 (updated to list what the 3D shop saves in your browser)</p>
 </header>
 <div class="wrap">
 
@@ -33,7 +33,7 @@
 
   <h2>Using the site without an account</h2>
   <p>Everything you do on the site (your marks, ratings, notes, play log, games you add, filters and theme) is saved in your own browser's local storage. It isn't sent to us. Local storage is a feature of your browser that lets a page keep information on your device. Only this site can read what it saves there, and you can erase it at any time by clearing your browser's site data.</p>
-  <p>The site keeps these items in your browser:</p>
+  <p id="saved">The site keeps these items in your browser:</p>
   <table>
     <tr><th>Item</th><th>What it holds</th></tr>
     <tr><td><code>psplus-marks</code>, <code>psplus-rate</code>, <code>psplus-lib</code>, <code>psplus-notes</code>, <code>psplus-dates</code>, <code>psplus-custom</code></td><td>Your marks, star ratings, library tags, notes, play-log dates and the games you've added</td></tr>
@@ -46,6 +46,8 @@
     <tr><td><code>psplus-yt-login</code></td><td>Only if you choose "Use my YouTube login" on a trailer: that choice, so the next trailer plays the same way. Switching back removes it.</td></tr>
     <tr><td><code>psplus-tally</code></td><td>Today's date and which of the site's anonymous step counts (see below) this browser has already added to today, so each is counted at most once a day. It's replaced the next day.</td></tr>
     <tr><td><code>psplus-acct</code></td><td>Only while you're signed in: your account id, login token, encryption key and sync status, so you stay signed in. Signing out removes it.</td></tr>
+    <tr><td><code>psplus-shop-sound</code>, <code>psplus-shop-music</code>, <code>psplus-shop-quality</code>, <code>psplus-shop-hide</code>, <code>psplus-shop-tabmin</code>, <code>psplus-shop-welcomed</code></td><td>Your choices in the 3D shop: sound, music, graphics, which games to leave out and whether the menu is open. Also whether you've seen its welcome box.</td></tr>
+    <tr><td><code>psplus-store</code>, <code>psplus-shelf</code>, <code>psplus-moved</code> (kept only until you close the tab)</td><td>What the wall was showing when you went into the 3D shop, the game you carried in or out, and which games you marked there, so each page can pick up where the other left off. Also which This month tab you had open, and a brief flag if your data has just come over from the site's old address.</td></tr>
   </table>
 
     <p>The site moved from <code>misterhundoah-code.github.io/Psplusorganizer</code> to <code>wallofpsplus.com</code>. Browsers keep saved data separately for each address, so when you open the old address, the page packs your saved records (not your sign-in) into the part of the link after the <code>#</code>, which browsers don't send to any server, and opens the new address, which saves them in your browser there. Nothing is sent to us or stored anywhere else along the way.</p>

@@ -3551,13 +3551,13 @@ $("shownotice").addEventListener("click",showNotice);
 /* A privacy policy update: returning visitors see this once, until they close it or open the policy. Raise
    POLICY_ID with each change to the policy. It runs before whatsNew, which sets psplus-news on a first visit. */
 function policyBanner(){
-  const POLICY_ID="2026-12-31",KEY="psplus-policy";
+  const POLICY_ID="2027-01-01",KEY="psplus-policy";
   let last=null,before=false;try{last=localStorage.getItem(KEY);before=!!localStorage.getItem("psplus-news");}catch(e){return null;}
   if(last===POLICY_ID)return null;
   const done=()=>{try{localStorage.setItem(KEY,POLICY_ID);}catch(e){}};
   if(!before&&!seen("psplus-notice")&&!Object.keys(MARKS).length){done();return null;}
   const b=document.createElement("div");b.className="moved news";b.setAttribute("role","region");b.setAttribute("aria-label","Privacy policy update");
-  b.innerHTML=`<div class="newsbody"><p><b>We've updated our Privacy Policy.</b> It now explains how YouTube trailers play, including a new option to use your YouTube login, which sets YouTube's own cookies. <a href="/privacy#trailers">Read the update</a></p></div><button type="button" class="newsx" aria-label="Close">✕</button>`;
+  b.innerHTML=`<div class="newsbody"><p><b>We've updated our Privacy Policy.</b> It now lists what the 3D shop saves in your browser, and explains how YouTube trailers play, including the option to use your YouTube login, which sets YouTube's own cookies. <a href="/privacy#saved">Read the update</a></p></div><button type="button" class="newsx" aria-label="Close">✕</button>`;
   b.querySelector(".newsx").addEventListener("click",()=>{done();b.remove();});
   b.querySelector("a").addEventListener("click",done);
   return b;
