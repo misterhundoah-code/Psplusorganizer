@@ -1628,22 +1628,29 @@ async function start() {
   const perf = { t: 0, n: 0 };
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   function draw() { if (glow && Q.glow) glow.render(); else renderer.render(scene, camera); }
-  // First a few frames behind the picture, so the walk starts with everything ready (and so a device that can't keep up
-  // gets a plain fade to the inside instead of a slide show).
+  // First some frames behind the picture, seen from along the way in, so the phone has unpacked everything the walk passes before it
+  // starts. Those frames stutter on any phone, so they don't count: it goes on until three in a row are smooth, or for 3 seconds.
+  // Only a device whose best frames are still very slow gets a plain fade to the inside instead.
   const withGame = !!CARRIED && carryIn(CARRIED), timed = (ms) => new Promise((ok) => setTimeout(ok, ms));
   if (CARRIED && !withGame) { document.documentElement.classList.remove("withgame"); addEventListener("shop:in", () => say("That one isn't on the shelves just now", 3200), { once: true }); }
   if (!withGame && !CALM) { setWalk(0); walk.on = true; } lit(0.8);
   await Promise.race([Promise.all([frontMats().ready, ...(withGame ? [] : [sheetsIn(6)])]), timed(4000)]); lit(0.93);
-  let pace = 0; for (let i = 0; i < 4; i++) { const t0 = performance.now(); drawStatic(); draw(); await new Promise((ok) => requestAnimationFrame(ok)); if (i > 1) pace = Math.max(pace, performance.now() - t0); }
-  lit(1); if (walk.on && pace > 120 && !location.hash.includes("walk")) { walk.on = false; setWalk(1); walk.path = null; S.door.to = 0; }
-  last = walk.last = performance.now(); if (walk.on) { document.body.classList.add("arriving"); walk.last += 320; }   // set off once the picture has gone, or you see both at once
+  const settled = () => { const q = renderer.backend && renderer.backend.device && renderer.backend.device.queue; return q && q.onSubmittedWorkDone ? Promise.race([q.onSubmittedWorkDone(), timed(1500)]) : null; };
+  const look = async () => { const t0 = performance.now(); drawStatic(); draw(); await settled(); await new Promise((ok) => requestAnimationFrame(ok)); return performance.now() - t0; };
+  if (walk.on) for (const k of [1, 0.75, 0.5, 0.25]) { walk.path.getPointAt(k, camera.position); camera.rotation.set(P.pitch * k, P.yaw * k, 0, "YXZ"); camera.updateMatrixWorld(); await look(); }
+  if (walk.on) setWalk(0); camera.updateMatrixWorld();
+  let pace = 1e9; for (let n = 0, good = 0, t0 = performance.now(); n < 3 || (walk.on && good < 3 && performance.now() - t0 < 3000); n++) { const ms = await look(); if (n) pace = Math.min(pace, ms); good = ms < 70 ? good + 1 : 0; }
+  lit(1); if (walk.on && pace > 250 && !location.hash.includes("walk")) { walk.on = false; setWalk(1); walk.path = null; S.door.to = 0; }
+  if (window.__store) window.__store.pace = pace;
+  last = walk.last = performance.now(); if (walk.on) { document.body.classList.add("arriving"); walk.t = -0.11; }   // set off once the picture has gone, or you see both at once
   $("entry").classList.add("gone"); setTimeout(() => { if (!leaving) $("entry").hidden = true; }, 400);
   if (!walk.on) arrived();
   renderer.setAnimationLoop(tick);
   if (window.__store) window.__store.film = (now) => { renderer.setAnimationLoop(null); last = walk.last = now; return tick; };   // for making videos, a frame at a time
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
-    if (walk.on && !walk.hold) { setWalk(Math.min(1, walk.t + (now - walk.last) / 2900)); walk.last = now; if (walk.t >= 1) endWalk(); }
+    if (walk.on && !walk.hold) { setWalk(Math.min(1, walk.t + Math.max(0, Math.min(100, now - walk.last)) / 2900)); walk.last = now;   // a pause holds you where you are, it never skips ahead
+      if (walk.t >= 1) endWalk(); }
     tickDoor(dt); for (const m of S.shine) m.visible = camera.position.z < S.zFront;
     if (!P.watch && !P.held && !walk.on && !leaving) move(dt, 2.6);
     const k = CALM ? 1 : Math.min(1, dt * (P.watch ? 4 : 14));

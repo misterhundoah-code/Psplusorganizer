@@ -3343,7 +3343,7 @@ const pinShop=o=>{try{sessionStorage.setItem("psplus-store",JSON.stringify(o));}
 const inView=r=>r.width>0&&r.bottom>20&&r.top<innerHeight-20&&r.right>0&&r.left<innerWidth;
 /* Fetch the picture and the shop's biggest files as soon as someone looks like going in. */
 function warmShop(){if(warmShop.done)return;warmShop.done=1;for(const u of [SHOPPIC(),WAYFAR])new Image().src=u;
-  for(const u of ["store/store.js?v=6","store/street/kit.glb?v=1"]){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.append(l);}}
+  for(const u of ["store/store.js?v=7","store/street/kit.glb?v=1"]){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.append(l);}}
 const SHOPWAYS='a[href="/store/"],a[href="store/"],a[data-shop],#walkaisles';
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(SHOPWAYS))warmShop();},{passive:true});
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||!e.target.closest||!e.target.closest(SHOPWAYS))return;clearTimeout(warmShop.t);warmShop.t=setTimeout(warmShop,140);},{passive:true});
