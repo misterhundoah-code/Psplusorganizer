@@ -974,7 +974,7 @@ else document.getElementById("waypic").src="/store/street/entry"+(matchMedia("(m
 <div class="wrap">
   <header class="hero">
    <h1 class="vh">Wall of PS Plus</h1>
-   <a class="shopfront" id="herodoor" href="store/"><picture><source media="(max-width:560px)" srcset="store/street/head-m.webp?v=1" width="2048" height="621"><img src="store/street/head-s.webp?v=1" srcset="store/street/head-s.webp?v=1 2214w, store/street/head.webp?v=1 4428w" sizes="max(1498px,min(136vw,2853px))" width="2214" height="310" alt="The Wall of PS Plus shop at night, its sign lit, with shelves of games through the windows" fetchpriority="high" decoding="async"></picture><span class="go">Walk the shop</span></a>
+   <a class="shopfront" id="herodoor" href="store/"><picture><source media="(max-width:560px)" srcset="store/street/head-m.webp?v=2" width="2048" height="621"><img src="store/street/head-s.webp?v=2" srcset="store/street/head-s.webp?v=2 2214w, store/street/head.webp?v=2 4428w" sizes="max(1498px,min(136vw,2853px))" width="2214" height="310" alt="The Wall of PS Plus shop at night, its sign lit, with shelves of games through the windows" fetchpriority="high" decoding="async"></picture><span class="go">Walk the shop</span></a>
    <div class="sign">
     <div class="toprow">
       <button type="button" class="madebtn" id="madebtn" aria-haspopup="dialog">AI disclosure</button>
@@ -3333,17 +3333,17 @@ document.querySelector(".layoutsw").addEventListener("click",e=>{const b=e.targe
    across either way. They pass each other one note, in this tab only (sessionStorage psplus-store): the games showing here, the
    game being carried, and on the way back the game to open and what was marked in there. */
 const WAY=$("way"),WAYPIC=$("waypic");
-const SHOPPIC=()=>"store/street/entry"+(matchMedia("(max-aspect-ratio:3/4)").matches?"-tall":"")+".webp?v=1";
+const SHOPPIC=()=>"store/street/entry"+(matchMedia("(max-aspect-ratio:3/4)").matches?"-tall":"")+".webp?v=2";
 // what the header's picture covers, in camera units from the middle of the big one: left, right, bottom, top (HEAD and PHONE in
 // tools/store/entry.py). Anything else you tap turns into just the door.
-const WAYFAR="store/street/head-far.webp?v=1",FAR=[-1.64,5.28,-.82,.82];
+const WAYFAR="store/street/head-far.webp?v=2",FAR=[-1.64,5.28,-.82,.82];
 const CROPS=()=>matchMedia("(max-width:560px)").matches?[-.56,2.64,-.37,.6]:[-1.64,5.28,-.37,.6],DOOR=[-.115,.115,-.28,.125];
 const shopNote=()=>{try{const j=JSON.parse(sessionStorage.getItem("psplus-store")||"null");return j&&typeof j==="object"?j:{};}catch(e){return {};}};
 const pinShop=o=>{try{sessionStorage.setItem("psplus-store",JSON.stringify(o));}catch(e){}};
 const inView=r=>r.width>0&&r.bottom>20&&r.top<innerHeight-20&&r.right>0&&r.left<innerWidth;
 /* Fetch the picture and the shop's biggest files as soon as someone looks like going in. */
 function warmShop(){if(warmShop.done)return;warmShop.done=1;for(const u of [SHOPPIC(),WAYFAR])new Image().src=u;
-  for(const u of ["store/store.js?v=7","store/street/kit.glb?v=1"]){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.append(l);}}
+  for(const u of ["store/store.js?v=8","store/street/kit.glb?v=2"]){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.append(l);}}
 const SHOPWAYS='a[href="/store/"],a[href="store/"],a[data-shop],#walkaisles';
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(SHOPWAYS))warmShop();},{passive:true});
 document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||!e.target.closest||!e.target.closest(SHOPWAYS))return;clearTimeout(warmShop.t);warmShop.t=setTimeout(warmShop,140);},{passive:true});

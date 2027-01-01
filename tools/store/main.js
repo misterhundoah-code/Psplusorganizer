@@ -256,7 +256,7 @@ function shelve(games, keepOrder) {
 }
 
 async function start() {
-  const kitFile = fetch("street/kit.glb?v=1").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("the fittings didn't load")))); kitFile.catch(() => {});   // the biggest file, so it sets off first
+  const kitFile = fetch("street/kit.glb?v=2").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("the fittings didn't load")))); kitFile.catch(() => {});   // the biggest file, so it sets off first
   const [raw, boxList, artList, VIDS, THUMBS, ADDED, CATL, TRIALS] = await Promise.all([get("../data/games.json"), get("../data/box.json").catch(() => []),
     get("../data/art.json").catch(() => []), get("../data/videos.json").catch(() => ({})), get("thumbs.json").catch(() => null),
     get("../data/added.json").catch(() => ({})), get("../data/catalogue.json").catch(() => ({})), get("../data/trials.json").catch(() => null)]);
@@ -1034,27 +1034,28 @@ async function start() {
         tvs.push({ scr, x, z, f });
       }
     }
-    // the counter by the door, with the till, a popcorn machine and a service bell
-    const cx = halfW - 2.0, cz = zFront - 3.2;
-    fit.put("counter", cx, 0, cz);
+    // the counter, with the till, a popcorn machine and a service bell. Its long front faces the door you come in by; the staff side,
+    // with the screen, is behind it by the membership board. The pieces were laid out with the front to -z, so "on" turns a spot round.
+    const cx = halfW - 2.0, cz = zFront - 2.75, turn = Math.PI / 2, on = (m, x, y, z, ry = 0) => { m.position.set(cx + z, y, cz - x); m.rotation.y = turn + ry; group.add(m); return m; };
+    fit.put("counter", cx, 0, cz, turn);
     const nameTx = own(sign("WALL OF PS PLUS", null, 1024, 200)), nm = new THREE.Mesh(own(new THREE.PlaneGeometry(1.9, 0.37)), own(new THREE.MeshStandardMaterial({ map: nameTx, roughness: 0.4 })));
-    nm.position.set(cx - 0.4, 0.55, cz - 0.352); nm.rotation.y = Math.PI; group.add(nm);
-    obstacles.push({ x0: cx - 1.7, x1: cx + 0.9, z0: cz - 0.35, z1: cz + 0.35 }, { x0: cx + 0.9, x1: cx + 1.6, z0: cz - 0.35, z1: cz + 1.25 });
+    on(nm, -0.05, 0.55, -0.352, Math.PI);
+    obstacles.push({ x0: cx - 0.35, x1: cx + 0.35, z0: cz - 1.6, z1: cz + 1.7 }, { x0: cx + 0.35, x1: cx + 1.25, z0: cz - 1.6, z1: cz - 0.9 });
     const hitBox = (w, h, d, x, y, z) => { const m = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d))); m.visible = false; m.position.set(x, y, z); group.add(m); return m; };
     // popcorn machine
-    const ppx = cx - 1.1, ppz = cz, top = 1.043;
-    fit.put("popcorn", ppx, top, ppz);
+    const top = 1.043, pop = -1.1;
+    fit.put("popcorn", cx, top, cz - pop, turn);
     const popSign = own(sign("POPCORN", null, 512, 128, "#c81e2e"));
-    for (const f of [1, -1]) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.5, 0.12)), own(new THREE.MeshBasicMaterial({ map: popSign }))); m.position.set(ppx, top + 0.645, ppz + f * 0.232); m.rotation.y = f > 0 ? 0 : Math.PI; group.add(m); }
-    // service bell
-    const bell = new THREE.Group(); bell.position.set(cx - 0.4, top, cz + 0.1);
+    for (const f of [1, -1]) on(new THREE.Mesh(own(new THREE.PlaneGeometry(0.5, 0.12)), own(new THREE.MeshBasicMaterial({ map: popSign }))), pop, top + 0.645, f * 0.232, f > 0 ? 0 : Math.PI);
+    // service bell, within reach of whoever is waiting, with its card turned to them
+    const bell = new THREE.Group(), bellX = -0.4;
     const bellBase = new THREE.Mesh(own(new THREE.CylinderGeometry(0.075, 0.08, 0.025, 20)), M.tv); bellBase.position.y = 0.0125;
     const dome = new THREE.Mesh(own(new THREE.SphereGeometry(0.06, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)), DM.bell); dome.position.y = 0.025;
     const knob = new THREE.Mesh(own(new THREE.CylinderGeometry(0.008, 0.008, 0.025, 8)), DM.chrome); knob.position.y = 0.095;
-    bell.add(bellBase, dome, knob); group.add(bell);
+    bell.add(bellBase, dome, knob); on(bell, bellX, top, -0.1);
     const bellCard = own(canvasTex(256, 96, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = INK; x.textAlign = "center"; x.font = "26px Bungee, sans-serif"; x.fillText("RING FOR", w / 2, 40); x.fillText("SERVICE", w / 2, 78); }));
-    const bc = new THREE.Mesh(own(new THREE.PlaneGeometry(0.16, 0.06)), own(new THREE.MeshStandardMaterial({ map: bellCard }))); bc.position.set(cx - 0.4, top + 0.035, cz + 0.27); bc.rotation.x = -Math.PI / 2 + 0.5; group.add(bc);
-    const bellHit = hitBox(0.3, 0.25, 0.3, cx - 0.4, top + 0.1, cz + 0.12);
+    const bc = new THREE.Mesh(own(new THREE.PlaneGeometry(0.16, 0.06)), own(new THREE.MeshStandardMaterial({ map: bellCard }))); bc.rotation.order = "YXZ"; bc.rotation.x = -Math.PI / 2 + 0.5; on(bc, bellX, top + 0.035, -0.27, Math.PI);
+    const bellHit = hitBox(0.3, 0.25, 0.3, cx - 0.12, top + 0.1, cz - bellX);
     const doors = [-halfW + 2.4, halfW - 2.4].map((x) => { fit.put("door", x, 0, zBack); return { x, z: zBack + 0.6 }; });
     const doorTx = own(sign("STAFF ROOM", null, 512, 128, "#5a1d24"));
     for (const d of doors) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.22)), own(new THREE.MeshBasicMaterial({ map: doorTx }))); m.position.set(d.x, 2.31, zBack + 0.02); group.add(m); }
@@ -1073,7 +1074,7 @@ async function start() {
     reflect(before);
     // three small coloured lights for the richer settings: warm over the counter, pink and blue off the neon
     const lights = [];
-    for (const [x, y, z, c, i] of [[cx, 2.3, cz + 0.2, "#ffd9a0", 5], [-halfW + 1.2, 2.2, zBack + 5, "#ff6fe0", 3.5], [halfW - 1.2, 2.2, zBack + 5, "#5fdcff", 3.5]]) { const p = new THREE.PointLight(c, i, 6, 1.6); p.position.set(x, y, z); group.add(p); lights.push(p); }
+    for (const [x, y, z, c, i] of [[cx - 0.2, 2.3, cz, "#ffd9a0", 5], [-halfW + 1.2, 2.2, zBack + 5, "#ff6fe0", 3.5], [halfW - 1.2, 2.2, zBack + 5, "#5fdcff", 3.5]]) { const p = new THREE.PointLight(c, i, 6, 1.6); p.position.set(x, y, z); group.add(p); lights.push(p); }
     lights.forEach((p, i) => (p.visible = i < Q.lights));
     scene.add(group);
 

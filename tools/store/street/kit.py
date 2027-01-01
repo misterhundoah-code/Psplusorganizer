@@ -157,15 +157,17 @@ R=[.16,.30,.08,.08,.05,.16]
 m=Model("counter"); slab(m,"dark",L(-.06),0,.10,[.1,.24,.03,.03,.1,.1]); slab(m,"red",L(0),.10,.955,R)
 for y in(.20,.86): slab(m,"steel",L(.006),y-.012,y+.012,[q+.006 for q in R],.003)
 slab(m,"yellow",L(.03),.955,.985,[q+.03 for q in R],.006); slab(m,"cream",L(.05),.985,1.043,[q+.05 for q in R],.018)
-# the till: a beige computer from about 1995, a receipt printer, a scanner and a stack of tapes, on the side arm
-m.box("beige",.34,.085,.34,1.25,1.086,.72,.012,3); m.box("dark",.16,.012,.004,1.25,1.095,.549,0); m.box("beige",.10,.03,.12,1.25,1.142,.73,.01)
-m.box("beige",.335,.29,.13,1.25,1.305,.640,.022,3); m.box("beige",.25,.22,.20,1.25,1.305,.80,.05,3); m.box("screen",.255,.20,.006,1.25,1.315,.5745,.02,3)
-m.box("beige",.36,.022,.15,1.25,1.054,.44,.007)
+# the till: a beige computer from about 1995, a receipt printer and a scanner, on the long arm and facing the staff (+z), who stand in
+# the crook of the L. Customers see its back. A stack of tapes on the side arm.
+T=.50; tz=lambda z:.695-z   # these were drawn facing -z; tz turns them round
+m.box("beige",.34,.085,.34,T,1.086,tz(.72),.012,3); m.box("dark",.16,.012,.004,T,1.095,tz(.549),0); m.box("beige",.10,.03,.12,T,1.142,tz(.73),.01)
+m.box("beige",.335,.29,.13,T,1.305,tz(.640),.022,3); m.box("beige",.25,.22,.20,T,1.305,tz(.80),.05,3); m.box("screen",.255,.20,.006,T,1.315,tz(.5745),.02,3)
+m.box("beige",.36,.022,.15,T,1.054,tz(.44),.007)
 for r in range(4):
-    for k in range(12): m.box("cream",.0225,.010,.022,1.25-.148+k*.0262,1.069,.395+r*.028,.003,1)
-m.box("beige",.15,.13,.19,1.27,1.108,.08,.018,3); m.box("white",.075,.09,.002,1.27,1.21,.09,0,rx=-.25)
-m.box("black",.055,.10,.045,.98,1.093,.15,.014); m.box("black",.06,.045,.11,.98,1.155,.12,.018)
-for i,cn in enumerate(["blue","white","dark","blue","yellow"]): m.box(cn,.30,.028,.20,.72+rnd.uniform(-.012,.012),1.058+i*.029,-.12+rnd.uniform(-.012,.012),.004,1,ry=rnd.uniform(-.1,.1))
+    for k in range(12): m.box("cream",.0225,.010,.022,T-.148+k*.0262,1.069,tz(.395+r*.028),.003,1)
+m.box("beige",.15,.13,.19,T+.36,1.108,.05,.018,3); m.box("white",.075,.09,.002,T+.36,1.21,.04,0,rx=.25)
+m.box("black",.055,.10,.045,T-.30,1.093,.05,.014); m.box("black",.06,.045,.11,T-.30,1.155,.08,.018)
+for i,cn in enumerate(["blue","white","dark","blue","yellow"]): m.box(cn,.30,.028,.20,1.25+rnd.uniform(-.012,.012),1.058+i*.029,.72+rnd.uniform(-.012,.012),.004,1,ry=rnd.uniform(-.1,.1))
 m.done(cut=.25)
 # ---- popcorn machine, front to -z and back to +z alike. Origin on the counter top
 m=Model("popcorn"); m.box("red",.54,.11,.44,0,.065,0,.02,3); m.box("yellow",.546,.012,.446,0,.112,0,.004)
