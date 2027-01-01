@@ -208,6 +208,6 @@ addEventListener("keydown",e=>{if(!w.hidden){if(e.key==="Escape"||e.key==="Enter
 document.getElementById("help").addEventListener("click",open);
 let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}
 addEventListener("shop:in",()=>{if(!seen&&!document.documentElement.classList.contains("withgame"))open();},{once:true});}</script>
-<script type="module" src="store.js?v=5" onerror="document.documentElement.classList.add('broken');document.getElementById('loading').innerHTML='The shop didn\'t load. Check your connection and try again, or go <a href=&quot;/&quot;>back to the wall</a>.'"></script>
+<script type="module" src="store.js?v=6" onerror="document.documentElement.classList.add('broken');document.getElementById('loading').innerHTML='The shop didn\'t load. Check your connection and try again, or go <a href=&quot;/&quot;>back to the wall</a>.'"></script>
 </body>
 </html>

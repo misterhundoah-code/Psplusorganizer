@@ -10,7 +10,7 @@ stockShelves and lift). Soft shadows are baked: vertex colours under the shelves
 ## The way in and out
 
 The wall (index.html) and the shop share one picture: the shopfront exactly as the shop's camera first sees it. On the
-wall it is cut down into a doorway (`store/street/door.webp`, and `door-wide.webp` on small screens). Tapping it grows the
+wall a long strip of it is the header (`store/street/head*.webp`, and `head-far.webp` fills the corners while it grows). Tapping it grows the
 full picture (`entry.webp`, or `entry-tall.webp` on a phone) until it fills the screen; store/index.html shows the same
 picture while it loads; then the 3D takes over from the same spot, the door opens and the camera walks in. Coming back
 does the reverse. For that to line up, four things have to agree:

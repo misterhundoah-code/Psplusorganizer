@@ -524,14 +524,15 @@ async function start() {
     for (const e of [-1, 1]) mg.box(M.pole, 0.06, 2.2, 0.1, dX + e * (dW / 2 - 0.03), 1.1, zFront - 0.05);
     mg.box(M.pole, dW, 0.06, 0.1, dX, 2.2, zFront - 0.05);
     // lettering painted on the glass, the right way round from the street (so mirrored from inside)
-    const spanR = spans[1], letW = Math.min(4, spanR[1] - spanR[0] - 3);
+    // inside one pane, clear of the bars (ourFront spaces them the same way)
+    const spanR = spans[1], glW = spanR[1] - spanR[0] - 0.6, panes = Math.max(1, Math.round(glW / 2.4)), letW = Math.min(4, glW / panes - 0.3);
     const letTx = own(canvasTex(1024, 300, (x, w, h) => {
       x.translate(w, 0); x.scale(-1, 1); x.textAlign = "center"; x.fillStyle = YELLOW;
       x.font = `92px Bungee, "Arial Black", sans-serif`; x.fillText("WALL OF PS PLUS", w / 2, 120);
       x.font = `600 46px Archivo, system-ui, sans-serif`; x.fillStyle = "#fff"; x.fillText("Rentals · Recommendations · Open late", w / 2, 210);
     }));
     const letters = new THREE.Mesh(own(new THREE.PlaneGeometry(letW, letW * 0.29)), own(new THREE.MeshBasicMaterial({ map: letTx, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
-    letters.position.set((spanR[0] + spanR[1]) / 2, 1.95, zFront - 0.015); letters.rotation.y = FL; group.add(letters);
+    letters.position.set(spanR[0] + 0.3 + ((panes >> 1) + 0.5) * (glW / panes), 2.0, zFront - 0.015); letters.rotation.y = FL; group.add(letters);
     const neonTx = own(canvasTex(512, 200, (x, w, h) => {
       x.translate(w, 0); x.scale(-1, 1); x.strokeStyle = "#ff3355"; x.lineWidth = 8; x.shadowColor = "#ff3355"; x.shadowBlur = 26;
       x.beginPath(); x.roundRect(20, 20, w - 40, h - 40, 40); x.stroke();
@@ -599,12 +600,22 @@ async function start() {
     const pos = [], uvs = [], idx = [], quad = (x0, x1, u0, u1) => { const n = pos.length / 3; pos.push(x0, 0, 0, x1, 0, 0, x1, FRONT.h, 0, x0, FRONT.h, 0); uvs.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     const U = (x) => (x - FRONT.l) / W, end = halfW - dX;
     quad(FRONT.l, FRONT.bay, 0, U(FRONT.bay));
-    for (let x = FRONT.bay, L = FRONT.r - FRONT.bay; x < end - 0.3; x += L) { const x1 = Math.min(end - 0.3, x + L); quad(x, x1, U(FRONT.bay), U(FRONT.bay + x1 - x)); }
+    // further along it runs back and forth over the piece with no sign on it. Both turning points are halfway between two lamps, so nothing looks doubled.
+    for (let x = FRONT.bay, a = FRONT.bay, b = 8.36; x < end - 0.3; x += Math.abs(b - a), a = b, b = b === 8.36 ? 3.87 : 8.36) { const x1 = Math.min(end - 0.3, x + Math.abs(b - a)); quad(x, x1, U(a), U(a + (x1 - x) * Math.sign(b - a))); }
     quad(end - 0.3, end, U(FRONT.shop + 0.27), U(FRONT.shop)); quad(end, end + FRONT.shop - FRONT.l, U(FRONT.shop), 0);
     const g = own(new THREE.BufferGeometry()); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
     const wall = new THREE.Mesh(g, f.wall); wall.position.set(dX, -0.02, zFront + 0.03); out.add(wall);
     const sign = new THREE.Mesh(own(new THREE.PlaneGeometry(4.4, 2)), f.sign); sign.position.set(dX + 0.1, 3.48, zFront + 0.42); sign.renderOrder = 3; out.add(sign);
-    const apron = new THREE.Mesh(own(new THREE.PlaneGeometry(18, 4.6)), f.apron); apron.rotation.x = -Math.PI / 2; apron.position.set(dX, -0.016, zFront + 2.3); apron.renderOrder = -2; out.add(apron);
+    // the paving is one picture too. In front of a long shop it goes on in the same way, turning at the joints between slabs.
+    const ap = [], au = [], ai = [], slab = (x0, x1, a, b) => { const n = ap.length / 3; ap.push(x0, -2.3, 0, x1, -2.3, 0, x1, 2.3, 0, x0, 2.3, 0); a = a / 18 + 0.5; b = b / 18 + 0.5; au.push(a, 0, b, 0, b, 1, a, 1); ai.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    if (end < 8) slab(-9, 9, -9, 9);
+    else {
+      slab(-9, 5.63, -9, 5.63);
+      for (let x = 5.63, a = 5.63, b = 1.68; x < end; x += Math.abs(b - a), [a, b] = [b, a]) { const x1 = Math.min(end, x + Math.abs(b - a)); slab(x, x1, a, a + (x1 - x) * Math.sign(b - a)); }
+      slab(end, end + 7, -2, -9);
+    }
+    const ag = own(new THREE.BufferGeometry()); ag.setAttribute("position", new THREE.Float32BufferAttribute(ap, 3)); ag.setAttribute("uv", new THREE.Float32BufferAttribute(au, 2)); ag.setIndex(ai);
+    const apron = new THREE.Mesh(ag, f.apron); apron.rotation.x = -Math.PI / 2; apron.position.set(dX, -0.016, zFront + 2.3); apron.renderOrder = -2; out.add(apron);
     // window bars and glass, as they look from the dark side
     const mg = new Merger(), gl = new THREE.Group(); out.add(gl);
     for (const [a, b] of [[-halfW, dX - 0.6], [dX + 0.6, halfW]]) {
