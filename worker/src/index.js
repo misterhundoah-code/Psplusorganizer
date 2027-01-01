@@ -346,11 +346,33 @@ async function stats(request, env) {
      the sale it shows has ended.
    - At most PRICE_CALLS_PER_DAY fresh lookups a day (28, so at most about 870 a month). Past that, visitors get the
      last price we have, with the date it was checked, and nothing new is asked for until tomorrow (UTC).
+   - The same answer carries links to trophy guides, the platinum's difficulty and its hours (guidesOf), kept with the price.
    - Any sale seen is noted in price_log for the predictor.
    Their condition: every price shown carries a "Price via PlatPrices" link. */
 
 const PRICE_CALLS_PER_DAY = 28;
 const PRICE_FRESH = 3 * 86400;
+// Links to written trophy guides, which double as walkthroughs, from the same lookup. PlatPrices gives some as whole addresses and some
+// as the end of one, and uses a row of zeros for "no video". Only these sites are let through.
+const GUIDES = [
+  ["GuidePSNP", "PSNProfiles", "psnprofiles.com", (v) => "https://psnprofiles.com/guide/" + v],
+  ["GuidePyx", "PowerPyx", "powerpyx.com"], ["GuideKnoef", "Knoef", "knoef.info"],
+  ["GuidePS3T", "PlayStationTrophies", "playstationtrophies.org", (v) => "https://www.playstationtrophies.org/game/" + v + "/guide/"],
+  ["GuidePlatGet", "PlatGet", "platget.com"], ["GuideCust", "PlatGet", "platget.com"], ["GuideDex", "Dex.exe", "dexdotexe.com"],
+  ["GuideYoutube", "Video guide", "youtube.com", (v) => /^[\w-]{11}$/.test(v) && !/^0+$/.test(v) ? "https://www.youtube.com/watch?v=" + v : ""],
+];
+function guidesOf(g) {
+  const gd = [], seen = new Set(), whole = (n) => Number.isInteger(n) && n > 0 && n < 5000 ? n : 0;
+  for (const [key, name, host, make] of GUIDES) {
+    let v = typeof g[key] === "string" ? g[key].trim() : "";
+    if (v && !v.startsWith("https://")) v = make && /^[\w-]{1,160}$/.test(v) ? make(v) : "";
+    let u; try { u = new URL(v); } catch { continue; }
+    if (u.hostname.replace(/^www\./, "") !== host || seen.has(name) || gd.length > 2) continue;
+    seen.add(name); gd.push([name, u.href]);
+  }
+  const h = [whole(g.HoursLow), whole(g.HoursHigh)].filter(Boolean).sort((a, b) => a - b);
+  return { gd, df: whole(g.Difficulty) <= 10 ? whole(g.Difficulty) : 0, hr: g.Platinum > 0 ? h : [], pl: g.Platinum > 0 ? 1 : 0 };
+}
 const SANE = (n) => Number.isInteger(n) && n >= 0 && n < 1_000_000;   // they use -1 and 8388607 for "no price"
 
 async function price(url, env, ctx) {
@@ -363,7 +385,7 @@ async function price(url, env, ctx) {
   const row = await env.DB.prepare("SELECT data, fetched FROM prices WHERE game = ?").bind(id).first();
   const kept = row ? JSON.parse(row.data) : null;
   const saleOver = kept && kept.u && kept.u < today;
-  if (kept && now - row.fetched < PRICE_FRESH && !saleOver) return send({ ...kept, at: row.fetched });
+  if (kept && kept.gd && now - row.fetched < PRICE_FRESH && !saleOver) return send({ ...kept, at: row.fetched });
   const stale = () => kept ? send({ ...kept, at: row.fetched }) : send({ none: "later" }, 600);
   const ppid = PRICE_ID_LIST[id];
   if (!Number.isInteger(ppid) || ppid <= 0) return send({ none: "unlisted" }, 3600);
@@ -383,7 +405,7 @@ async function price(url, env, ctx) {
   } catch { return kept ? stale() : send({ none: "unreachable" }, 60); }
   const g = r.ok && body && body.data;
   let out;
-  if (r.status === 404 || (g && !SANE(g.BasePrice))) out = { none: "no_price" };
+  if (r.status === 404 || (g && !SANE(g.BasePrice))) out = { none: "no_price", ...(g ? { ...guidesOf(g), pp: String(g.PPID || "") } : { gd: [] }) };
   else if (!g) return kept ? stale() : send({ none: "platprices_" + r.status }, 60);   // e.g. out of requests: keep what we have
   else {
     const m = /\/game\/([^/?#]+)/.exec(g.PlatPricesURL || "");
@@ -392,7 +414,7 @@ async function price(url, env, ctx) {
       b: g.BasePrice, s: SANE(g.SalePrice) ? g.SalePrice : null, p: SANE(g.PlusPrice) ? g.PlusPrice : null, d: g.DiscPerc || 0,
       lo: SANE(g.LowestEverPrice) ? g.LowestEverPrice : null, lp: SANE(g.LowestEverPlusPrice) ? g.LowestEverPlusPrice : null,
       u: disc && g.DiscountedUntil ? String(g.DiscountedUntil).slice(0, 10) : null,
-      pp: m ? m[1] : String(g.PPID || ""), cur: g.PriceCurrency || "USD",
+      pp: m ? m[1] : String(g.PPID || ""), cur: g.PriceCurrency || "USD", ...guidesOf(g),
     };
     if (disc) {
       const seen = String(g.LastDiscounted || "").slice(0, 10) || today;

@@ -275,6 +275,16 @@ dialog.dlgbox.vidbox{width:min(960px,calc(100vw - 16px));max-height:calc(100vh -
 .vidframe{position:relative;aspect-ratio:16/9;background:#000}
 .vidframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vidfoot{margin:0;font-size:13.5px}
+.gamebox .dlgstore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 6px 0}
+.gamebox .dlgstore[hidden]{display:none}
+.gamebox .dlgstore .btn{text-decoration:none;font-size:15.5px;padding:10px 16px}
+#dlgstore label{flex-direction:row;font-size:13.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;margin:0;width:auto}
+#dlgstore select{font:inherit;font-size:13.5px;width:auto;max-width:215px;margin:0;padding:5px 6px}
+.gamebox .stuck{margin:14px 6px 0;padding-top:10px;border-top:2px solid var(--line);font-size:14px;line-height:1.55;max-width:68ch}
+.gamebox .stuck h3{margin:0 0 4px;font-size:15.5px}
+.gamebox .stuck p{margin:0 0 4px}
+.gamebox .stuck .lab{font-weight:700;color:var(--muted);margin-right:6px}
+.gamebox .stuck .gl a{display:inline-block;margin-right:14px;padding:3px 0;color:inherit}
 .gamebox .dlglinks .btn{text-decoration:none;display:inline-block}
 .gamebox .about{margin:12px 6px 0;max-width:68ch;font-size:14.5px;line-height:1.55}
 .gamebox .about p{margin:0 0 10px}
@@ -1368,10 +1378,12 @@ else document.getElementById("waypic").src="/store/street/entry"+(matchMedia("(m
   <dialog class="dlgbox gamebox" id="gamedlg" aria-label="Game details">
     <div class="dlg"><button type="button" class="dlgx" id="gamex" aria-label="Close">✕</button>
       <div class="tablebox"><table><tbody id="dlgrows"></tbody></table></div>
+      <div class="dlgstore" id="dlgstore"></div>
       <p class="whyfit" id="dlgwhy"></p>
       <p class="comm" id="dlgcomm"></p>
       <dl class="facts" id="dlgfacts"></dl>
       <p class="dlglinks"><a id="dlgtrailer" class="btn" target="_blank" rel="noopener">▶ Watch the trailer</a></p>
+      <div class="stuck" id="dlgstuck"></div>
       <div class="dlgbuy" id="dlgbuy" hidden></div>
       <div class="about" id="dlgabout"></div></div>
   </dialog>
@@ -1612,7 +1624,11 @@ function autoRegion(){
 }
 const regionNow=()=>REGION_CODES.has(S.region)?S.region:autoRegion();
 // games that only had a store search link get a direct one once tools/fetch_art.py has found their store id
-const gameUrl=g=>storeUrl(LINKS&&/^\d+$/.test(String(LINKS[g.id]||""))&&!/\/(concept|product)\//.test(g.u||"")?"https://store.playstation.com/en-ca/concept/"+LINKS[g.id]:g.u);
+// these were matched to another game's page, or to one that has gone, so they get a search. So do PS3 games you can only stream: the
+// page found for them is a different, paid version.
+const WRONG_LINK=new Set(["saints-row-gat-out-of-hell","timesplitters-2","timesplitters-future-perfect","evil-dead-the-game","knockout-city"]);
+const searchOnly=g=>WRONG_LINK.has(g.id)||!!(g.s3&&g.cl&&!/\/(concept|product)\//.test(g.u||""));
+const gameUrl=g=>storeUrl(searchOnly(g)?"https://store.playstation.com/en-ca/search/"+encodeURIComponent(g.t):LINKS&&/^\d+$/.test(String(LINKS[g.id]||""))&&!/\/(concept|product)\//.test(g.u||"")?"https://store.playstation.com/en-ca/concept/"+LINKS[g.id]:g.u);
 const storeUrl=u=>String(u||"").replace(/^(https:\/\/store\.playstation\.com\/)[a-z]{2}-[a-z]{2}\//,`$1${regionNow()}/`);
 /* search: case, accents and punctuation are ignored, so "spiderman", "spider man" and "Spider-Man" all match */
 function qnorm(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();}
@@ -2281,10 +2297,26 @@ function layoutUI(){
   $("wall").hidden=!WALL();$("rows").closest("table").hidden=WALL();
 }
 let DLG_ID=null;
+/* The way to the game's page on the PlayStation Store, in the visitor's own country (the same setting as Your PS Plus). */
+function fillStore(g){const el=$("dlgstore"),u=gameUrl(g);
+  el.hidden=g.pk==="Elsewhere"||!/^https:\/\/store\.playstation\.com\//.test(u);if(el.hidden){el.innerHTML="";return;}
+  const direct=/\/(concept|product)\//.test(u),mon=monthlyNow(),claim=direct&&!!mon&&mon.games.some(x=>x.g===g),on=direct&&!g.offhere&&!g.gone&&(g.cat||g.cl);
+  el.innerHTML=`<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${claim?"Claim it on":on?"Add it on":direct?"See it on":"Search for it on"} the PlayStation Store</a><label>Country <select id="dlgregion" aria-label="PlayStation Store country">${$("region").innerHTML}</select></label>`;
+  $("dlgregion").value=$("region").value;}
+$("dlgstore").addEventListener("change",e=>{if(e.target.id!=="dlgregion")return;const r=$("region");r.value=e.target.value;r.dispatchEvent(new Event("change"));fillDlg();$("dlgregion").focus();});
+/* Help with a game: written trophy guides where PlatPrices knows of any (they come with the price), and searches for walkthroughs.
+   Links only, nothing copied. PlatPrices asks for a credit wherever its data shows. */
+function fillStuck(g){const p=PRICES.g[g.id]||{},q=encodeURIComponent(g.t),a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const gd=(Array.isArray(p.gd)?p.gd:[]).filter(x=>Array.isArray(x)&&/^https:\/\//.test(x[1])),h=p.hr||[];
+  const plat=p.pl?[p.df?`difficulty ${p.df} out of 10`:"",h.length?`about ${h[0]===h[h.length-1]?h[0]:h[0]+" to "+h[h.length-1]} ${h[h.length-1]===1?"hour":"hours"}`:""].filter(Boolean).join(", "):"";
+  $("dlgstuck").innerHTML=`<h3>Stuck?</h3><p class="gl"><span class="lab">Walkthroughs</span>${a("https://www.ign.com/search?q="+q,"IGN")}${a("https://gamefaqs.gamespot.com/search?game="+q,"GameFAQs")}${a("https://www.youtube.com/results?search_query="+encodeURIComponent(g.t+" walkthrough"),"YouTube")}</p>`
+    +(gd.length?`<p class="gl"><span class="lab">Trophy ${gd.length>1?"guides":"guide"}</span>${gd.map(x=>a(x[1],x[0])).join("")}</p>`:"")
+    +(plat?`<p><span class="lab">Platinum</span>${plat}</p>`:"")
+    +(gd.length||plat?`<p><a class="src" href="https://platprices.com" target="_blank" rel="noopener">Powered by PlatPrices</a></p>`:"");}
 function fillDlg(){if(!DLG_ID)return;const g=BYID.get(DLG_ID);if(!g)return;const syn=S.syn;S.syn=true;$("dlgrows").innerHTML=row(g,0);S.syn=syn;
   const w=whyFor(g);$("dlgwhy").innerHTML=w;$("dlgwhy").hidden=!w;fillAbout(g);
   loadCommunity();const cl=communityLine(g);$("dlgcomm").innerHTML=cl?`<span class="lab">Wall of PS Plus members</span> ${cl}`:"";$("dlgcomm").hidden=!cl;
-  fillFacts(g);
+  fillStore(g);fillStuck(g);fillFacts(g);
   loadOC();loadPrices();
   fillBuy(g);
   $("dlgtrailer").href="https://www.youtube.com/results?search_query="+encodeURIComponent(`${g.t} ${g.sys||((g.cl||g.s3)?"":g.p.includes("PS5")?"PS5":g.p[0]||"")} trailer`.replace(/\s+/g," "));}
@@ -2340,7 +2372,7 @@ function ocFact(g){const o=OC&&OC[g.id];if(!o||!o.u)return "";
 const PRICES={g:{}},PR_ASKED=new Set();
 function loadPrices(){const id=DLG_ID;if(!API||!id||PR_ASKED.has(id))return;PR_ASKED.add(id);
   fetch(API+"/api/price?id="+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null)
-    .then(j=>{if(j&&j.b!=null){PRICES.g[id]=j;if(DLG_ID===id)fillFacts(BYID.get(id));}else if(!j)PR_ASKED.delete(id);});}
+    .then(j=>{if(j&&(j.b!=null||j.gd)){PRICES.g[id]=j;if(DLG_ID===id){fillFacts(BYID.get(id));fillStuck(BYID.get(id));}}else if(!j)PR_ASKED.delete(id);});}
 const usd=c=>c==null?"":c===0?"Free":"US$"+(c/100).toFixed(2);
 function priceFact(g){const p=PRICES.g[g.id];if(!p||p.b==null)return "";
   const link=`<a class="src" href="https://platprices.com/en-us/game/${encodeURIComponent(p.pp)}" target="_blank" rel="noopener">Price via PlatPrices</a>`;
