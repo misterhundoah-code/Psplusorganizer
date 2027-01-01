@@ -737,10 +737,11 @@ async function start() {
       const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshBasicMaterial({ color: NEON, map: own(neonTex(text, col)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
       m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m;
     };
-    const neons = [nAdd("GAMES", "#ff4fd8", 1.7, 0.53, -halfW + 5.2, 2.58, zBack + 0.02, 0), nAdd("RENTALS", "#4fd8ff", 1.8, 0.56, halfW - 5.2, 2.58, zBack + 0.02, 0),
+    // (a narrow shop has no room for them beside the shop's own sign)
+    const neons = halfW < 7.6 ? [] : [nAdd("GAMES", "#ff4fd8", 1.7, 0.53, -halfW + 5.2, 2.58, zBack + 0.02, 0), nAdd("RENTALS", "#4fd8ff", 1.8, 0.56, halfW - 5.2, 2.58, zBack + 0.02, 0),
       ];
     // framed lightboxes along the back wall, each with a top-rated game's cover
-    const bill = best.slice().sort(() => Math.random() - 0.5), room = halfW * 2 - 8.4, nB = Math.max(2, Math.min(bill.length, Math.floor(room / 1.75)));
+    const bill = best.slice().sort(() => Math.random() - 0.5), room = halfW * 2 - 6.2, nB = Math.min(bill.length, Math.max(1, Math.floor(room / 1.75)));   // room: from one staff door to the other
     for (let i = 0; i < nB; i++) {
       const g = bill[i], x = -room / 2 + ((i + 0.5) * room) / nB, w = 0.9, h = 1.2;
       fit.put("lightbox", x, 1.32, zBack);
@@ -1061,7 +1062,7 @@ async function start() {
     for (const d of doors) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.22)), own(new THREE.MeshBasicMaterial({ map: doorTx }))); m.position.set(d.x, 2.31, zBack + 0.02); group.add(m); }
     const deco = decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd, wallStart);
     const shopTx = own(sign("WALL OF PS PLUS", "Rentals and recommendations"));
-    const shop = new THREE.Mesh(own(new THREE.PlaneGeometry(2.84, 0.71)), own(new THREE.MeshBasicMaterial({ map: shopTx }))); shop.position.set(0, 2.56, zBack + 0.03); group.add(shop);
+    const shop = new THREE.Mesh(own(new THREE.PlaneGeometry(2.84, 0.71)), own(new THREE.MeshBasicMaterial({ map: shopTx }))); shop.position.set(0, 2.56, zBack + 0.03); shop.scale.setScalar(Math.min(1, (halfW - 2.92) / 1.42)); group.add(shop);   // smaller in a narrow shop, to stay clear of the signs over the staff doors
     const outTx = own(sign("EXIT", null, 256, 96, "#1d6b3a"));
     const out = new THREE.Mesh(own(new THREE.PlaneGeometry(0.5, 0.19)), own(new THREE.MeshBasicMaterial({ map: outTx }))); out.position.set(-halfW + 2, 2.4, zFront - 0.03); out.rotation.y = Math.PI; group.add(out);
     const before = group.children.length;
