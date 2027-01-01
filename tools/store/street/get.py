@@ -10,7 +10,7 @@ for n,res in [("modular_urban_apartments_facade","2k"),("street_lamp_01","1k"),(
     f=api(n)["gltf"]; f=f.get(res) or f["1k"]; g=f["gltf"]
     jobs.append((g["url"],f"m/{n}/{n}.gltf"))
     for k,v in g["include"].items(): jobs.append((v["url"],f"m/{n}/{k}"))
-for a in ["Terrazzo001","Terrazzo009","Terrazzo013","Tiles040","Carpet012","Asphalt031","Road012A"]: jobs.append((f"https://ambientcg.com/get?file={a}_1K-JPG.zip",f"a/{a}.zip"))
+for a in ["Terrazzo001","Terrazzo009","Terrazzo013","Tiles040","Carpet012","Asphalt031","Road012A","Bricks090"]: jobs.append((f"https://ambientcg.com/get?file={a}_1K-JPG.zip",f"a/{a}.zip"))
 def t(j):
     try: get(*j); return None
     except Exception as e: return (j[0],str(e))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Walk the aisles | Wall of PS Plus</title>
+<title>Walk the shop | Wall of PS Plus</title>
 <link rel="canonical" href="https://wallofpsplus.com/store/">
 <link rel="icon" href="/store/icons/favicon.ico" sizes="48x48">
 <link rel="icon" href="/store/icons/favicon.svg" type="image/svg+xml">
@@ -12,19 +12,22 @@
 <meta name="description" content="Walk a 90s video shop stocked with every PS Plus game, with trailers on the TVs.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wall of PS Plus">
-<meta property="og:title" content="Walk the aisles | Wall of PS Plus">
+<meta property="og:title" content="Walk the shop | Wall of PS Plus">
 <meta property="og:description" content="Every PS Plus game on the shelves of a 90s video shop you can walk around, with trailers on the TVs.">
 <meta property="og:url" content="https://wallofpsplus.com/store/">
-<meta property="og:image" content="https://wallofpsplus.com/store/og.png?v=3">
+<meta property="og:image" content="https://wallofpsplus.com/store/og.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A bright video shop with shelves of PS Plus game boxes and a Walk the aisles title">
+<meta property="og:image:alt" content="The shop at night: a lit Wall of PS Plus sign over a glass door, with shelves of game boxes inside">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script>/* carrying a game in from the wall? then that's what the loading screen shows */
+if(/[?&]game=/.test(location.search))document.documentElement.classList.add("withgame");</script>
 <style>
 /* VOICE: the Wall of PS Plus as a bright neighbourhood rental shop you can walk into.
    IDEA: the whole shop, rows of shelves by genre with TVs hanging from the ceiling, stocked with every game or with your wall.
    PICTURE: the 3D aisle fills the screen; the controls float over it.
+   ARRIVING: the loading screen is the shopfront at night, exactly as the 3D camera sees it, so the picture becomes the place and you walk in.
    COLOUR and TYPE: the site's blue #1E3A9E and yellow #FFC925 on night navy; Bungee signs, Archivo text.
    LAYOUT: full-bleed stage, a shop tab top left with the section picker, the game card bottom left; a walking stick on touch screens.
    The trailer is YouTube's own player, laid exactly over the TV's screen while you stand in front of it. */
@@ -35,24 +38,23 @@ html,body{margin:0;height:100%;background:var(--night);color:#fff;font:16px/1.5 
 #stage canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
 #stage canvas:active{cursor:grabbing}
 [hidden]{display:none!important}
-.tab{position:fixed;left:12px;top:12px;z-index:3;background:var(--blue);border-bottom:5px solid var(--yellow);padding:10px 12px 10px;width:min(430px,calc(100vw - 24px));box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.tabtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.tab h1{margin:0;font:400 19px/1.1 Bungee,"Arial Black",sans-serif}
-.tab .back{color:#fff;font-size:14px;font-weight:700}
-#tabmin{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink,#0E1636);background:var(--yellow);border:0;border-radius:3px;padding:2px 8px;cursor:pointer;min-height:26px}
-body.tabmin .tab>:not(.tabtop){display:none!important}body.tabmin .tab{width:auto;padding-bottom:8px}
-#mus{margin-left:6px;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}#mus[aria-pressed=false]{opacity:.7}
-#snd{margin-left:auto;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 7px;cursor:pointer;min-height:26px}#snd[aria-pressed=false]{opacity:.7}
+.tab{position:fixed;left:12px;top:12px;z-index:3;background:var(--blue);border-bottom:5px solid var(--yellow);padding:8px 10px;max-width:calc(100vw - 24px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tabtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tab h1{margin:0 6px 0 2px;font:400 18px/1.1 Bungee,"Arial Black",sans-serif;white-space:nowrap}
+.tabtop .back,.tabtop button{font:700 13px/1 Archivo,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:3px;background:transparent;color:#fff;text-decoration:none;white-space:nowrap;cursor:pointer}
+.tabtop .back{background:#fff;border-color:#fff;color:var(--blue)}.tabtop .back:hover{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+#snd[aria-pressed=false],#mus[aria-pressed=false]{opacity:.7}#tabmin[aria-expanded=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+#secsel{font:700 14px Archivo,system-ui,sans-serif;height:36px;width:200px;padding:0 6px;border:2px solid var(--yellow);background:#fff;color:var(--ink);border-radius:3px}
+#more{padding-top:2px}
+body.tabmin #more,body.held #more{display:none}body.held #secsel,body.held #tabmin{display:none}
 .stock{display:flex;gap:6px;margin-top:8px}
 .leave{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;align-items:center}
 .leave legend{float:left;font-weight:700;margin-right:4px;padding:0}
 .leave label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;min-height:28px}
 .leave input{width:16px;height:16px;accent-color:var(--yellow);margin:0}
-.stock button:not(#help),.aisle button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:3px;padding:5px 10px;min-height:36px;cursor:pointer}
+.stock button:not(#help){font:inherit;font-size:14px;font-weight:700;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:3px;padding:5px 10px;min-height:36px;cursor:pointer}
 .stock button:not(#help)[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
 #stocknote{margin:6px 0 0;font-size:13px;color:#dfe5ff}
-.aisle{display:flex;gap:6px;align-items:center;margin-top:8px}
-.aisle select{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:4px 8px;border:2px solid var(--yellow);background:#fff;color:var(--ink);border-radius:3px}
 .aislemeta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:12.5px;color:#cbd4ff}
 .qual{display:flex;align-items:center;gap:6px}.qual select{font:inherit;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:3px;padding:1px 4px}.qual option{color:#141a33}
 #stick{position:fixed;z-index:3;width:100px;height:100px;border-radius:50%;border:3px solid rgba(255,201,37,.8);background:rgba(13,18,48,.35);pointer-events:none}
@@ -68,6 +70,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
 #cfacts{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 0;font-size:14px;color:#4a5170}
 #cfacts b{color:var(--ink);font-size:16px}
 #cdesc{margin:6px 0 0;font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cmarks{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center}
+#cmarks>button{font:inherit;font-size:13px;font-weight:700;line-height:1;color:#4a5170;background:#fff;border:2px solid #cdd3e4;border-radius:3px;padding:0 9px;min-height:36px;cursor:pointer}
+#cmarks>button:hover{color:var(--c);border-color:var(--c)}#cmarks>button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+#csaid{flex:1 1 180px;margin:2px 0 0;font-size:13.5px;line-height:1.35;color:#4a5170}#csaid:empty{display:none}
+#cstars{flex:none}#cstars button{font:inherit;font-size:24px;line-height:1;background:none;border:0;padding:6px 3px;min-width:32px;min-height:40px;color:#cdd3e4;cursor:pointer}#cstars button.on{color:#F2A900}
 .acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .acts button,#tvbar button,.over button{font:inherit;font-weight:800;font-size:14.5px;padding:9px 14px;min-height:44px;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:3px;cursor:pointer}
 .acts button.plain,#tvbar button.plain,.over button.plain{background:#fff;color:var(--blue)}
@@ -78,7 +85,25 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
   background:#f4f6fb;color:var(--ink);border-top:6px solid var(--yellow);padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100vw - 24px)}
 #tvbar .tvhelp{flex:1 0 100%;width:min(100%,440px);font-size:13.5px}#tvbar .tvhelp button{display:inline;min-height:0;padding:6px 0;border:0;background:none;color:var(--blue);font-weight:700;font-size:inherit;text-decoration:underline}#tvbar .tvhelp a{color:var(--blue);font-weight:700;padding:6px 0}
 #tvbar p{margin:0;font-size:14.5px;line-height:1.3;text-align:center}#tvbar b{display:block;font-size:16px}
-#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 20px Bungee,sans-serif;color:var(--yellow)}
+/* The way in. The picture is placed by the same sums as the 3D camera (see "coming in" in tools/store/main.js): it is 1.64 tall
+   where the camera sees 2 x tan(33) = 1.2988 on a wide screen and 2 x tan(39) = 1.6196 on a tall one. index.html has the same rules. */
+#entry{position:fixed;inset:0;z-index:5;overflow:hidden;background:#0b1026;transition:opacity .34s ease-out;container-type:size}
+#entry.gone{opacity:0;pointer-events:none;transition:opacity .35s linear}
+/* a tiny blurred copy, so there's never a blank moment before the picture itself */
+#entry::before{content:"";position:absolute;left:50%;top:50%;height:126.27cqh;aspect-ratio:2170/1148;transform:translate(-50%,-50%);background:url(data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAAAQBwCdASooABUAPulmrE8pJaQiKqoBIB0JYgC7MAhIabmKZJHRmandYHW0Yy64rZmE+ko7zxZrjo9BHipKztSCgAD+u9w53s9gEwMBrJAyLznhv29rMmyzRnwr1hVPHP0RsJR1TTcR0HjlLM+UdslkKJ27oM041+p/HIsl1RP/K9lO34K6pPOO52hcuOmk522PfzvXcLiv0PfXRHbsogfgSK2iBCY9uxswnZEC653uK6ucXbKTfKoMCghaNuQACQdPwj/mgWweAZjz5KkV/bt+U2ii9L06YJpgnWtn3NtXYWHvNfIOAd56Kza4XxUpqdp2TIKB9JX3oyKNAAA=) center/100% 100%;filter:blur(14px)}.withgame #entry::before{display:none}
+#poster{position:absolute;left:50%;top:50%;height:126.27vh;height:126.27cqh;width:auto;max-width:none;transform:translate(-50%,-50%)}
+@media (orientation:portrait){#poster,#entry::before{height:101.26vh;height:101.26cqh}}
+#ecover{position:absolute;left:max(50%,calc(456px + 16vh));top:54.4%;height:42.6vh;height:42.6cqh;width:auto;transform:translate(-50%,-50%);border-radius:2px;box-shadow:0 2cqh 7cqh rgba(0,0,0,.6);aspect-ratio:3/4;object-fit:cover}
+@media (max-height:480px){#ecover{left:max(50%,calc(min(380px,48vw) + 36px + 16vh))}}
+@media (orientation:portrait){#ecover{left:50%;top:40.1%;height:20.3vh;height:20.3cqh}}
+.withgame #entry{background:radial-gradient(90% 70% at 50% 45%,#26336f,#0d1230 75%)}.withgame #poster{display:none}
+html:not(.withgame) #ecover{display:none}
+#opening{position:absolute;left:0;right:0;bottom:max(5cqh,18px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px}
+#loading{margin:0;text-align:center;font:400 clamp(16px,2.6cqh,21px)/1.3 Bungee,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.8);max-width:560px}#loading a{color:var(--yellow)}
+.bulbs{display:flex;gap:9px;padding:8px 12px;background:rgba(14,22,54,.82);border-radius:99px}
+.bulbs i{width:9px;height:9px;border-radius:50%;background:#3a4580;transition:background .2s,box-shadow .2s}.bulbs i.on{background:#ffd75e;box-shadow:0 0 10px 1px rgba(255,201,37,.75)}
+#entry.gone #opening,.broken .bulbs{display:none}
+.tab,#hint,#stickhint{transition:opacity .45s}.arriving .tab,.arriving #hint,.arriving #stickhint{opacity:0;pointer-events:none}
 #say{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;font:400 clamp(20px,4vw,34px)/1.2 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 20px rgba(13,18,48,.7);text-align:center;max-width:min(680px,calc(100vw - 40px));pointer-events:none}
 .over{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(10,0,4,.7);padding:20px}
 .over div{background:#f4f6fb;color:var(--ink);border-top:6px solid var(--red);padding:18px 20px;max-width:420px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -91,18 +116,34 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
 #help{font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:auto;align-self:center;min-height:30px}
 
 @media (max-width:600px){
-  .tab{padding:8px 10px}.tab h1{font-size:16px}#stocknote,.aislemeta span:last-child{display:none}
-  #card{left:8px;right:8px;width:auto;bottom:8px}
+  .tab{left:8px;right:8px;top:8px;max-width:none}.tab h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#stocknote,.aislemeta span:last-child{display:none}
+  .tabtop{gap:6px}.tabtop .back,.tabtop button{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:12.5px}#secsel{flex:1 1 100%;width:100%;height:38px;font-size:15px}
+  #card{left:8px;right:8px;width:auto;bottom:8px;padding:9px 12px 10px}#card h2{font-size:18px}
+  #cmeta,#cfacts{display:inline;margin:0;font-size:13px}#cfacts span{margin-left:8px;white-space:nowrap}#cfacts b{font-size:13.5px}#cdesc{-webkit-line-clamp:2;margin-top:4px;font-size:14px}
+  #cmarks{margin-top:8px}#cmarks>button{padding:0 8px;font-size:12.5px}
+  #card .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.acts button{min-height:40px;padding:6px 8px}.acts a{display:flex;align-items:center;justify-content:center;min-height:40px;border:2px solid var(--blue);border-radius:3px;text-decoration:none;font-size:14.5px}
   #hint{bottom:120px}
 }
-@media (prefers-reduced-motion:reduce){#hint{transition:none}}
+/* a phone on its side: the card keeps to the left and drops the description, so the box stays in view */
+@media (max-height:480px){
+  #card{width:min(380px,48vw);padding:8px 12px 10px}#card h2{font-size:17px}#cdesc{display:none}#cmeta,#cfacts{display:inline;margin:0;font-size:13px}#cfacts span{margin-left:8px;white-space:nowrap}#cfacts b{font-size:13.5px}
+  #cmarks{margin-top:7px}#cmarks>button{min-height:34px;padding:0 8px;font-size:12.5px}.acts{gap:6px 10px;margin-top:8px}.acts button{min-height:38px;padding:6px 10px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){#hint,#entry,#entry.gone,.tab,#stickhint{transition:none}}
 </style>
 </head>
-<body>
+<body class="tabmin">
 <div id="stage" aria-label="A 3D video shop full of game boxes. Walk with WASD or the arrow keys, drag to look around, and click a box to pick it up. The section list jumps to a genre."></div>
-<div id="loading">Opening the shop…</div>
+<div id="entry">
+  <picture><source media="(max-aspect-ratio:3/4)" srcset="street/entry-tall.webp?v=1"><img id="poster" src="street/entry.webp?v=1" alt="" decoding="sync" fetchpriority="high" onerror="this.remove()"></picture>
+  <img id="ecover" alt="" decoding="sync" hidden>
+  <div id="opening"><p id="loading" role="status">Opening the shop…</p><div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div>
+<script>if(document.documentElement.classList.contains("withgame")){document.getElementById("loading").textContent="Taking it to its shelf…";
+try{const n=JSON.parse(sessionStorage.getItem("psplus-store")||"null"),c=document.getElementById("ecover");if(n&&n.carry&&/^(box|art)\/[\w%.-]+\.webp$/.test(n.carry)){c.src="/"+n.carry;c.hidden=false;}}catch(e){}}</script>
 <header class="tab">
-  <div class="tabtop"><h1>Wall of PS Plus</h1><button type="button" id="snd" aria-pressed="true">Sound on</button><button type="button" id="mus" aria-pressed="true">Music on</button><button type="button" id="tabmin" aria-expanded="true">Hide menu</button><a class="back" href="/">Back to the wall</a></div>
+  <div class="tabtop"><h1>Wall of PS Plus</h1><a class="back" href="/">Back to the wall</a><button type="button" id="snd" aria-pressed="true">Sound on</button><button type="button" id="mus" aria-pressed="true">Music on</button><button type="button" id="tabmin" aria-expanded="false" aria-controls="more">Menu</button><select id="secsel" aria-label="Go to a section"></select></div>
+  <div id="more">
   <div class="stock" role="group" aria-label="Stock the shop with">
     <button type="button" data-stock="all" aria-pressed="true">Every game</button>
     <button type="button" data-stock="wall" id="wallstock" aria-pressed="false" hidden>My wall's filters</button>
@@ -113,19 +154,20 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
     <label><input type="checkbox" data-hide="cl"> Classics</label>
     <label><input type="checkbox" data-hide="mo"> Past monthly games</label>
     <label><input type="checkbox" data-hide="tr"> Game trials</label>
+    <label id="leavedone" title="Games you've marked Played, Bounced or Not interested" hidden><input type="checkbox" data-hide="dn"> Games I'm done with</label>
   </fieldset>
   <p id="stocknote"></p>
-  <div class="aisle"><select id="secsel" aria-label="Go to a section"></select></div>
   <div class="aislemeta"><span id="controls"></span><label class="qual">Graphics <select id="qualsel"><option value="auto">Auto</option><option value="lite">Lighter</option><option value="full">Richer</option><option value="max">Sharpest (fast computers)</option></select></label><span id="engine"></span></div>
+  </div>
 </header>
-<div class="over" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="welcometitle"><h2 id="welcometitle">Welcome to the store</h2>
+<div class="over" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="welcometitle"><h2 id="welcometitle">Welcome to the shop</h2>
   <p>Every game in the PS Plus catalogue is on these shelves, so take your time and have a browse.</p>
   <ul>
     <li id="wmove">Walk around with WASD or the arrow keys, and drag the mouse to look around.</li>
-    <li>Games are shelved by genre, with the sign above each aisle telling you what's in it. Within each section they run from A to Z, and the yellow letter flags show where each letter starts.</li>
-    <li>If you know what you're after, the section list in the menu will take you straight to that aisle.</li>
-    <li id="wpick">Click any box to pick it up. From there you can turn it over to read the back, watch the trailer on the TV, or find the game on the wall.</li>
-    <li>The table by the door has the newest arrivals, and the walls have game trials, this month's games and the top rated.</li>
+    <li id="wpick">Click any box to pick it up. You can turn it over to read the back, watch the trailer on the TV, or mark it, just like on the wall.</li>
+    <li>Games are shelved by genre, from A to Z. If you know what you're after, the section list at the top takes you straight to it.</li>
+    <li>Anything you mark Want or Playing goes on your own shelf, the first on the left as you come in.</li>
+    <li>When you've seen enough, walk out of the door to go back to the wall.</li>
   </ul>
   <button type="button" id="welcomego">Start browsing</button></div></div>
 <div id="hint"></div>
@@ -136,11 +178,16 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff
   <p id="cmeta"></p>
   <p id="cfacts"></p>
   <p id="cdesc"></p>
+  <div id="cmarks" role="group" aria-label="Mark it on your wall">
+    <button type="button" data-m="g" style="--c:#C45C05">▶ Playing</button><button type="button" data-m="u" style="--c:#8a6700">‖ Paused</button><button type="button" data-m="w" style="--c:#1E3A9E">★ Want</button><button type="button" data-m="p" style="--c:#1F7F47">✓ Played</button><button type="button" data-m="b" style="--c:#D43722">↩ Bounced</button><button type="button" data-m="x" style="--c:#5b6480">✕ Not interested</button>
+    <p id="csaid" aria-live="polite"></p>
+    <span id="cstars" role="group" aria-label="My rating" hidden><button type="button" data-n="1" aria-label="1 star">★</button><button type="button" data-n="2" aria-label="2 stars">★</button><button type="button" data-n="3" aria-label="3 stars">★</button><button type="button" data-n="4" aria-label="4 stars">★</button><button type="button" data-n="5" aria-label="5 stars">★</button></span>
+  </div>
   <div class="acts">
     <button type="button" id="flip">Turn it over</button>
     <button type="button" id="watch">Watch on the TV</button>
     <button type="button" id="putback" class="plain">Put it back</button>
-    <a id="cwall">Find it on the wall</a>
+    <a id="cwall">See it on the wall</a>
   </div>
 </section>
 <div id="tv" hidden><iframe id="tvframe" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -159,7 +206,8 @@ document.getElementById("welcomego").addEventListener("click",close);
 w.addEventListener("click",e=>{if(e.target===w)close();});
 addEventListener("keydown",e=>{if(!w.hidden){if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();close();}e.stopPropagation();}},true);
 document.getElementById("help").addEventListener("click",open);
-let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}if(!seen)open();}</script>
-<script type="module" src="store.js?v=4"></script>
+let seen=false;try{seen=!!localStorage.getItem("psplus-shop-welcomed")}catch(e){}
+addEventListener("shop:in",()=>{if(!seen&&!document.documentElement.classList.contains("withgame"))open();},{once:true});}</script>
+<script type="module" src="store.js?v=5" onerror="document.documentElement.classList.add('broken');document.getElementById('loading').innerHTML='The shop didn\'t load. Check your connection and try again, or go <a href=&quot;/&quot;>back to the wall</a>.'"></script>
 </body>
 </html>

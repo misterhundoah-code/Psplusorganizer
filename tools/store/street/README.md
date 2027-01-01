@@ -9,6 +9,15 @@ almost nothing. Everything borrowed is CC0.
 4. `python3 post.py <folder> store/street` makes the .webp files. The -s copies are for phones.
 5. cars.glb: `gltf-transform weld`, `simplify --ratio 0.28 --error 0.004`, then `quantize`.
 
+## Our own front
+
+`front.py` models the outside of our shop with the same helpers, lights and exposure as the street: the brick wall, the
+painted shopfront, the sign (built from logo.svg) and the paving outside the door. It also needs Bricks090 from ambientCG
+in `a/`, and `pip install svgelements shapely`. `WORK=<folder> python3 front.py` takes about 25 minutes (add `preview` for a
+quick rough one), then `python3 post_front.py <folder> store/street` makes the shop*.webp files. The door, and everything
+through the glass, is real 3D (`ourFront` in main.js). Then run `tools/store/entry.py` again, because the pictures of the way in
+are photographs of all this.
+
 ## The fittings inside
 
 `kit.py` models the shelving, counter, TVs and the rest: `WORK=<folder> python3 kit.py`, then `gltf-transform weld` and

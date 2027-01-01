@@ -422,6 +422,7 @@ tr.nolib .title a{color:var(--muted);text-decoration:line-through}
 .why{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:6px;font-size:12.5px;color:var(--muted)}
 .lnk{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}
 .lnk:hover{text-decoration-color:var(--accent)}
+td.title .links a.lnk{font-size:12.5px;font-weight:600;font-stretch:100%;line-height:inherit;color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}td.title .links a.lnk:hover{text-decoration-color:var(--accent)}
 .note{font-size:13px;margin-top:6px;padding:5px 9px;border-left:4px solid var(--yellow);background:color-mix(in srgb,var(--yellow) 14%,transparent);max-width:62ch;white-space:pre-wrap}
 .noteedit{margin-top:6px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
 .noteedit textarea{font:inherit;font-size:13.5px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:3px;padding:8px 10px;min-height:74px;resize:vertical}
@@ -894,6 +895,49 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
   .qrow .quick::-webkit-scrollbar{display:none}.qrow .quick button{flex:none}
   .qrow #addopen{margin:0}
 }
+/* ---------- the way into the shop ----------
+   A doorway: the shopfront at night, beside this month's games on a wide screen and standing on the shelf among the boxes on a
+   small one. Tapping it (or any other way in) makes the picture grow until it is the whole screen, which is also the first thing
+   the shop shows, so you go in through it and come back out of it. #way holds the big picture; the script is near the end. */
+.doorway{display:block;position:relative;overflow:hidden;border-radius:4px;background:#0b1026;color:#fff;text-decoration:none;box-shadow:0 5px 14px -3px rgba(0,0,0,.6)}
+.doorway img{display:block;width:100%;height:100%;object-fit:cover}
+.doorway:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.doorway .go{position:absolute;left:12px;right:12px;bottom:12px;background:var(--yellow);color:#0E1636;font:800 16.5px/1.2 var(--font);font-stretch:112%;text-align:center;padding:12px 10px;border-radius:3px}
+.doorway:hover .go{background:#fff}
+#herodoor{display:none}
+@media (min-width:1100px){
+  .counter{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:36px;align-content:start}
+  .counter>*{grid-column:1}
+  #herodoor{display:block;grid-column:2;grid-row:1 / span 8;align-self:start;aspect-ratio:90/122}
+  .counter #shoptop{display:none}
+}
+@media (min-width:1300px){.counter{grid-template-columns:minmax(0,1fr) 340px}}
+@media (min-width:900px) and (max-width:1299px){
+  .shelf .pane:has(.regnote:not([hidden])):not([hidden]){display:block}.shelf .pane .regnote{margin:2px 0 10px}
+}
+.shopcase{grid-column:span 2;display:block;color:inherit;text-decoration:none}
+.shopcase .doorway{height:var(--bh,auto);aspect-ratio:1.63;border-radius:4px 4px 3px 3px;z-index:1}.shopcase .doorway img{object-position:50% 43.3%}
+.shopcase .ct{display:block;font-weight:700;font-size:14.5px;line-height:1.25;margin-top:10px}.shopcase .cm{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.shopcase:hover .ct{text-decoration:underline}.shopcase:focus-visible{outline:none}.shopcase:focus-visible .doorway{outline:3px solid var(--yellow);outline-offset:3px}
+#way{display:none;position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:#fff;container-type:size}
+#way.on,.fromshop #way{display:block}
+.fromshop #way{animation:wayout 0s linear 12s forwards}@keyframes wayout{to{visibility:hidden}}   /* if the wall can't load, don't hide what it has to say */
+#way .frame,#way .pane{position:absolute;inset:0;overflow:hidden}#way .frame{background:linear-gradient(#3b240c 0 54%,#473b2d 64%)}#way .pane{overflow:visible}
+/* the big picture is placed by the same sums as the shop's own (see store/index.html) */
+#waypic{position:absolute;left:50%;top:50%;width:auto;max-width:none;height:126.27vh;height:126.27cqh;transform:translate(-50%,-50%)}
+#waybox{position:absolute;left:max(50%,calc(456px + 16vh));top:54.4%;height:42.6vh;height:42.6cqh;width:auto;aspect-ratio:3/4;object-fit:cover;transform:translate(-50%,-50%);border-radius:2px;box-shadow:0 2vh 7vh rgba(0,0,0,.6)}
+@media (max-height:480px){#waybox{left:max(50%,calc(min(380px,48vw) + 36px + 16vh))}}
+@media (orientation:portrait){#waypic{height:101.26vh;height:101.26cqh}#waybox{left:50%;top:40.1%;height:20.3vh;height:20.3cqh}}
+#waysmall{position:absolute;max-width:none}
+#way .veil{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%,#26336f,#0d1230 75%)}
+#way:not(.game) .veil,#way:not(.game) #waybox,#way.game .frame{display:none}
+#way .opening{position:absolute;left:0;right:0;bottom:max(5vh,18px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px;opacity:0;transition:opacity .2s}
+#way.full .opening{opacity:1}
+#way .opening p{margin:0;text-align:center;font:400 clamp(16px,2.6vh,21px)/1.3 var(--display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.8)}
+#way .bulbs{display:flex;gap:9px;padding:8px 12px;background:rgba(14,22,54,.82);border-radius:99px}#way .bulbs i{width:9px;height:9px;border-radius:50%;background:#3a4580}
+.shopnote{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:59;width:max-content;max-width:calc(100vw - 24px);margin:0;background:var(--case);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 16px;font-weight:600}
+.shopnote[hidden]{display:none}
+
 /* ---------- getting around the wall ---------- */
 .searchbar #filtbtn{display:none;align-items:center;justify-content:center;gap:6px;flex:none;width:auto;height:auto;border-radius:0;align-self:stretch;margin:0 -10px 0 2px;padding:0 14px;border:0;border-left:3px solid var(--ink);background:var(--yellow);color:#0E1636;font:800 15px var(--font);cursor:pointer}
 #filtbtn svg{width:18px;height:18px;color:inherit}
@@ -932,8 +976,14 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
   .qrow .quick{overflow:visible;width:auto;margin:0;padding:0}.qrow #addopen{flex:none}
 }
 </style>
+<script>/* coming back out of the shop: cover the page with the shopfront from the first moment, and uncover it once the wall is where it was */
+var FROMSHOP=(function(){try{var n=JSON.parse(sessionStorage.getItem("psplus-store")||"null")||{};return Date.now()-(n.left||0)<2e4||history.state&&history.state.shop?n:null;}catch(e){return null;}})();
+if(FROMSHOP&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("fromshop");</script>
 </head>
 <body>
+<div id="way" aria-hidden="true"><div class="frame"><div class="pane"><img id="waysmall" alt="" hidden><img id="waypic" alt="" decoding="sync"></div></div><div class="veil"></div><img id="waybox" alt=""><div class="opening"><p>Opening the shop…</p><div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<script>if(document.documentElement.classList.contains("fromshop")){if(FROMSHOP.open&&/^(box|art)\/[\w%.-]+\.webp$/.test(FROMSHOP.img||"")){document.getElementById("way").classList.add("game");document.getElementById("waybox").src="/"+FROMSHOP.img;}
+else document.getElementById("waypic").src="/store/street/entry"+(matchMedia("(max-aspect-ratio:3/4)").matches?"-tall":"")+".webp?v=1";}</script>
 <!-- nav:start (generated by tools/build_pages.py) --><nav class="sitenav" aria-label="Site"><div class="sitenav-in"><a href="/" aria-current=page>The wall</a><a href="/store/">Walk the shop</a><a href="/lists/coming-to-ps-plus">Predictions</a><a href="/lists/leaving-ps-plus">Leaving soon</a><a href="/lists/new-on-ps-plus">New this month</a><a href="/lists/best-ps-plus-extra-games">Best of Extra</a><a href="/lists/ps-plus-co-op-games">Co-op</a><a href="/lists/ps-plus-premium-game-trials">Game trials</a><a href="/lists/ps-plus-vr-games">VR games</a><a href="/lists/">All lists</a><a href="/about">About</a><a href="/faq">FAQ</a></div></nav><script>(function(){var n=document.currentScript.previousElementSibling.firstElementChild,a=n.querySelector('[aria-current]');if(a&&a.offsetLeft+a.offsetWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;})();</script><!-- nav:end -->
 <div class="wrap">
   <header class="hero">
@@ -962,6 +1012,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
         <button type="button" class="lastall rcptbtn" id="rcptbtn">Print my receipt</button>
       </div>
     </div>
+    <a class="doorway" id="herodoor" href="store/"><img src="store/street/door.webp?v=1" alt="The shop at night: a lit sign over a glass door, with shelves of game boxes inside" width="720" height="976" loading="lazy" decoding="async"><span class="go">Walk the shop</span></a>
     <section class="nudge" id="nudge" hidden aria-labelledby="nudgettl"></section>
     <div class="legend" id="leavealert" hidden></div>
     <section class="shelf" id="shelf" aria-labelledby="shelfttl">
@@ -1231,7 +1282,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
       </div>
       <div class="countrow"><div class="count" id="count" aria-live="polite"></div>
         <button type="button" class="btn qsopen" id="qsopen" title="Go through the unmarked games shown here one at a time">Quick sort</button>
-        <div class="layoutsw" role="group" aria-label="Show games as"><button type="button" data-layout="wall">Cover wall</button><button type="button" data-layout="list">List</button><button type="button" id="walkaisles" title="Walk through the shop in 3D, stocked with the games shown here">Walk the aisles</button></div></div>
+        <div class="layoutsw" role="group" aria-label="Show games as"><button type="button" data-layout="wall">Cover wall</button><button type="button" data-layout="list">List</button><button type="button" id="walkaisles" title="Walk through the shop in 3D, stocked with the games shown here">Walk the shop</button></div></div>
       <div class="active" id="active" role="group" aria-label="Filters that are on" hidden></div>
       <div class="ctx" id="ctx" hidden></div>
       <div class="bulkbar" id="bulkbar" hidden><span id="bulktxt"></span><button type="button" class="btn" id="bulkx"></button></div>
@@ -1255,6 +1306,7 @@ h1.logo{grid-column:1;grid-row:1 / 3;margin:0 0 0 -6px}h1.logo img{width:clamp(2
       </div>
       <section class="libextra" id="libextra" hidden aria-labelledby="libextrattl"></section>
       <p class="sync" id="sync">Your marks are saved in this browser.</p>
+      <p class="shopnote" id="shopnote" role="status" hidden></p>
     </main>
   </div>
 
@@ -1479,6 +1531,8 @@ try{const s=JSON.parse(localStorage.getItem("psplus-sorter")||"null");if(s&&type
     S.view="browse";
     try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
   }}
+/* /?game=astro-bot opens that game's window ("See it on the wall" in the shop comes here) */
+let OPEN_GAME=null;{const q=new URLSearchParams(location.search).get("game");if(q){OPEN_GAME=q.slice(0,140);try{history.replaceState(history.state,"",location.pathname+location.hash);}catch(e){}}}
 let RATE={}; // game id -> 1..5 stars, for played games
 let CUSTOM={}; // games the viewer added: id -> {t,g,pv,h,y,d}
 let NOTES={}; // game id -> the viewer's own note
@@ -1940,6 +1994,7 @@ const mcUrl=g=>"https://www.metacritic.com/search/"+encodeURIComponent(g.t.repla
 const scoreLink=g=>g.m==null?(g.buy?`<a class="mclink" href="${esc(mcUrl(g))}" target="_blank" rel="noopener" title="Look it up on Metacritic">${scoreHTML(g.m)}</a>`:scoreHTML(g.m)):`<a class="mclink" href="${esc(mcUrl(g))}" target="_blank" rel="noopener" title="Metascore ${g.m}: see the reviews on Metacritic" aria-label="Metascore ${g.m}, opens Metacritic">${scoreHTML(g.m)}</a>`;
 const scoreHTML=m=>m==null?'<span class="score n" title="No Metascore">tbd</span>':`<span class="score ${m>=90?"s":m>=75?"g":m>=50?"m":"b"}">${m}</span>`;
 const MK=[["g","mg","▶","Playing","I'm playing this now"],["u","mu","‖","Paused","I've played some of this and mean to come back to it"],["w","mw","★","Want","Add to my want-to-play list"],["p","mp","✓","Played","I have played this"],["b","mb","↩","Bounced","I tried it and bounced off"],["x","mx","✕","Not interested","Hide this game"]];
+const inShop=g=>!g.gone&&!g.own&&!g.buy;   // the shop stocks everything that's in PS Plus now, plus past monthly games
 const TMNAME={h:"main story",x:"main story + extras",c:"completionist"};
 function row(g,i){
   const [t,fb]=timeOf(g);const mk=MARKS[g.id]||"";
@@ -1960,7 +2015,7 @@ function row(g,i){
   const dt=DATES[g.id];
   const tags=`<div class="tags">${[(g.y?String(g.y):""),esc(g.pv),g.g.map(s=>`<span class="gs" style="--h:${HUE[s]??220}">${esc(s)}</span>`).join(", "),(g.s3&&!g.cl?"PS3 version streams too":"")].filter(Boolean).join('<span class="sep"> · </span>')}${ratingChip(g)}`
     +(dt&&dt.s&&(mk==="g"||mk==="p")?`<span class="sep"> · </span>Started ${fmtD(dt.s)}`:"")+(dt&&dt.f&&mk==="p"?`<span class="sep"> · </span>Finished ${fmtD(dt.f)}`:"")+`</div>`
-    +`<div class="links">${g.ser?`<button type="button" class="lnk" data-ser="${esc(g.ser)}" title="Show every ${esc(g.ser)} game together">${esc(g.ser)} series (${serCount[g.ser]})</button>`:""}<button type="button" class="lnk" data-like="${esc(g.id)}" title="Show the games most similar to this one">More like this</button></div>`;
+    +`<div class="links">${g.ser?`<button type="button" class="lnk" data-ser="${esc(g.ser)}" title="Show every ${esc(g.ser)} game together">${esc(g.ser)} series (${serCount[g.ser]})</button>`:""}<button type="button" class="lnk" data-like="${esc(g.id)}" title="Show the games most similar to this one">More like this</button>${inShop(g)?`<a class="lnk" href="store/?game=${encodeURIComponent(g.id)}" data-shop="${esc(g.id)}" title="Go to its shelf in the 3D shop, with the box in your hand">Find it in the shop</a>`:""}</div>`;
   const note=NOTES[g.id];
   const noteHTML=OPEN_NOTE===g.id?`<div class="noteedit"><textarea id="notebox" aria-label="My note on ${esc(g.t)}" placeholder="Why you liked it, why you bounced, where you left off…">${esc(note||"")}</textarea><div><button type="button" class="btn primary" data-notesave="${esc(g.id)}">Save note</button><button type="button" class="btn" data-notecancel="1">Cancel</button>${note?`<button type="button" class="btn" data-notedel="${esc(g.id)}">Delete note</button>`:""}</div></div>`:(note?`<div class="note">${esc(note)}</div>`:"");
   let extra="";
@@ -2404,7 +2459,7 @@ function render(animate){
     else th.removeAttribute("aria-sort");
   });
   try{localStorage.setItem("psplus-sorter",JSON.stringify(S));}catch(e){}
-  activeUI(list.length);if(moved)toResults();
+  activeUI(list.length);placeDoor();if(moved)toResults();
 }
 
 /* ---- saving marks: this browser always, plus the account when signed in ---- */
@@ -3285,12 +3340,127 @@ function flipOpen(caseEl,id){
 // has the store and trailer links, so visitors stay on the site. Ctrl, Cmd or middle click still opens the store page.
 document.addEventListener("click",e=>{const c=e.target.closest("a.card[data-open]");if(!c||c.closest("#wall")||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!BYID.get(c.dataset.open))return;e.preventDefault();openGame(c.dataset.open);});
 document.querySelector(".layoutsw").addEventListener("click",e=>{const b=e.target.closest("[data-layout]");if(!b)return;S.layout=b.dataset.layout;render();});
-// Walk the aisles: the 3D shop (store/) can stock its shelves with what the wall is showing, so leave it the list.
-$("shoptop").addEventListener("click",e=>{try{sessionStorage.setItem("psplus-store",JSON.stringify({ids:LASTLIST.map(g=>g.id),label:$("count").textContent.trim()}));}catch(x){}});
-$("walkaisles").addEventListener("click",()=>{
-  try{sessionStorage.setItem("psplus-store",JSON.stringify({ids:LASTLIST.map(g=>g.id),label:$("count").textContent.trim()}));}catch(e){}
-  location.href="store/?from=wall";
+/* ---- into the shop and back ----
+   The wall and the 3D shop (store/) are separate pages that share one picture: the shopfront exactly as the shop's camera first
+   sees it (store/street/entry.webp, made by tools/store/entry.py). Going in, it grows out of whatever you tapped and the shop
+   opens behind the same picture. Coming back it shrinks into the same place, with the wall as you left it. A game can be carried
+   across either way. They pass each other one note, in this tab only (sessionStorage psplus-store): the games showing here, the
+   game being carried, and on the way back the game to open and what was marked in there. */
+const WAY=$("way"),WAYPIC=$("waypic");
+const SHOPPIC=()=>"store/street/entry"+(matchMedia("(max-aspect-ratio:3/4)").matches?"-tall":"")+".webp?v=1";
+// what each small picture covers, in camera units from the middle of the big one: left, right, bottom, top. The last number is
+// how far down it the doorway looks (its object-position), because the one on the shelf shows a strip of a taller picture.
+const CROPS={herodoor:[-.43,.47,-.66,.56,.5],shopdoor:[-.5,1,-.7,.82,.433],"":[-.115,.115,-.28,.125,.5]};
+const shopNote=()=>{try{const j=JSON.parse(sessionStorage.getItem("psplus-store")||"null");return j&&typeof j==="object"?j:{};}catch(e){return {};}};
+const pinShop=o=>{try{sessionStorage.setItem("psplus-store",JSON.stringify(o));}catch(e){}};
+const inView=r=>r.width>0&&r.bottom>20&&r.top<innerHeight-20&&r.right>0&&r.left<innerWidth;
+/* Fetch the picture and the shop's biggest files as soon as someone looks like going in. */
+function warmShop(){if(warmShop.done)return;warmShop.done=1;const i=new Image();i.src=SHOPPIC();
+  for(const u of ["store/store.js?v=5","store/street/kit.glb?v=1"]){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.append(l);}}
+const SHOPWAYS='a[href="/store/"],a[href="store/"],a[data-shop],a.shopcase,#walkaisles';
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(SHOPWAYS))warmShop();},{passive:true});
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse"||!e.target.closest||!e.target.closest(SHOPWAYS))return;clearTimeout(warmShop.t);warmShop.t=setTimeout(warmShop,140);},{passive:true});
+/* Where the big picture has to be to lie exactly over a small one, or over the thing you tapped (then it starts as just the door). */
+function wayAt(el){
+  const r=(el.querySelector("img")||el).getBoundingClientRect(),k=el.id==="herodoor"?"herodoor":el.classList.contains("shopcase")?"shopdoor":"",c=CROPS[k];
+  const W=WAY.clientWidth,H=WAY.clientHeight,full=H/(2*Math.tan((W<H?39:33)*Math.PI/180)),s=Math.max(r.width/(c[1]-c[0]),r.height/(c[3]-c[2]));
+  const x=r.left+r.width/2-(c[0]+c[1])/2*s,y=r.top+(r.height-(c[3]-c[2])*s)*c[4]+c[3]*s;
+  // until the big picture is in, the nearest small one stands in for it
+  const near=[[$("herodoor"),"herodoor"],[document.querySelector(".shopcase"),"shopdoor"]].map(([d,q])=>[d&&d.querySelector("img"),CROPS[q]]).find(([i])=>i&&i.complete&&i.naturalWidth);
+  return {move:`translate(${x-W/2}px,${y-H/2}px) scale(${s/full})`,clip:`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 4px)`,full,small:near&&near[0],c:near&&near[1]};
+}
+const WAYFULL={clip:"inset(0px 0px 0px 0px round 0px)",move:"translate(0px,0px) scale(1)"};
+/* Play it: from the doorway to the whole screen, or back. */
+function wayPlay(at,out){
+  const sm=$("waysmall"),pane=WAY.querySelector(".pane"),o={duration:out?480:580,easing:out?"cubic-bezier(.5,0,.15,1)":"cubic-bezier(.6,0,.2,1)",fill:"both"};
+  sm.hidden=!at.small;if(at.small){const c=at.c,f=at.full;sm.src=at.small.currentSrc||at.small.src;Object.assign(sm.style,{left:WAY.clientWidth/2+c[0]*f+"px",top:WAY.clientHeight/2-c[3]*f+"px",width:(c[1]-c[0])*f+"px",height:(c[3]-c[2])*f+"px"});}
+  const k=(a,b)=>out?[b,a]:[a,b];
+  const A=WAY.querySelector(".frame").animate(k({clipPath:at.clip},{clipPath:WAYFULL.clip}),o),B=pane.animate(k({transform:at.move},{transform:WAYFULL.move}),o);
+  return Promise.race([Promise.all([A.finished,B.finished]),new Promise(ok=>setTimeout(ok,900))]).catch(()=>{});
+}
+function wayOff(){WAY.classList.remove("on","full","game");document.documentElement.classList.remove("fromshop");if(WAY.popover&&WAY.matches(":popover-open"))WAY.hidePopover();WAY.removeAttribute("popover");
+  WAY.querySelectorAll(".frame,.pane,.veil,#waybox").forEach(e=>e.getAnimations().forEach(a=>a.cancel()));}
+/* The box, flying between its place in a game's window or row and the spot where the shop holds it. */
+function boxFly(tile,back){
+  const F=$("waybox").getBoundingClientRect(),r=tile?tile.getBoundingClientRect():null,o={duration:back?420:460,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"};
+  const at=r&&inView(r)?{transform:`translate(-50%,-50%) translate(${r.left+r.width/2-F.left-F.width/2}px,${r.top+r.height/2-F.top-F.height/2}px) scale(${r.width/F.width},${r.height/F.height})`}:{transform:"translate(-50%,-50%) scale(.9)",opacity:0};
+  const full={transform:"translate(-50%,-50%)",opacity:1},k=(a,b)=>back?[b,a]:[a,b];
+  const A=$("waybox").animate(k(at,full),o),B=WAY.querySelector(".veil").animate(k({opacity:0},{opacity:1}),o);
+  return Promise.race([Promise.all([A.finished,B.finished]),new Promise(ok=>setTimeout(ok,800))]).catch(()=>{});
+}
+// A game's window sits above everything else on the page, so the cover has to be put on top again after it opens.
+const overAll=()=>{if(!$("gamedlg").open||!WAY.showPopover)return;WAY.setAttribute("popover","manual");if(WAY.matches(":popover-open"))WAY.hidePopover();WAY.showPopover();};
+let GOING=null;
+async function enterShop(el){
+  if(GOING)return;const trip=GOING={el};warmShop();
+  const id=el.dataset.shop||"",g=id&&BYID.get(id),href=g?"store/?game="+encodeURIComponent(id):el.id==="walkaisles"||el.dataset.from==="wall"?"store/?from=wall":"store/";
+  const n={ids:LASTLIST.map(x=>x.id),label:$("count").textContent.trim()},src=g&&coverSrc(g);if(src)n.carry=src;pinShop(n);
+  // remember the place, for browsers that load the wall again on the way back. It's held against a box on the wall, because
+  // marking games in the shop can change what's above it.
+  const key=[...document.querySelectorAll("#wall .case,#rows tr.game")].find(x=>x.getBoundingClientRect().top>60),at=key&&key.getBoundingClientRect().top<innerHeight?[key.dataset.open||(key.querySelector("[data-id]")||{dataset:{}}).dataset.id||"",Math.round(key.getBoundingClientRect().top)]:null;
+  try{history.replaceState(Object.assign({},history.state,{shop:{y:scrollY,n:SHOWN,ctx:CTX,at,from:el.id||(el.classList.contains("shopcase")?"shopcase":"")}}),"");}catch(e){}
+  if(!CALM()){
+    if(g){
+      WAY.classList.add("on","game");$("waybox").src=src||"";overAll();
+      await boxFly(document.querySelector($("gamedlg").open?"#dlgrows .tile":`#rows [data-shop="${CSS.escape(id)}"]`)?.closest("tr")?.querySelector(".tile"),false);
+      if($("gamedlg").open)$("gamedlg").close();
+    }else{
+      WAY.classList.add("on");WAYPIC.src=SHOPPIC();const at=wayAt(el);
+      await Promise.race([WAYPIC.decode().catch(()=>{}),new Promise(ok=>setTimeout(ok,160))]);
+      await wayPlay(at,false);WAY.classList.add("full");
+    }
+  }
+  location.href=href;
+  setTimeout(()=>{if(GOING===trip&&document.visibilityState==="visible"){GOING=null;wayOff();}},15000);   // the page never came: give the wall back
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest(SHOPWAYS);if(!el||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();enterShop(el);
 });
+/* Back from the shop. Marks made in there are already in this browser's storage: read them in, save them to the account if
+   there is one, and say what changed. Then open the game you were holding, or shrink the picture back into its doorway. */
+function rereadMarks(){
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};
+  const [c]=cleanSnap({m:read("psplus-marks"),r:read("psplus-rate"),d:read("psplus-dates")}),same=(a,b)=>canon(a)===canon(b);
+  if(same(c.m,MARKS)&&same(c.r,RATE)&&same(c.d,DATES))return false;
+  MARKS=c.m;RATE=c.r;DATES=c.d;renderHero();render(false);queuePush();return true;
+}
+function shopSaid(ids){
+  const g=ids.filter(id=>BYID.get(id)&&MARKS[id]),el=$("shopnote");if(!g.length)return;
+  const W={g:"marked as playing",u:"marked as paused",w:"on your want list",p:"marked as played",b:"marked as bounced off",x:"marked as not interested"};
+  el.textContent=g.length===1?`${BYID.get(g[0]).t} is ${W[MARKS[g[0]]]}.`:`${g.length} games marked in the shop are here on your wall.`;el.hidden=false;clearTimeout(shopSaid.t);shopSaid.t=setTimeout(()=>{el.hidden=true;},5200);
+}
+async function backFromShop(from){
+  GOING=null;const n=shopNote(),open=n.open&&BYID.get(n.open)?n.open:null,marked=Array.isArray(n.marked)?n.marked:[];
+  pinShop({ids:n.ids,label:n.label});if(marked.length){nudgeUI();tallyUse();}try{history.replaceState(Object.assign({},history.state,{shop:undefined}),"");}catch(e){}
+  if(CALM()){wayOff();if(open)openGame(open);shopSaid(marked.filter(id=>id!==open));return;}
+  WAY.classList.add("on");WAY.classList.remove("full");document.documentElement.classList.remove("fromshop");if(!open&&!WAYPIC.getAttribute("src"))WAYPIC.src=SHOPPIC();
+  if(open){
+    const src=coverSrc(BYID.get(open));$("waybox").src=src||"";WAY.classList.add("game");if($("gamedlg").open)$("gamedlg").close();openGame(open);overAll();
+    await boxFly($("dlgrows").querySelector(".tile"),true);
+  }else{
+    WAY.classList.remove("game");const el=from&&from.isConnected?from:document.querySelector(from==="shopcase"?".shopcase":typeof from==="string"&&from?"#"+CSS.escape(from):"#herodoor"),r=el&&el.getBoundingClientRect();
+    const a=[el,document.querySelector(".shopcase"),$("herodoor"),$("walkaisles"),$("shoptop")].find(x=>x&&inView(x.getBoundingClientRect()));
+    if(a)await wayPlay(wayAt(a),true);else await WAY.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"}).finished.then(x=>x.cancel()).catch(()=>{});
+  }
+  wayOff();shopSaid(marked.filter(id=>id!==open));
+}
+// kept in memory by the browser: the page is as it was, with the picture still over it
+window.addEventListener("pageshow",e=>{if(!e.persisted)return;const from=GOING&&GOING.el;rereadMarks();if(from||shopNote().open)backFromShop(from);else wayOff();});
+// marked in another tab (the shop, or the wall again)
+window.addEventListener("storage",e=>{if(["psplus-marks","psplus-rate","psplus-dates"].includes(e.key)&&!OPEN_NOTE){clearTimeout(rereadMarks.t);rereadMarks.t=setTimeout(rereadMarks,80);}});
+/* On small screens the doorway stands on the shelf, at the end of the second row of the first section that has room for it. */
+function placeDoor(){
+  const old=$("wall").querySelector(".shopcase");if(old)old.remove();
+  if(!WALL()||innerWidth>=1100||S.q||LASTLIST.length<12)return;
+  const cols=getComputedStyle($("wall")).gridTemplateColumns.split(" ").length,at=Math.max(2,2*cols-2);let n=0,spot=null;if(cols<2)return;
+  for(const c of $("wall").children){if(c.classList.contains("shelfband")){n=0;continue;}if(++n===at){spot=c;break;}}
+  if(!spot)return;
+  const some=!!ACTIVE.length||S.view!=="browse"||CTX.ser||CTX.like,k=LASTLIST.length;
+  spot.insertAdjacentHTML("afterend",`<a class="shopcase" href="store/${some?"?from=wall":""}"${some?' data-from="wall"':""}><span class="doorway"><img src="store/street/door-wide.webp?v=1" alt="" width="900" height="912" loading="lazy" decoding="async"></span><span class="plank" aria-hidden="true"></span><span class="ct">${some?`Walk these ${k} games`:"Walk the shop"}</span><span class="cm">${some?"The ones showing here, on real shelves":"Every game here, on real shelves"}</span></a>`);
+  const b=$("wall").querySelector(".box");if(b&&cols>2)$("wall").querySelector(".shopcase").style.setProperty("--bh",b.getBoundingClientRect().height+"px");
+}
+{let w=innerWidth;addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(placeDoor.t);placeDoor.t=setTimeout(placeDoor,150);});}
 $("gamex").addEventListener("click",()=>$("gamedlg").close());
 $("ratestars").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b||!RB)return;const n=+b.dataset.n,id=RB.id;
   RATE[id]=n;$("ratestars").querySelectorAll("button").forEach(x=>{x.classList.toggle("on",+x.dataset.n<=n);x.setAttribute("aria-pressed",String(+x.dataset.n===n));});
@@ -3348,7 +3518,16 @@ function foldState(){
     if(first.matches(".lab")&&own===key){if(qb){qb.addEventListener("click",e=>e.stopPropagation());hd.insertBefore(qb,hd.querySelector(".on"));}first.remove();}
   });
 })();
-renderHero();render();
+/* Back from the shop on a browser that loaded the page again: the filters are saved, so put the rows and the place back too. */
+{const back=(()=>{try{return history.state&&history.state.shop;}catch(e){return null;}})();
+  if(back&&back.ctx&&typeof back.ctx==="object"&&(back.ctx.ser||BYID.get(back.ctx.like)))CTX={ser:back.ctx.ser||null,like:back.ctx.like||null};
+  renderHero();render();
+  if(back){const r=history.scrollRestoration;history.scrollRestoration="manual";if(back.n>SHOWN)fillRows(Math.min(back.n,PEND.length));
+    const there=()=>{scrollTo(0,+back.y||0);const [id,top]=Array.isArray(back.at)?back.at:[],b=id&&document.querySelector(`#wall [data-open="${CSS.escape(String(id))}"],#rows [data-id="${CSS.escape(String(id))}"]`),k=b&&(b.closest("tr")||b);if(k)scrollBy(0,k.getBoundingClientRect().top-top);};
+    there();requestAnimationFrame(()=>{there();history.scrollRestoration=r;backFromShop(String(back.from||""));});}
+  else if(FROMSHOP)backFromShop("");
+  else if(OPEN_GAME&&BYID.get(OPEN_GAME))openGame(OPEN_GAME);
+}
 await initAccount();
 
 /* ---- colour theme: Auto follows the device; Light or Dark is remembered ---- */

@@ -1,4 +1,4 @@
 The street and the cars were made for this shop. Borrowed parts, all CC0 1.0:
 Poly Haven (polyhaven.com): Modular Urban Apartments Facade, Modular Fire Escape, Street Lamp 01, Fire Hydrant,
 Metal Trash Can, Modular Street Seating, Utility Box 01.
-ambientCG (ambientcg.com): Road012A and Tiles040 on the ground; Terrazzo001 and Carpet012 inside the shop (store/tex).
+ambientCG (ambientcg.com): Road012A and Tiles040 on the ground; Bricks090 on our own front; Terrazzo001 and Carpet012 inside the shop (store/tex).

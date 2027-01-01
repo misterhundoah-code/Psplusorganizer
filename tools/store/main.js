@@ -3,7 +3,7 @@
 // the ceiling, a counter by the door. Stocked with every game, or with what the wall was showing (the wall
 // leaves their ids in sessionStorage). Pick up a box to read the back or watch its trailer on the nearest TV.
 import * as THREE from "three/webgpu";
-import { pass, uniform, texture, uv, positionWorld, cameraPosition, smoothstep, mix, float, lights, mx_noise_float } from "three/tsl";
+import { pass, uniform, texture, uv, positionWorld, cameraPosition, smoothstep, step, mix, float, vec2, lights, mx_noise_float } from "three/tsl";
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -20,6 +20,15 @@ const plat = (g) => g.sys || (g.p || []).join(", ");
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
 const sget = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
 const rnd = (a, b) => a + Math.random() * (b - a);
+// The note the wall and the shop pass each other in this tab: what the wall was showing, the game being carried
+// across, and on the way back the game to open and what was marked in here.
+const NOTE = "psplus-store";
+const note = () => { try { const j = JSON.parse(sget(NOTE) || "null"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
+const pin = (o) => { try { sessionStorage.setItem(NOTE, JSON.stringify(Object.assign(note(), o))); } catch (e) {} };
+const CARRIED = (new URLSearchParams(location.search).get("game") || "").slice(0, 140);   // /store/?game=… : arrive at that game's shelf, holding it
+// the row of bulbs under "Opening the shop" comes on as things arrive
+const bulbs = [...document.querySelectorAll("#entry .bulbs i")];
+const lit = (f) => bulbs.forEach((b, i) => b.classList.toggle("on", i < Math.round(f * bulbs.length)));
 
 // ---------- sound ----------
 // Recorded effects are Kenney's CC0 packs (impact, RPG, foley, interface and retro sounds), packed into one
@@ -247,9 +256,11 @@ function shelve(games, keepOrder) {
 }
 
 async function start() {
+  const kitFile = fetch("street/kit.glb?v=1").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("the fittings didn't load")))); kitFile.catch(() => {});   // the biggest file, so it sets off first
   const [raw, boxList, artList, VIDS, THUMBS, ADDED, CATL, TRIALS] = await Promise.all([get("../data/games.json"), get("../data/box.json").catch(() => []),
     get("../data/art.json").catch(() => []), get("../data/videos.json").catch(() => ({})), get("thumbs.json").catch(() => null),
     get("../data/added.json").catch(() => ({})), get("../data/catalogue.json").catch(() => ({})), get("../data/trials.json").catch(() => null)]);
+  lit(0.25);
   const GAMES = (Array.isArray(raw) ? raw : raw.games || []).filter((g) => !g.gone && g.t);
   const BYID = new Map(GAMES.map((g) => [g.id, g]));
   const BOX = new Set(Array.isArray(boxList) ? boxList : []), ART = new Set(Array.isArray(artList) ? artList : []);
@@ -261,13 +272,43 @@ async function start() {
   // and the Game trials wall.
   const LAST_MONTH = GAMES.reduce((m, g) => (g.e && g.e > m ? g.e : m), "");
   const HIDE = new Set();
+
+  // ---------- your marks: the same ones as the wall ----------
+  // Read from and written to the wall's own saved lists by the wall's own rules (setMark and stamp in index.html), so a
+  // game marked in here is marked there too, and goes to your account the next time the wall is open.
+  const readMap = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  let MARKS = {}, RATE = {}, DATES = {};
+  const readMarks = () => { MARKS = readMap("psplus-marks"); RATE = readMap("psplus-rate"); DATES = readMap("psplus-dates"); };
+  readMarks();
+  const MK = [["g", "▶", "Playing", "#D9690B"], ["u", "‖", "Paused", "#9A7300"], ["w", "★", "Want", "#1E3A9E"], ["p", "✓", "Played", "#1F8A4C"], ["b", "↩", "Bounced", "#E23D28"], ["x", "✕", "Not interested", "#5b6480"]];
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function stamp(id) {
+    const mk = MARKS[id], t = Object.assign({}, DATES[id]);
+    if (mk === "g") { if (!t.s) t.s = today(); delete t.f; } else if (mk === "p") { if (!t.f) t.f = today(); } else { delete t.f; if (mk !== "b" && mk !== "u") delete t.s; }
+    if (mk !== "b") { delete t.why; delete t.retry; }
+    if (mk !== "g" && mk !== "u") delete t.pg;
+    if (mk !== "g" && mk !== "p" && mk !== "u") delete t.hr;
+    if (t.s || t.f || t.hr || t.pg || (t.why && t.why.length)) DATES[id] = t; else delete DATES[id];
+  }
+  function saveMarks(id) {
+    try { localStorage.setItem("psplus-marks", JSON.stringify(MARKS)); localStorage.setItem("psplus-rate", JSON.stringify(RATE)); localStorage.setItem("psplus-dates", JSON.stringify(DATES)); } catch (e) { return false; }
+    pin({ marked: [...new Set([...(note().marked || []), id])].slice(-60) }); return true;
+  }
+  function setMark(id, k) {
+    readMarks();   // the wall may be open in another tab
+    if (MARKS[id] === k) delete MARKS[id]; else MARKS[id] = k;
+    if (MARKS[id] !== "p") delete RATE[id];
+    stamp(id); saveMarks(id);
+  }
+  function setRating(id, n) { readMarks(); if (MARKS[id] !== "p") return; if (RATE[id] === n) delete RATE[id]; else RATE[id] = n; saveMarks(id); }
   try { (localStorage.getItem("psplus-shop-hide") || "").split(",").filter(Boolean).forEach((k) => HIDE.add(k)); } catch (e) {}
   const LEAVE = {
     s3: (g) => !!g.s3,
     cl: (g) => !!g.cl && !g.s3,
     mo: (g) => !g.cat && !g.cl && !!g.e && g.e < LAST_MONTH,
+    dn: (g) => "pbx".includes(MARKS[g.id] || "-"),   // played, bounced off or not interested
   };
-  const leftOut = (g) => !g.trial && Object.keys(LEAVE).some((k) => HIDE.has(k) && LEAVE[k](g));
+  const leftOut = (g) => !g.trial && g.id !== CARRIED && Object.keys(LEAVE).some((k) => HIDE.has(k) && LEAVE[k](g));
   try { await Promise.all(["96px Bungee", "800 38px Archivo", "44px 'Permanent Marker'", "40px VT323"].map((f) => document.fonts.load(f))); } catch (e) {}
 
   // Graphics quality. "lite" for phones and slower machines, "full" for the rest; "auto" picks one and steps
@@ -284,7 +325,7 @@ async function start() {
   let qName = qPick === "auto" ? (slowDevice ? "lite" : "full") : qPick;
   let Q = QUALITY[qName];
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: location.hash.includes("webgl") });
-  await renderer.init();
+  await renderer.init(); lit(0.45);
   $("engine").textContent = renderer.backend && renderer.backend.isWebGPUBackend ? "Drawn with WebGPU" : "Drawn with WebGL";
   renderer.setPixelRatio(Math.min(devicePixelRatio, Q.dpr));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -480,9 +521,8 @@ async function start() {
     mg.plane(M.trim, halfW * 2, CEIL - gTop, 0, (CEIL + gTop) / 2, zFront, FL);
     // the glass door under the EXIT sign
     mg.plane(M.trim, dW, gTop - 2.2, dX, 2.35, zFront - 0.001, FL);
-    const door = new THREE.Mesh(own(new THREE.PlaneGeometry(dW - 0.1, 2.18)), OUT.glass); door.position.set(dX, 1.09, zFront); group.add(door);
     for (const e of [-1, 1]) mg.box(M.pole, 0.06, 2.2, 0.1, dX + e * (dW / 2 - 0.03), 1.1, zFront - 0.05);
-    mg.box(M.pole, dW, 0.06, 0.1, dX, 2.2, zFront - 0.05); mg.box(M.pole, 0.5, 0.04, 0.05, dX, 1.05, zFront - 0.09);
+    mg.box(M.pole, dW, 0.06, 0.1, dX, 2.2, zFront - 0.05);
     // lettering painted on the glass, the right way round from the street (so mirrored from inside)
     const spanR = spans[1], letW = Math.min(4, spanR[1] - spanR[0] - 3);
     const letTx = own(canvasTex(1024, 300, (x, w, h) => {
@@ -490,14 +530,14 @@ async function start() {
       x.font = `92px Bungee, "Arial Black", sans-serif`; x.fillText("WALL OF PS PLUS", w / 2, 120);
       x.font = `600 46px Archivo, system-ui, sans-serif`; x.fillStyle = "#fff"; x.fillText("Rentals · Recommendations · Open late", w / 2, 210);
     }));
-    const letters = new THREE.Mesh(own(new THREE.PlaneGeometry(letW, letW * 0.29)), own(new THREE.MeshBasicMaterial({ map: letTx, transparent: true, depthWrite: false })));
+    const letters = new THREE.Mesh(own(new THREE.PlaneGeometry(letW, letW * 0.29)), own(new THREE.MeshBasicMaterial({ map: letTx, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
     letters.position.set((spanR[0] + spanR[1]) / 2, 1.95, zFront - 0.015); letters.rotation.y = FL; group.add(letters);
     const neonTx = own(canvasTex(512, 200, (x, w, h) => {
       x.translate(w, 0); x.scale(-1, 1); x.strokeStyle = "#ff3355"; x.lineWidth = 8; x.shadowColor = "#ff3355"; x.shadowBlur = 26;
       x.beginPath(); x.roundRect(20, 20, w - 40, h - 40, 40); x.stroke();
       x.fillStyle = "#ff6b80"; x.font = `110px Bungee, "Arial Black", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("OPEN", w / 2, h / 2 + 6);
     }));
-    const neonMat = own(new THREE.MeshBasicMaterial({ map: neonTx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const neonMat = own(new THREE.MeshBasicMaterial({ map: neonTx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     const neon = new THREE.Mesh(own(new THREE.PlaneGeometry(1.0, 0.39)), neonMat);
     neon.position.set(spanR[1] - 1.3, 1.0, zFront - 0.03); neon.rotation.y = FL; group.add(neon);
 
@@ -514,8 +554,8 @@ async function start() {
     const halo = (x, z, r) => { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(r, r)), OUT.pool); m.position.set(x, 3.95, z); street.add(m); cards.push(m); return m; };
     for (let lx = -36; lx <= 36; lx += 18) { card(mt.lamp, 1, 4.4, lx, zW - 0.4); lamps.push({ head: halo(lx, zW - 0.45, 2.6), x: lx, z: zW - 0.4 }); }
     for (let lx = -45; lx <= 45; lx += 18) halo(lx, zR + 0.3, 3.4);
-    card(mt.hydrant, 0.5, 0.85, -7.5, zW - 0.5); card(mt.bin, 0.8, 0.95, 1.4, zW - 0.55);
-    group.add(street);
+    card(mt.hydrant, 0.5, 0.85, -0.5, zW - 0.5); card(mt.bin, 0.8, 0.95, 1.4, zW - 0.55);
+    street.position.x = dX + 10.01; group.add(street);   // laid out for the full shop, whose door is at -10.01: keep the lamps clear of ours
     const cars = [0, 1].map((lane) => {
       const c = new THREE.Group(), beam = new THREE.Mesh(own(new THREE.PlaneGeometry(8, 3.4)), OUT.beam); beam.rotation.x = -Math.PI / 2; beam.position.set(6.1, 0.03, 0); c.add(beam);
       const z = lane ? zW + 5.6 : zW + 1.95, dir = lane ? -1 : 1;
@@ -525,14 +565,98 @@ async function start() {
     });
     return { cars, cards, lamps, neon, neonMat, W, zW, zR, zF, street };
   }
+  // ---------- our own front, from the pavement ----------
+  // What you see before you walk in. The wall, the sign and the paving are pictures made in Blender to match the street
+  // (tools/store/street/front.py); the door, and everything through the glass, is the real shop. It is all laid out from
+  // the middle of the door, so a small shop gets the same front with fewer windows and the next building closer.
+  const FRONT = { l: -9.1, shop: -2, bay: 0.9, r: 9.9, h: 6.7, pics: null };
+  function frontMats() {
+    if (FRONT.pics) return FRONT.pics;
+    const waits = [], T = (n) => { let t; waits.push(new Promise((ok) => { t = loader.load(`street/${n}${Q.lite ? "-s" : ""}.webp?v=1`, ok, undefined, ok); })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+    const wetMap = loader.load("street/shop-wet.webp?v=1"); wetMap.colorSpace = THREE.SRGBColorSpace;
+    const at = { z: uniform(0), x: uniform(0) };   // where the glass and the door are
+    const wall = new THREE.MeshBasicMaterial({ map: T("shop"), alphaTest: 0.5, alphaToCoverage: true, fog: false });
+    const sign = new THREE.MeshBasicMaterial({ map: T("shop-sign"), transparent: true, depthWrite: false, fog: false });
+    // the paving is damp: each point looks up at the front it would mirror, and adds a smear of it
+    const apron = new THREE.MeshBasicNodeMaterial({ fog: false, transparent: true, depthWrite: false }), pic = texture(T("shop-apron"), uv());
+    const look = positionWorld.sub(cameraPosition), reach = at.z.sub(positionWorld.z).div(look.z.add(1e-5)).clamp(-90, 90), hx = positionWorld.x.add(look.x.mul(reach)).sub(at.x), hy = look.y.negate().mul(reach);
+    const puddle = smoothstep(-0.35, 0.4, mx_noise_float(positionWorld.xz.mul(0.55))), low = graze().pow(2.2);
+    const shine = texture(wetMap, vec2(hx.sub(FRONT.l).div(FRONT.r - FRONT.l), hy.div(FRONT.h))).rgb.mul(step(0, reach)).mul(smoothstep(FRONT.h - 1.2, FRONT.h, hy).oneMinus());
+    apron.colorNode = pic.rgb.mul(mix(float(0.66), float(0.46), puddle)).add(shine.mul(low).mul(mix(float(0.3), float(1.05), puddle)));
+    apron.opacityNode = pic.a.mul(float(1).sub(graze().pow(3).mul(0.3).mul(step(reach, 0))));
+    // the glass from outside: the street opposite, mirrored exactly, more of it the more sideways you look
+    const glassOut = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const over = at.z.add(ROAD.wall).sub(positionWorld.z).div(look.z.negate().add(1e-5)).clamp(0, 90), sx = positionWorld.x.add(look.x.mul(over)), sy = positionWorld.y.add(look.y.mul(over));
+    const side = look.normalize().z.abs().oneMinus();
+    glassOut.colorNode = texture(streetMats().front.map, vec2(sx.sub(at.x).sub(10.01).div(-ROAD.len).add(1.5), sy.div(18))).rgb.mul(step(0, sy)).mul(mix(float(0.13), float(0.75), side.pow(2)));
+    const flat = (c) => new THREE.MeshBasicMaterial({ color: c, vertexColors: true, fog: false });
+    FRONT.pics = { at, wall, sign, apron, glassOut, mull: flat("#1a2f86"), rail: flat("#1c338f"), lip: flat("#101d58"), sill: flat("#4a463e"), pull: flat("#b9a06a"), ready: Promise.all(waits) };
+    return FRONT.pics;
+  }
+  function ourFront(group, own, halfW, zFront) {
+    const f = frontMats(), dX = -halfW + 2, W = FRONT.r - FRONT.l, out = new THREE.Group(); f.at.x.value = dX; f.at.z.value = zFront; group.add(out);
+    // the wall: next door and the doorway once, then windows for as long as the shop is, then next door again, mirrored
+    const pos = [], uvs = [], idx = [], quad = (x0, x1, u0, u1) => { const n = pos.length / 3; pos.push(x0, 0, 0, x1, 0, 0, x1, FRONT.h, 0, x0, FRONT.h, 0); uvs.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    const U = (x) => (x - FRONT.l) / W, end = halfW - dX;
+    quad(FRONT.l, FRONT.bay, 0, U(FRONT.bay));
+    for (let x = FRONT.bay, L = FRONT.r - FRONT.bay; x < end - 0.3; x += L) { const x1 = Math.min(end - 0.3, x + L); quad(x, x1, U(FRONT.bay), U(FRONT.bay + x1 - x)); }
+    quad(end - 0.3, end, U(FRONT.shop + 0.27), U(FRONT.shop)); quad(end, end + FRONT.shop - FRONT.l, U(FRONT.shop), 0);
+    const g = own(new THREE.BufferGeometry()); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
+    const wall = new THREE.Mesh(g, f.wall); wall.position.set(dX, -0.02, zFront + 0.03); out.add(wall);
+    const sign = new THREE.Mesh(own(new THREE.PlaneGeometry(4.4, 2)), f.sign); sign.position.set(dX + 0.1, 3.48, zFront + 0.42); sign.renderOrder = 3; out.add(sign);
+    const apron = new THREE.Mesh(own(new THREE.PlaneGeometry(18, 4.6)), f.apron); apron.rotation.x = -Math.PI / 2; apron.position.set(dX, -0.016, zFront + 2.3); apron.renderOrder = -2; out.add(apron);
+    // window bars and glass, as they look from the dark side
+    const mg = new Merger(), gl = new THREE.Group(); out.add(gl);
+    for (const [a, b] of [[-halfW, dX - 0.6], [dX + 0.6, halfW]]) {
+      const w = b - a - 0.6, n = Math.max(1, Math.round(w / 2.4)), cx = (a + b) / 2;
+      for (let i = 1; i < n; i++) mg.plane(f.mull, 0.07, 2, a + 0.3 + (i * w) / n, 1.5, zFront + 0.006);
+      for (const y of [0.53, 2.47]) mg.plane(f.mull, w, 0.07, cx, y, zFront + 0.006);
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, 2)), f.glassOut); m.position.set(cx, 1.5, zFront + 0.012); m.renderOrder = 2; gl.add(m);
+    }
+    mg.box(f.sill, 1.2, 0.07, 0.2, dX, -0.018, zFront + 0.02);   // the step under the door
+    // gold words along the fascia, as many as fit
+    for (const [word, x, wd] of [["NEW ARRIVALS", 3.5, 2.3], ["CLASSICS", 5.95, 1.5], ["GAME TRIALS", 8.25, 2.1], ["TOP RATED", 11, 1.75], ["MONTHLY GAMES", 14, 2.5], ["TRAILERS", 17.1, 1.5]]) {
+      if (x + wd / 2 > end - 0.5) break;
+      const tx = own(canvasTex(1024, 128, (c, w, h) => {
+        c.textAlign = "center"; c.textBaseline = "middle"; let fs = 104; do { c.font = `${fs}px Bungee, sans-serif`; fs -= 4; } while (c.measureText(word).width > w - 30);
+        c.fillStyle = "rgba(4,8,30,.75)"; c.fillText(word, w / 2 + 3, h / 2 + 11); const g = c.createLinearGradient(0, 16, 0, h - 16); g.addColorStop(0, "#ffe08a"); g.addColorStop(0.45, "#f3b92c"); g.addColorStop(1, "#a8741a"); c.fillStyle = g; c.fillText(word, w / 2, h / 2 + 4);
+      }));
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(wd, wd / 8)), own(new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }))); m.position.set(dX + x, 2.81, zFront + 0.05); m.renderOrder = 1; out.add(m);
+    }
+    mg.build(out); out.children.forEach((c) => c.isMesh && own(c.geometry));
+    // the door: hung on its left side, and it swings both ways
+    const leaf = new THREE.Group(), dw = 1.1, dh = 2.16, dm = new Merger(); leaf.position.set(dX - dw / 2, 0, zFront - 0.02); out.add(leaf);
+    for (const [x0, x1, y0, y1] of [[0, 0.085, 0.02, dh], [dw - 0.085, dw, 0.02, dh], [0.085, dw - 0.085, dh - 0.1, dh], [0.085, dw - 0.085, 0.02, 0.26]]) {
+      dm.box(M.cap, x1 - x0, y1 - y0, 0.045, (x0 + x1) / 2, (y0 + y1) / 2, 0); dm.plane(f.rail, x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2, 0.0235);
+    }
+    for (const x of [0.085, dw - 0.085]) dm.plane(f.lip, 0.012, dh - 0.36, x, (dh - 0.1 + 0.26) / 2, 0.024);
+    dm.box(M.pole, dw - 0.24, 0.04, 0.035, dw / 2, 1.02, -0.055); dm.box(f.pull, 0.032, 0.46, 0.03, dw - 0.15, 1.12, 0.06);
+    dm.build(leaf); leaf.children.forEach((c) => own(c.geometry));
+    const gp = own(new THREE.PlaneGeometry(dw - 0.17, dh - 0.36)), gy = (dh - 0.1 + 0.26) / 2;
+    for (const [mat, z, o] of [[OUT.glass, 0, 0], [f.glassOut, 0.004, 2]]) { const m = new THREE.Mesh(gp, mat); m.position.set(dw / 2, gy, z); m.renderOrder = o; leaf.add(m); }
+    // a card hangs in the glass: OPEN to the street, and the way back to the wall from inside
+    const card = (inside) => canvasTex(512, 300, (x, w, h) => {
+      x.fillStyle = "#fbfaf4"; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 26); x.fill(); x.lineWidth = 12; x.strokeStyle = inside ? BLUE : "#d7263d"; x.beginPath(); x.roundRect(20, 20, w - 40, h - 40, 18); x.stroke();
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = inside ? BLUE : "#d7263d";
+      if (inside) { x.font = "56px Bungee, sans-serif"; x.fillText("BACK TO", w / 2, 112); x.fillText("THE WALL", w / 2, 190); }
+      else { x.font = "600 44px Archivo, sans-serif"; x.fillText("Come in, we're", w / 2, 84); x.font = "118px Bungee, sans-serif"; x.fillText("OPEN", w / 2, 184); }
+    });
+    for (const inside of [false, true]) {
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.42, 0.246)), own(new THREE.MeshBasicMaterial({ map: own(card(inside)), color: inside ? "#ffffff" : "#e9e2d2", transparent: true, alphaTest: 0.4, fog: false })));
+      m.position.set(dw / 2, 1.5, inside ? -0.014 : 0.014); if (inside) m.rotation.y = Math.PI; m.renderOrder = 1; leaf.add(m);
+    }
+    const hit = new THREE.Mesh(own(new THREE.BoxGeometry(1.1, 2.3, 0.1))); hit.position.set(dX, 1.15, zFront); hit.visible = false; hit.updateMatrixWorld(); out.add(hit);
+    return { group: out, leaf, hit, x: dX, a: 0, to: 0 };
+  }
+
   // Cars pass now and then.
   function tickStreet(dt, now) {
-    const st = S.street;
-    for (const m of st.cards) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
+    const st = S.street, me = P.x - st.street.position.x;
+    for (const m of st.cards) m.rotation.y = Math.atan2(camera.position.x - st.street.position.x - m.position.x, camera.position.z - m.position.z);
     for (const car of st.cars) {
       if (!car.c.visible) { car.wait -= dt; if (car.wait <= 0) { car.c.visible = true; car.heard = false; carModel(car); car.speed = 7 + Math.random() * 4; car.c.position.x = -car.dir * (car.W / 2 + 6); } continue; }
       car.c.position.x += car.dir * car.speed * dt;
-      const ahead = car.dir * (P.x - car.c.position.x);
+      const ahead = car.dir * (me - car.c.position.x);
       if (!car.heard && ahead > 0 && ahead < 11) { car.heard = true; carBy(P.x, car.c.position.z, car.dir); }
       if (Math.abs(car.c.position.x) > car.W / 2 + 6) { car.c.visible = false; car.wait = 4 + Math.random() * 10; }
     }
@@ -571,11 +695,16 @@ async function start() {
       x.textAlign = "center"; x.textBaseline = "middle"; x.strokeText(text, w / 2, h / 2 + 4); x.fillStyle = "#fff"; x.globalAlpha = 0.55; x.fillText(text, w / 2, h / 2 + 4);
     });
   }
+  function wallNeon(own, title, col, side, halfW, z) {   // the lit name over a wall unit
+    const tw = Math.max(512, title.length * 72 + 80), tx = own(neonTex(title, col, tw, 160));
+    const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.42 * tw / 160, 0.42)), own(new THREE.MeshBasicMaterial({ color: NEON, map: tx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    m.position.set(side * (halfW - 0.02), 2.6, z); m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; return m;
+  }
   const DM = {
     chrome: new THREE.MeshStandardMaterial({ color: "#c9ccd6", roughness: 0.25, metalness: 0.8 }),
     bell: new THREE.MeshStandardMaterial({ color: "#e4c46a", roughness: 0.25, metalness: 0.35, emissive: "#3a2a00", emissiveIntensity: 0.4 }),
   };
-  function decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd) {
+  function decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd, wallStart) {
     const flatOn = (tex, w, h, x, y, z, ry, extra = {}) => {
       const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, ...extra })));
       m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m;
@@ -584,7 +713,7 @@ async function start() {
     const best = GAMES.filter((g) => g.m >= 88 && BOX.has(g.id) && !leftOut(g));
     let pi = 0;
     for (const side of [-1, 1]) {
-      const z1 = zFront - 6.3, z0 = Math.max(zBack + 1, wallEnd[side] + 0.7), n = Math.max(1, Math.min(6, Math.floor((z1 - z0) / 1.5) + 1));
+      const z1 = (side < 0 ? wallStart : zFront - 5.7) - 0.6, z0 = Math.max(zBack + 1, wallEnd[side] + 0.7), n = Math.max(z1 > z0 - 0.1 ? 1 : 0, Math.min(6, Math.floor((z1 - z0) / 1.5) + 1));
       for (let i = 0; i < n; i++) {
         const z = z1 - (n > 1 ? (i * (z1 - z0)) / (n - 1) : 0), pz = POSTERS[pi++ % POSTERS.length], tex = own(posterTex(pz, null));
         fit.put("posterframe", side * halfW, 1.32, z, side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -633,7 +762,7 @@ async function start() {
     gum0: std("#ff4f70", 0.25), gum1: std("#ffc21a", 0.25), gum2: std("#3f98ff", 0.25), gum3: std("#5fd8a4", 0.25), gum4: std("#f4f6fb", 0.25),
   };
   const KIT = await (async () => {
-    const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("street/kit.glb?v=1"), kit = {};
+    const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await kitFile, "street/"), kit = {}; lit(0.65);
     gl.scene.updateMatrixWorld(true);
     // plain unpacked copies, so no two pieces share a buffer that a restock might throw away
     const plain = (a, n) => { const o = new THREE.BufferAttribute(new Float32Array(a.count * n), n); for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) o.setComponent(i, k, a.getComponent(i, k)); return o; };
@@ -680,13 +809,14 @@ async function start() {
     TH.set(id, { sheet: Math.floor(i / per), ox: (c + e) / THUMBS.cols, oy: 1 - (r + 1 - e) / THUMBS.rows, sx: (1 - 2 * e) / THUMBS.cols, sy: (1 - 2 * e) / THUMBS.rows });
   });
   const sheetState = [];   // undefined: not asked for, 1: loading, 2: ready
+  const sheetsIn = (n) => new Promise((ok) => { const look = () => (sheetState.filter((x) => x === 2).length >= Math.min(n, sheetState.filter((x) => x).length) ? ok() : setTimeout(look, 60)); look(); });
   function loadSheets(order) {
     for (const n of order) {
       if (sheetState[n]) continue; sheetState[n] = 1;
       loader.load(`thumbs/${n}.webp?v=${THUMBS.ids.length}`, (t) => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
         sheetMats[n] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.34, vertexColors: true }); sheetState[n] = 2;
-        if (S && S.fronts.has(n)) S.fronts.get(n).material = sheetMats[n];
+        if (S) for (const lot of S.lots) if (lot.fronts.has(n)) lot.fronts.get(n).material = sheetMats[n];
       }, undefined, () => { sheetState[n] = 0; });
     }
   }
@@ -708,8 +838,18 @@ async function start() {
     img.src = url;
     return t;
   }
+  // One game box. Boxes on the shelves are drawn in bulk (see stockShelves), so this is only a stand-in that
+  // knows where the box is; it joins the scene as a real box while you're holding it.
+  function standIn(g, bx, by, bz, s, yaw = s * Math.PI / 2, lean = -0.1) {
+    const b = new THREE.Mesh(caseGeo, caseMats[caseKind(g)]);
+    b.position.set(bx, by, bz); b.rotation.set(0, yaw, 0, "YXZ"); b.rotateX(lean);
+    b.updateMatrix(); b.matrixWorld.copy(b.matrix);
+    b.userData = { g, i: 0, th: TH.get(g.id) || NOTH, home: { p: b.position.clone(), q: b.quaternion.clone() }, loaded: false };
+    return b;
+  }
+  const forget = (b) => { setCover(b, false); const u = b.userData; if (u.full) u.full.dispose(); if (u.backMat) { u.backMat.map && u.backMat.map.dispose(); u.backMat.dispose(); } };
   function build(kind) {
-    if (S) { scene.remove(S.group); S.dispose.forEach((d) => d.dispose()); S.boxes.forEach((b) => { setCover(b, false); const u = b.userData; if (u.full) u.full.dispose(); if (u.backMat) { u.backMat.map && u.backMat.map.dispose(); u.backMat.dispose(); } }); loaded = 0; anim.length = 0; }
+    if (S) { scene.remove(S.group); S.dispose.forEach((d) => d.dispose()); S.boxes.forEach(forget); if (S.mine) S.mine.dispose.forEach((d) => d.dispose()); loaded = 0; anim.length = 0; }
     const games = (kind === "wall" && fromWall ? fromWall.ids.map((id) => BYID.get(id)).filter(Boolean) : GAMES).filter((g) => !leftOut(g));
     const { list, starts } = shelve(games, kind === "wall");
     const G = Math.max(4, Math.ceil(list.length / (PER_FACE * 2))), C = Math.ceil(G / 2);
@@ -720,15 +860,7 @@ async function start() {
     const zBack = -ROWZ - GL / 2 - 2.4, zFront = ROWZ + GL / 2 + 5.5;
     const group = new THREE.Group(), dispose = [], mg = new Merger(), boxes = [], obstacles = [], tvs = [], faces = [], tabs = [], tickets = [], fit = fitter(), alpha = kind !== "wall";
     const own = (o) => { dispose.push(o); return o; };
-    // One game box. Boxes on the shelves are drawn in bulk (see stockShelves), so this is only a stand-in that
-    // knows where the box is; it joins the scene as a real box while you're holding it.
-    const makeBox = (g, bx, by, bz, s, yaw = s * Math.PI / 2, lean = -0.1) => {
-      const b = new THREE.Mesh(caseGeo, caseMats[caseKind(g)]);
-      b.position.set(bx, by, bz); b.rotation.set(0, yaw, 0, "YXZ"); b.rotateX(lean);
-      b.updateMatrix(); b.matrixWorld.copy(b.matrix);
-      b.userData = { g, i: boxes.length, th: TH.get(g.id) || NOTH, home: { p: b.position.clone(), q: b.quaternion.clone() }, loaded: false };
-      boxes.push(b); return b;
-    };
+    const makeBox = (...a) => { const b = standIn(...a); boxes.push(b); return b; };
     // floor, ceiling, walls
     const zTile = ROWZ + GL / 2 + 0.75;   // carpet between the shelves, terrazzo by the door
     carpetTex.repeat.set((halfW * 2) / 1.8, (zTile - zBack) / 1.8); if (carpetN) carpetN.repeat.set((halfW * 2) / 0.9, (zTile - zBack) / 0.9);
@@ -738,7 +870,7 @@ async function start() {
     mg.box(M.pole, halfW * 2, 0.012, 0.05, 0, 0.004, zTile);
     mg.plane(M.ceil, halfW * 2, zFront - zBack, 0, CEIL, (zBack + zFront) / 2, 0, Math.PI / 2);
     mg.plane(M.wall, halfW * 2, CEIL, 0, CEIL / 2, zBack, 0);
-    const street = storefront(group, mg, own, halfW, zFront);
+    const street = storefront(group, mg, own, halfW, zFront), door = ourFront(group, own, halfW, zFront);
     mg.plane(M.wall, zFront - zBack, CEIL, -halfW, CEIL / 2, (zBack + zFront) / 2, Math.PI / 2); mg.plane(M.wall, zFront - zBack, CEIL, halfW, CEIL / 2, (zBack + zFront) / 2, -Math.PI / 2);
     // light panels in the ceiling over every aisle and across the front
     const panels = [];
@@ -814,9 +946,9 @@ async function start() {
     // shelving along both side walls, behind the posters: feature walls like a real shop's new-release wall.
     // Left: new arrivals and last chance. Right: Premium game trials and this month's games. Each unit is as
     // long as its games need (up to 12 columns), and a unit with nothing to show is left out.
-    const wallSecs = [], wallEnd = { [-1]: zBack, [1]: zBack };
+    const marked = mine().length > 0, rated = (kind === "wall" ? games : GAMES.filter((g) => !leftOut(g))).filter((g) => g.m && (g.cat || g.cl)).sort((a, b) => b.m - a.m || a.t.localeCompare(b.t)).slice(0, 24);   // the best-reviewed games
+    const wallSecs = [], wallEnd = { [-1]: zBack, [1]: zBack }; let wallStart = zFront - 5.7;   // what's left of the left wall is for posters
     if (kind !== "wall") {
-      const WD = 0.42;
       const dated = Object.entries((ADDED && ADDED.d) || {}).filter(([id]) => BYID.has(id)).sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0]));
       const leaving = Object.keys((CATL && CATL.leaving) || {}).filter((id) => BYID.has(id));
       // trials of games on the wall use the wall's game; the rest (most of them: games to buy) get a stand-in with
@@ -832,7 +964,6 @@ async function start() {
       };
       for (const side of [-1, 1]) for (const w of walls[side]) w[1] = w[1].filter((g) => !leftOut(g));
       const wallZ0 = zBack + 0.9, wallZ1 = zFront - 7.3;
-      const top = GAMES.filter((g) => g.m && (g.cat || g.cl) && !leftOut(g)).sort((a, b) => b.m - a.m || a.t.localeCompare(b.t)).slice(0, 24);
       for (const side of [-1, 1]) {
         let z = wallZ0;
         for (const [title, games, col] of walls[side]) {
@@ -843,10 +974,13 @@ async function start() {
           wallEnd[side] = z + len; z += len + 0.9;
         }
       }
-      // the corner by the door: the best-reviewed games in the shop
-      if (top.length) wallUnit(-1, zFront - 5.7, 6 * SP + 0.2, 6, "TOP RATED", top, "#ffcf3a");
+      if (marked && rated.length && wallEnd[-1] + 0.6 < zFront - 9.3) { wallUnit(-1, zFront - 9.3, 6 * SP + 0.2, 6, "TOP RATED", rated, "#ffcf3a"); wallStart = zFront - 9.3; }
+    }
+    // the first shelf on the left as you come in is yours: what you're playing, what you've paused, and what you want. It's
+    // stocked separately (stockMine), because that changes as you mark games. Until you mark one, it has the top rated.
+    const myShelf = { z: zFront - 5.7, cols: 6, spare: marked ? [] : rated }; wallUnit(-1, myShelf.z, myShelf.cols * SP + 0.2, myShelf.cols, "", [], ""); myShelf.sec = wallSecs[wallSecs.length - 1];
       function wallUnit(side, z, len, cols, title, games, col) {
-          const zc = z + len / 2, xw = side * (halfW - WD / 2), s = -side;   // boxes face into the shop
+          const WD = 0.42, zc = z + len / 2, xw = side * (halfW - WD / 2), s = -side;   // boxes face into the shop
           gondola(mg, side * (halfW - 0.005), zc, WD, len, [s]);
           // a short list sits at eye level and centred, rather than along the top shelf
           const shown = games.slice(0, cols * ROWS), used = Math.ceil(shown.length / cols), r0 = used >= ROWS ? 0 : Math.min(1, ROWS - used);
@@ -855,13 +989,10 @@ async function start() {
             const along = (c - (cols - 1) / 2) * SP * (s > 0 ? -1 : 1);
             makeBox(g, side * (halfW - WD / 2) + s * 0.03, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, zc + along, s); ticket(side * (halfW - 0.005 - WD), s, SHELF_Y[ROWS - 1 - r], zc + along);
           });
-          const tw = Math.max(512, title.length * 72 + 80), tx = own(neonTex(title, col, tw, 160));
-          const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.42 * tw / 160, 0.42)), own(new THREE.MeshBasicMaterial({ color: NEON, map: tx, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
-          m.position.set(side * (halfW - 0.02), 2.6, zc); m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; group.add(m);
+          if (title) group.add(wallNeon(own, title, col, side, halfW, zc));
           obstacles.push({ x0: side > 0 ? halfW - WD : -halfW, x1: side > 0 ? halfW : -halfW + WD, z0: z, z1: z + len });
           wallSecs.push({ name: title.charAt(0) + title.slice(1).toLowerCase(), n: Math.min(games.length, cols * ROWS), x: side * (halfW - 1.4), z: zc, s });
       }
-    }
     // all the letter tabs as one mesh: a small double-sided flag per tab, its letter picked from the tab sheet
     if (tabs.length) {
       const pos = [], uvs = [], nor = [], T = 0.13, H2 = 0.13;
@@ -916,7 +1047,7 @@ async function start() {
     const doors = [-halfW + 2.4, halfW - 2.4].map((x) => { fit.put("door", x, 0, zBack); return { x, z: zBack + 0.6 }; });
     const doorTx = own(sign("STAFF ROOM", null, 512, 128, "#5a1d24"));
     for (const d of doors) { const m = new THREE.Mesh(own(new THREE.PlaneGeometry(0.9, 0.22)), own(new THREE.MeshBasicMaterial({ map: doorTx }))); m.position.set(d.x, 2.31, zBack + 0.02); group.add(m); }
-    const deco = decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd);
+    const deco = decorate(group, fit, own, obstacles, halfW, zBack, zFront, wallEnd, wallStart);
     const shopTx = own(sign("WALL OF PS PLUS", "Rentals and recommendations"));
     const shop = new THREE.Mesh(own(new THREE.PlaneGeometry(2.84, 0.71)), own(new THREE.MeshBasicMaterial({ map: shopTx }))); shop.position.set(0, 2.56, zBack + 0.03); group.add(shop);
     const outTx = own(sign("EXIT", null, 256, 96, "#1d6b3a"));
@@ -926,7 +1057,8 @@ async function start() {
     const under = new THREE.Group(); under.scale.y = -1; under.position.y = -0.004; group.add(under);
     // (signs and framed covers reflect too, except on phones, which make do with the lights and the big shapes)
     if (!Q.lite) group.children.slice(0, before).forEach((c) => { if (c.isMesh && c !== floor && !c.isInstancedMesh && !c.material.transparent) { const r = new THREE.Mesh(c.geometry, c.material); r.position.copy(c.position); r.rotation.copy(c.rotation); under.add(r); } });
-    const reflect = (from) => group.children.slice(from).forEach((c) => { if (!c.isMesh) return; dispose.push(c.geometry); if (c.material === M.tile) c.renderOrder = -2; else under.add(new THREE.Mesh(c.geometry, c.material)); if (c.material === M.strip) { const r = new THREE.Mesh(c.geometry, OUT.shine); r.scale.z = -1; r.position.z = zFront * 2; group.add(r); } });
+    const shine = [];   // the ceiling lights, mirrored in the window: only there from the inside
+    const reflect = (from) => group.children.slice(from).forEach((c) => { if (!c.isMesh) return; dispose.push(c.geometry); if (c.material === M.tile) c.renderOrder = -2; else under.add(new THREE.Mesh(c.geometry, c.material)); if (c.material === M.strip) { const r = new THREE.Mesh(c.geometry, OUT.shine); r.scale.z = -1; r.position.z = zFront * 2; group.add(r); shine.push(r); } });
     reflect(before);
     // three small coloured lights for the richer settings: warm over the counter, pink and blue off the neon
     const lights = [];
@@ -963,13 +1095,15 @@ async function start() {
     fit.build(group, under, own);
     if (tickets.length) { const t = own(new THREE.InstancedMesh(own(new THREE.PlaneGeometry(0.105, 0.04)), ticketMat, tickets.length)); tickets.forEach((q, i) => t.setMatrixAt(i, q)); group.add(t); }
     floorShade(group, own, obstacles, halfW, zBack, zFront, panels);
-    const { cases, fronts } = stockShelves(group, own, boxes);
-    S = { group, dispose, boxes, cases, fronts, obstacles, tvs, faces, PF, COL, GAP, starts, wallSecs, list, halfW, zBack, zFront, lights, doors, counter: { x: cx, z: cz }, street, deco, own, bellHit };
-    $("secsel").innerHTML = `<option value="">Go to a section…</option>` + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("") +
-      (wallSecs.length ? `<optgroup label="On the walls">${wallSecs.map((w, i) => `<option value="w${i}">${esc(w.name)} (${w.n})</option>`).join("")}</optgroup>` : "");
-    const leaving = HIDE.size ? `, leaving out ${[...HIDE].map((k) => ({ s3: "PS3 streaming", cl: "classics", mo: "past monthly games", tr: "trials" })[k]).filter(Boolean).join(", ")}` : "";
+    const lot = stockShelves(group, own, boxes);
+    S = { group, dispose, boxes, lots: [lot], myShelf, mine: null, kind, obstacles, tvs, faces, PF, COL, GAP, starts, wallSecs, list, halfW, zBack, zFront, lights, doors, counter: { x: cx, z: cz }, street, door, shine, deco, own, bellHit };
+    const wallOpt = (w, i) => `<option value="w${i}"${w === myShelf.sec ? " data-mine" : ""}>${esc(w.name)} (${w.n})</option>`, me = wallSecs.indexOf(myShelf.sec);
+    $("secsel").innerHTML = `<option value="">Go to a section…</option>` + wallOpt(myShelf.sec, me) + starts.map((s, i) => `<option value="${i}">${esc(s.name)} (${s.n})</option>`).join("") +
+      (wallSecs.length > 1 ? `<optgroup label="On the walls">${wallSecs.map((w, i) => (i === me ? "" : wallOpt(w, i))).join("")}</optgroup>` : "");
+    const leaving = HIDE.size ? `, leaving out ${[...HIDE].map((k) => ({ s3: "PS3 streaming", cl: "classics", mo: "past monthly games", tr: "trials", dn: "games you're done with" })[k]).filter(Boolean).join(", ")}` : "";
     $("stocknote").textContent = kind === "wall" ? (fromWall.label ? `Stocked from your wall: ${fromWall.label}${leaving}` : `Stocked from your wall's filters${leaving}`) : `${HIDE.size ? "Games" : "Every game"}, ${list.length} in all${leaving}, shelved by genre from A to Z`;
     document.querySelectorAll("[data-stock]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stock === kind)));
+    stockMine();
     P.x = -halfW + 3.4; P.z = zFront - 1.0; P.yaw = -0.42; P.pitch = -0.06;   // just inside the door, looking across the shop
     camera.position.set(P.x, EYE, P.z);
     if (THUMBS && THUMBS.ids) {   // fetch the sheets nearest the door first
@@ -987,12 +1121,13 @@ async function start() {
     const cases = new THREE.InstancedMesh(own(caseShelf.clone()), caseAll, Math.max(1, boxes.length)), col = new THREE.Color();
     cases.frustumCulled = false; own(cases);
     const bySheet = new Map();
+    const lot = { cases, fronts: new Map() };
     boxes.forEach((b, i) => {
-      cases.setMatrixAt(i, b.matrix); cases.setColorAt(i, col.set(CASE[caseKind(b.userData.g)]));
+      b.userData.i = i; b.userData.lot = lot; cases.setMatrixAt(i, b.matrix); cases.setColorAt(i, col.set(CASE[caseKind(b.userData.g)]));
       const n = b.userData.th.sheet; if (!bySheet.has(n)) bySheet.set(n, []); bySheet.get(n).push(b);
     });
     group.add(cases);
-    const fronts = new Map(), v = new THREE.Vector3(), nrm = new THREE.Vector3(), src = faceShelf.attributes;
+    const fronts = lot.fronts, v = new THREE.Vector3(), nrm = new THREE.Vector3(), src = faceShelf.attributes;
     for (const [n, bs] of bySheet) {
       const pos = new Float32Array(bs.length * 12), nor = new Float32Array(bs.length * 12), uv = new Float32Array(bs.length * 8), c = new Float32Array(bs.length * 12), idx = [];
       bs.forEach((b, k) => {
@@ -1010,21 +1145,82 @@ async function start() {
       g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setIndex(idx);
       const m = new THREE.Mesh(g, sheetMats[n] || M.blank); m.frustumCulled = false; group.add(m); fronts.set(n, m);
     }
-    return { cases, fronts };
+    return lot;
   }
+  // ---------- your shelf ----------
+  const mine = () => {
+    const by = { g: [], u: [], w: [] };
+    for (const id in MARKS) { const g = BYID.get(id); if (g && by[MARKS[id]]) by[MARKS[id]].push(g); }
+    for (const k in by) by[k].sort((a, b) => (b.m || 0) - (a.m || 0) || a.t.localeCompare(b.t));
+    return [...by.g, ...by.u, ...by.w];
+  };
+  function stockMine() {
+    const at = S.myShelf, n = at.cols * ROWS, all = mine(), yours = all.length > 0 || !at.spare.length, games = (yours ? all : at.spare).slice(0, n);
+    if (S.mine) { S.boxes = S.boxes.filter((b) => !b.userData.mine); S.mine.boxes.forEach(forget); S.group.remove(S.mine.group); S.mine.dispose.forEach((d) => d.dispose()); S.lots.length = 1; }
+    const group = new THREE.Group(), dispose = [], own = (o) => { dispose.push(o); return o; }, boxes = [], zc = at.z + (at.cols * SP + 0.2) / 2;
+    // a short list sits at eye level and centred; an empty one says what the shelf is for
+    const used = Math.ceil(games.length / at.cols), r0 = used >= ROWS ? 0 : Math.min(1, ROWS - used);
+    games.forEach((g, j) => {
+      const r = r0 + Math.floor(j / at.cols), inRow = Math.min(at.cols, games.length - Math.floor(j / at.cols) * at.cols), c = (j % at.cols) + (at.cols - inRow) / 2;
+      const b = standIn(g, -S.halfW + 0.21 + 0.03, SHELF_Y[ROWS - 1 - r] + BH / 2 + 0.012, zc - (c - (at.cols - 1) / 2) * SP, 1); b.userData.mine = true; boxes.push(b);
+    });
+    if (games.length) { const lot = stockShelves(group, own, boxes); S.lots.push(lot); }
+    else {
+      const tx = own(canvasTex(1024, 420, (x, w, h) => {
+        x.fillStyle = "#fbfaf4"; x.beginPath(); x.roundRect(8, 8, w - 16, h - 16, 30); x.fill(); x.fillStyle = "#1F8A4C"; x.fillRect(8, 60, w - 16, 12);
+        x.fillStyle = INK; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = "62px Bungee, sans-serif"; x.fillText("NOTHING HERE YET", w / 2, 168);
+        x.font = "600 41px Archivo, sans-serif"; x.fillStyle = "#3a4163"; x.fillText("Mark a game Want or Playing, in here or on", w / 2, 250); x.fillText("the wall, and it'll be waiting on this shelf.", w / 2, 306);
+      }));
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(1.02, 0.418)), own(new THREE.MeshStandardMaterial({ map: tx, roughness: 0.8, transparent: true }))); m.position.set(-S.halfW + 0.26, SHELF_Y[2] + 0.225, zc); m.rotation.y = Math.PI / 2; group.add(m);
+    }
+    group.add(yours ? wallNeon(own, "YOUR SHELF", "#58e08f", -1, S.halfW, zc) : wallNeon(own, "TOP RATED", "#ffcf3a", -1, S.halfW, zc));
+    S.group.add(group); S.mine = { group, dispose, boxes, stale: false, n: all.length }; S.boxes = S.boxes.concat(boxes); at.sec.n = games.length; at.sec.name = yours ? "Your shelf" : "Top rated";
+    const o = document.querySelector("#secsel option[data-mine]"); if (o) o.textContent = `${at.sec.name} (${yours ? all.length : games.length})`;
+    drawTags();
+  }
+
+  // ---------- mark tags: the same corner labels the wall puts on its covers ----------
+  const TAGW = 0.088, TAGH = 0.074, tagTex = canvasTex(768, 128, (x, w, h) => {
+    MK.forEach(([, icon, , col], i) => {
+      x.fillStyle = col; x.fillRect(i * 128, 0, 128, h); x.strokeStyle = "#fff"; x.lineWidth = 9; x.strokeRect(i * 128 + 4.5, 4.5, 119, h - 9);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 82px Archivo, 'Segoe UI Symbol', 'Apple Symbols', sans-serif"; x.fillText(icon, i * 128 + 64, h / 2 + 5);
+    });
+  });
+  const tagMat = new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const tagGeo = MK.map((_, i) => { const g = new THREE.PlaneGeometry(TAGW, TAGH), t = g.attributes.uv; for (let v = 0; v < 4; v++) t.setX(v, (i + t.getX(v)) / MK.length); g.translate(-FACE_W / 2 + TAGW / 2 - 0.006, FACE_H / 2 - TAGH / 2 - 0.012, FACE_Z + 0.004); return g; });
+  const kindOf = (g) => MK.findIndex(([k]) => k === MARKS[g.id]);
+  function drawTags() {   // every marked box still on a shelf, in one go
+    if (S.tags) { S.group.remove(S.tags); S.tags.geometry.dispose(); S.tags = null; }
+    const on = S.boxes.filter((b) => !b.userData.up && kindOf(b.userData.g) >= 0); if (!on.length) return;
+    const pos = new Float32Array(on.length * 12), nor = new Float32Array(on.length * 12), uvs = new Float32Array(on.length * 8), idx = [], v = new THREE.Vector3(), n = new THREE.Vector3();
+    on.forEach((b, k) => {
+      const g = tagGeo[kindOf(b.userData.g)]; n.set(0, 0, 1).transformDirection(b.userData.homeM || b.matrix);
+      for (let q = 0; q < 4; q++) { v.fromBufferAttribute(g.attributes.position, q).applyMatrix4(b.userData.homeM || b.matrix).toArray(pos, k * 12 + q * 3); n.toArray(nor, k * 12 + q * 3); uvs[k * 8 + q * 2] = g.attributes.uv.getX(q); uvs[k * 8 + q * 2 + 1] = g.attributes.uv.getY(q); }
+      idx.push(k * 4, k * 4 + 2, k * 4 + 1, k * 4 + 2, k * 4 + 3, k * 4 + 1);
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uvs, 2)); g.setIndex(idx);
+    S.tags = new THREE.Mesh(g, tagMat); S.tags.frustumCulled = false; S.group.add(S.tags);
+  }
+  function tagHeld(b, slap) {   // and the one on the box in your hand
+    const u = b.userData, k = kindOf(u.g); if (u.tag) { b.remove(u.tag); u.tag = null; }
+    if (k < 0) return;
+    u.tag = new THREE.Mesh(tagGeo[k], tagMat); b.add(u.tag); if (slap && !CALM) u.tag.userData.t = 0;
+  }
+
   // Take a box off the shelf (it becomes a real object you can turn over) or put it back into the bulk drawing.
   function lift(b, up) {
     const u = b.userData; if (!!u.up === up) return; u.up = up;
-    S.cases.setMatrixAt(u.i, up ? NOWHERE : b.matrix); S.cases.instanceMatrix.needsUpdate = true;
-    const at = S.fronts.get(u.quad.n).geometry.attributes.position;
+    u.lot.cases.setMatrixAt(u.i, up ? NOWHERE : b.matrix); u.lot.cases.instanceMatrix.needsUpdate = true;
+    const at = u.lot.fronts.get(u.quad.n).geometry.attributes.position;
     if (up) at.array.fill(0, u.quad.k * 12, u.quad.k * 12 + 12); else at.array.set(u.quad.keep, u.quad.k * 12);
     at.needsUpdate = true;
     if (up) {
       if (!u.face) { u.face = new THREE.Mesh(faceGeo, M.blank); u.face.position.z = FACE_Z; b.add(u.face); u.rear = new THREE.Mesh(faceGeo, M.back); u.rear.position.z = -FACE_Z; u.rear.rotation.y = Math.PI; b.add(u.rear); }
       if (!u.handMat) u.handMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.32 });
-      S.group.add(b);
-    } else { S.group.remove(b); if (u.handMat) { u.handMat.dispose(); u.handMat = null; } }
+      S.group.add(b); tagHeld(b);
+    } else { S.group.remove(b); if (u.tag) { b.remove(u.tag); u.tag = null; } if (u.handMat) { u.handMat.dispose(); u.handMat = null; } }
     if (u.hi) u.hi.visible = !up;
+    if (kindOf(u.g) >= 0) drawTags();
   }
   // A soft dark patch on the floor round everything that stands on it. Drawn once, on one canvas.
   function floorShade(group, own, obstacles, halfW, zBack, zFront, panels) {
@@ -1096,7 +1292,8 @@ async function start() {
   const P = { x: 0, z: 0, yaw: 0, pitch: -0.05, held: null, flipped: false, watch: null };
   const keys = new Set(), stick = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
   function blockedAt(x, z) {
-    if (x < -S.halfW + R || x > S.halfW - R || z < S.zBack + R || z > S.zFront - R) return true;
+    if (z > S.zFront - R) return !(S.door.a < -0.45 && Math.abs(x - S.door.x) < 0.4 && z < S.zFront + 1.2);   // the only way out is the open door
+    if (x < -S.halfW + R || x > S.halfW - R || z < S.zBack + R) return true;
     return S.obstacles.some((o) => x > o.x0 - R && x < o.x1 + R && z > o.z0 - R && z < o.z1 + R);
   }
   // Never leave anyone standing inside something: step to the nearest clear bit of floor.
@@ -1162,7 +1359,8 @@ async function start() {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     if (!P.held) { const bell = ray.intersectObject(S.bellHit, false)[0]; if (bell && bell.distance < 5) { ding(); return; } }
-    const hit = ray.intersectObjects(S.boxes, false)[0];
+    const hit = ray.intersectObjects(S.boxes, false)[0], way = !P.held && ray.intersectObject(S.door.hit, false)[0];
+    if (way && way.distance < 7 && !(hit && hit.distance < way.distance)) { leave(); return; }   // the door, tapped
     if (P.held) { if (hit && hit.object === P.held) flip(); else putBack(); return; }
     if (hit && hit.distance < 4.5) pick(hit.object);
   };
@@ -1183,14 +1381,65 @@ async function start() {
   addEventListener("blur", () => keys.clear());
   const hideHint = () => $("hint").classList.add("gone");
 
+  // ---------- coming in and going out ----------
+  // You start on the pavement, looking at a picture of exactly what the camera sees from there (street/entry.webp, made
+  // by tools/store/entry.py), which covers the loading. Then the picture fades, the door opens and you walk in.
+  const PAVEMENT = 5.5, walk = { on: false, t: 0, path: null };
+  const ramp = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  function setWalk(now) {   // 0: on the pavement. 1: inside, where you start. Below 0: still waiting to set off
+    const t = Math.max(0, Math.min(1, now)), d = S.door.x, f = S.zFront, e = ramp(t) * 0.55 + t * 0.45;
+    if (!walk.path) walk.path = new THREE.CatmullRomCurve3([[d, f + PAVEMENT], [d, f + 2.8], [d + 0.03, f + 0.3], [d + 0.5, f - 0.72], [P.x, P.z]].map(([x, z]) => new THREE.Vector3(x, EYE, z)), false, "centripetal");
+    walk.t = now; walk.path.getPointAt(Math.min(1, e), camera.position);
+    const k = ramp((f + 0.5 - camera.position.z) / (f + 0.5 - P.z)); camera.rotation.set(P.pitch * k, P.yaw * k, 0, "YXZ");
+    const open = camera.position.z < f + 3.6 && camera.position.z > f - 0.8 ? 1 : 0; if (open && !S.door.to) sfx("door", 0.5); S.door.to = open;
+  }
+  function endWalk() { if (!walk.on) return; walk.on = false; setWalk(1); walk.path = null; S.door.to = 0; document.body.classList.remove("arriving"); arrived(); }
+  for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { if (walk.on && walk.t > 0.02) endWalk(); }, true);   // a tap or a key skips it
+  const arrived = () => dispatchEvent(new Event("shop:in"));
+  function tickDoor(dt) {
+    const d = S.door;
+    if (!walk.on && !leaving) {   // it opens for you when you walk up to it, and that's the way out
+      const near = !P.watch && Math.hypot(P.x - d.x, P.z - S.zFront) < (d.to ? 1.5 : 1.15);
+      if (near && !d.to) { d.to = -1; sfx("door", 0.5, d.x, S.zFront); say("Step outside to go back to the wall", 2600); } else if (!near && d.to) d.to = 0;
+      if (P.z > S.zFront + 0.3) leave();
+    }
+    d.a += (d.to - d.a) * (CALM ? 1 : 1 - Math.exp(-dt * 4.2)); d.leaf.rotation.y = d.a * 1.72;
+  }
+  // Back to the wall: to the same place on it if that's where you came from, otherwise to the top.
+  let leaving = false, hold = 0;
+  const cameFromWall = () => { try { const u = new URL(document.referrer); return history.length > 1 && u.origin === location.origin && /^\/(index\.html)?$/.test(u.pathname); } catch (e) { return false; } };
+  function leave(g) {   // g: a game to open when you get there, carried back in your hand
+    if (leaving) return; leaving = true; if (P.watch) leaveTV();
+    pin({ open: g ? g.id : undefined, img: g ? coverURL(g).replace("../", "") : undefined, left: Date.now() });
+    const E = $("entry"); document.documentElement.classList.toggle("withgame", !!g); $("loading").textContent = ""; lit(0);
+    if (g) { $("ecover").src = coverURL(g); $("ecover").hidden = false; } else $("ecover").hidden = true;
+    E.hidden = false; void E.offsetWidth; E.classList.remove("gone"); if (SND.ctx && SND.master) SND.master.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.12);
+    const url = g ? "/?game=" + encodeURIComponent(g.id) : "/";
+    setTimeout(() => { if (cameFromWall()) { history.back(); hold = setTimeout(() => location.replace(url), 1500); } else location.href = url; }, CALM ? 0 : 340);
+  }
+  addEventListener("pagehide", () => clearTimeout(hold));
+  addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });   // forward again after leaving: start afresh at the door
+  document.querySelectorAll(".tab .back").forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); leave(); }));
+  $("cwall").addEventListener("click", (e) => { const m = P.held; if (!m || m.userData.g.trial || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); leave(m.userData.g); });
+  // Arriving with a game from the wall: stand at its shelf with it already in your hand.
+  function carryIn(id) {
+    const b = S.boxes.find((x) => x.userData.g.id === id && !x.userData.mine); if (!b) return false;
+    const h = b.userData.home.p, n = new THREE.Vector3(0, 0, 1).applyQuaternion(b.userData.home.q); n.y = 0; n.normalize();
+    P.x = h.x + n.x * 1.1; P.z = h.z + n.z * 1.1; unstick(); P.yaw = Math.atan2(n.x, n.z); P.pitch = -0.12;
+    camera.position.set(P.x, EYE, P.z); camera.rotation.set(P.pitch, P.yaw, 0, "YXZ"); camera.updateMatrixWorld(); loadNear();
+    pick(b); const a = anim.find((x) => x.m === b); if (a) { b.position.copy(a.toP); b.quaternion.copy(a.toQ); a.t = 1; } return true;
+  }
+
   // ---------- picking a box up ----------
   const anim = [];
   function animate(m, toP, toQ, dur = 460, done) {
     for (let i = anim.length - 1; i >= 0; i--) if (anim[i].m === m) anim.splice(i, 1);
     anim.push({ m, fromP: m.position.clone(), fromQ: m.quaternion.clone(), toP, toQ, t: 0, dur: CALM ? 1 : dur, done });
   }
-  function heldPose(flipped) {
-    const p = (camera.aspect < 1 ? new THREE.Vector3(0, 0.12, -1.2) : new THREE.Vector3(0, -0.04, -0.72)).applyMatrix4(camera.matrixWorld);
+  function heldPose(flipped) {   // index.html and store/index.html place the cover by these numbers too (#waybox, #ecover)
+    // on a screen that isn't very wide, it moves over to clear the card on the left
+    const w = innerWidth, h = innerHeight, clear = (h <= 480 ? Math.min(380, w * 0.48) : 420) + 36 + h * 0.16, aside = (Math.max(0, clear - w / 2) * 0.935) / h;
+    const p = (camera.aspect < 1 ? new THREE.Vector3(0, 0.19, -1.2) : new THREE.Vector3(aside, -0.04, -0.72)).applyMatrix4(camera.matrixWorld);
     const q = camera.quaternion.clone();
     if (flipped) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
     return { p, q };
@@ -1211,7 +1460,7 @@ async function start() {
     showCard(m.userData.g); tvLabel = ["CH 3", "WATCH ON THE TV?"];
   }
   function flip() { if (!P.held) return; P.flipped = !P.flipped; sfx("flip", 0.6); const { p, q } = heldPose(P.flipped); animate(P.held, p, q, 520); $("flip").textContent = P.flipped ? "Turn to the front" : "Turn it over"; }
-  function goHome(m, dur) { const u = m.userData; animate(m, u.home.p.clone(), u.home.q.clone(), dur, () => { m.updateMatrix(); m.matrixWorld.copy(m.matrix); lift(m, false); if (u.full) { u.full.dispose(); u.full = null; } }); }
+  function goHome(m, dur) { const u = m.userData; animate(m, u.home.p.clone(), u.home.q.clone(), dur, () => { m.updateMatrix(); m.matrixWorld.copy(m.matrix); lift(m, false); if (u.full) { u.full.dispose(); u.full = null; } if (S.mine.stale && !P.held) stockMine(); }); }
   function putBack() { const m = P.held; if (!m) return; P.held = null; sfx(["place1", "place2", "place3"], 0.6); goHome(m); $("card").hidden = true; tvLabel = ["CH 3", "PICK UP A BOX"]; }
   const vidsFor = (g) => (Array.isArray(VIDS[g.id]) ? VIDS[g.id].filter((v) => Array.isArray(v) && /^[\w-]{6,20}$/.test(v[1] || "")) : []);
   function showCard(g) {
@@ -1220,11 +1469,26 @@ async function start() {
     $("cfacts").innerHTML = [g.m ? `<span>Metascore <b>${esc(g.m)}</b></span>` : "", g.h ? `<span>Main story <b>${esc(hrs(g.h))}</b></span>` : ""].join("");
     $("cdesc").textContent = g.d || "";
     if (g.trial) { $("cwall").href = g.store; $("cwall").textContent = "See it on the PlayStation Store"; $("cwall").target = "_blank"; }
-    else { $("cwall").href = "/?q=" + encodeURIComponent(g.t); $("cwall").textContent = "Find it on the wall"; $("cwall").removeAttribute("target"); }
+    else { $("cwall").href = "/?game=" + encodeURIComponent(g.id); $("cwall").textContent = "See it on the wall"; $("cwall").removeAttribute("target"); }
     if (g.trial) $("cdesc").textContent = "A PS Plus Premium game trial: play the full game for a limited time before deciding whether to buy it.";
     $("watch").hidden = !vidsFor(g).length;
-    $("flip").textContent = "Turn it over"; $("card").hidden = false; $("tvbar").hidden = true;
+    markUI(g); $("flip").textContent = "Turn it over"; $("card").hidden = false; $("tvbar").hidden = true;
   }
+  // Marking from in here. Each choice does just what the same button does on the wall, and says where the game went.
+  const SAID = { g: "You're playing this. It's on your shelf by the door.", u: "Paused. It's on your shelf by the door for when you come back to it.", w: "It's waiting on your shelf by the door, and on your want list on the wall.", p: "Played. How was it?", b: "Bounced off. The wall will stop suggesting it.", x: "Not interested. The wall will leave it out." };
+  function markUI(g) {
+    const box = $("cmarks"); box.hidden = !!g.trial; if (g.trial) return;
+    const mk = MARKS[g.id] || "", n = RATE[g.id] || 0;
+    box.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mk)));
+    $("cstars").hidden = mk !== "p"; $("cstars").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", +b.dataset.n <= n); b.setAttribute("aria-pressed", String(+b.dataset.n === n)); });
+    $("csaid").textContent = mk === "p" && n ? `Played, and you gave it ${n} ${n === 1 ? "star" : "stars"}.` : SAID[mk] || "";
+  }
+  $("cmarks").addEventListener("click", (e) => {
+    const b = e.target.closest("button"), m = P.held; if (!b || !m) return; const g = m.userData.g;
+    if (b.dataset.m) { const had = MARKS[g.id]; setMark(g.id, b.dataset.m); if (MARKS[g.id] !== had) sfx(MARKS[g.id] ? "place2" : "flip", 0.5, undefined, undefined, MARKS[g.id] ? 1.5 : 1); tagHeld(m, true); S.mine.stale = true; }
+    else if (b.dataset.n) setRating(g.id, +b.dataset.n);
+    markUI(g); $("leavedone").hidden = !Object.values(MARKS).some((k) => "pbx".includes(k));
+  });
   $("flip").addEventListener("click", flip);
   $("putback").addEventListener("click", putBack);
 
@@ -1315,6 +1579,7 @@ async function start() {
   }
   $("qualsel").value = qPick;
   // "Leave out" checkboxes: rebuild the shop with or without those games
+  $("leavedone").hidden = !HIDE.has("dn") && !Object.values(MARKS).some((k) => "pbx".includes(k));
   document.querySelectorAll("[data-hide]").forEach((c) => {
     c.checked = HIDE.has(c.dataset.hide);
     c.addEventListener("change", () => {
@@ -1331,16 +1596,18 @@ async function start() {
   $("snd").addEventListener("click", () => setSound(!SND.on));
   $("mus").addEventListener("click", () => setMusic(!SND.music)); setMusic(SND.music);
   // the menu box folds down to its title bar, and stays that way next visit
-  const setMin = (on) => { document.body.classList.toggle("tabmin", on); const b = $("tabmin"); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "Show menu" : "Hide menu"; try { localStorage.setItem("psplus-shop-tabmin", on ? "1" : ""); } catch (e) {} };
+  const foldUI = (on) => { document.body.classList.toggle("tabmin", on); const b = $("tabmin"); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "Menu" : "Close menu"; };
+  const setMin = (on) => { foldUI(on); try { localStorage.setItem("psplus-shop-tabmin", on ? "1" : ""); } catch (e) {} };
   $("tabmin").addEventListener("click", () => setMin(!document.body.classList.contains("tabmin")));
-  try { if (localStorage.getItem("psplus-shop-tabmin")) setMin(true); } catch (e) {}
+  let folded = null; try { folded = localStorage.getItem("psplus-shop-tabmin"); } catch (e) {}
+  foldUI(folded === null || !!folded);
   setSound(SND.on);
   $("qualsel").addEventListener("change", (e) => {
     qPick = e.target.value; try { localStorage.setItem("psplus-shop-quality", qPick); } catch (x) {}
     setQuality(qPick === "auto" ? (slowDevice ? "lite" : "full") : qPick);
   });
   $("secsel").addEventListener("change", (e) => { if (e.target.value !== "") { if (P.held) putBack(); goSection(e.target.value[0] === "w" ? e.target.value : +e.target.value); } e.target.value = ""; });
-  if (location.hash.includes("debug")) window.__store = { P, SND, cam: camera, scene, pick, flip, putBack, watchTV, leaveTV, shop: () => S, goSection, hemi, sun, setQuality, renderer, mem: () => ({ loaded, q: qName, tex: renderer.info.memory.textures, draws: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, sheets: sheetState.filter((x) => x === 2).length, boxes: S.boxes.length }) };
+  if (location.hash.includes("debug")) window.__store = { P, SND, cam: camera, scene, pick, flip, putBack, watchTV, leaveTV, leave, setWalk, walk, setMark, stockMine, tickDoor, draw, shop: () => S, goSection, hemi, sun, setQuality, renderer, mem: () => ({ loaded, q: qName, tex: renderer.info.memory.textures, draws: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, sheets: sheetState.filter((x) => x === 2).length, boxes: S.boxes.length }) };
 
   // ---------- frame loop ----------
   build(fromWall && new URLSearchParams(location.search).get("from") === "wall" ? "wall" : "all");
@@ -1349,18 +1616,37 @@ async function start() {
   let last = performance.now(), frame = 0;
   const perf = { t: 0, n: 0 };
   const ease = (t) => 1 - Math.pow(1 - t, 3);
-  renderer.setAnimationLoop((now) => {
+  function draw() { if (glow && Q.glow) glow.render(); else renderer.render(scene, camera); }
+  // First a few frames behind the picture, so the walk starts with everything ready (and so a device that can't keep up
+  // gets a plain fade to the inside instead of a slide show).
+  const withGame = !!CARRIED && carryIn(CARRIED), timed = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  if (CARRIED && !withGame) { document.documentElement.classList.remove("withgame"); addEventListener("shop:in", () => say("That one isn't on the shelves just now", 3200), { once: true }); }
+  if (!withGame && !CALM) { setWalk(0); walk.on = true; } lit(0.8);
+  await Promise.race([Promise.all([frontMats().ready, ...(withGame ? [] : [sheetsIn(6)])]), timed(4000)]); lit(0.93);
+  let pace = 0; for (let i = 0; i < 4; i++) { const t0 = performance.now(); drawStatic(); draw(); await new Promise((ok) => requestAnimationFrame(ok)); if (i > 1) pace = Math.max(pace, performance.now() - t0); }
+  lit(1); if (walk.on && pace > 120 && !location.hash.includes("walk")) { walk.on = false; setWalk(1); walk.path = null; S.door.to = 0; }
+  last = walk.last = performance.now(); if (walk.on) { document.body.classList.add("arriving"); walk.last += 320; }   // set off once the picture has gone, or you see both at once
+  $("entry").classList.add("gone"); setTimeout(() => { if (!leaving) $("entry").hidden = true; }, 400);
+  if (!walk.on) arrived();
+  renderer.setAnimationLoop(tick);
+  if (window.__store) window.__store.film = (now) => { renderer.setAnimationLoop(null); last = walk.last = now; return tick; };   // for making videos, a frame at a time
+  function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
-    if (!P.watch && !P.held) move(dt, 2.6);
+    if (walk.on && !walk.hold) { setWalk(Math.min(1, walk.t + (now - walk.last) / 2900)); walk.last = now; if (walk.t >= 1) endWalk(); }
+    tickDoor(dt); for (const m of S.shine) m.visible = camera.position.z < S.zFront;
+    if (!P.watch && !P.held && !walk.on && !leaving) move(dt, 2.6);
     const k = CALM ? 1 : Math.min(1, dt * (P.watch ? 4 : 14));
     const walking = keys.size || stick.x || stick.y;
     const bob = CALM || !walking ? 0 : Math.sin(now / 130) * 0.018;
-    camera.position.x += (P.x - camera.position.x) * k; camera.position.z += (P.z - camera.position.z) * k;
-    const ty = P.watch ? TVY : EYE + bob;
-    camera.position.y = P.watch || Math.abs(camera.position.y - EYE) > 0.06 ? camera.position.y + (ty - camera.position.y) * k : ty;
-    let dy = P.yaw - camera.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    camera.rotation.set(camera.rotation.x + (P.pitch - camera.rotation.x) * k, camera.rotation.y + dy * k, 0, "YXZ");
+    if (!walk.on) {
+      camera.position.x += (P.x - camera.position.x) * k; camera.position.z += (P.z - camera.position.z) * k;
+      const ty = P.watch ? TVY : EYE + bob;
+      camera.position.y = P.watch || Math.abs(camera.position.y - EYE) > 0.06 ? camera.position.y + (ty - camera.position.y) * k : ty;
+      let dy = P.yaw - camera.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      camera.rotation.set(camera.rotation.x + (P.pitch - camera.rotation.x) * k, camera.rotation.y + dy * k, 0, "YXZ");
+    }
     camera.updateMatrixWorld();
+    const tag = P.held && P.held.userData.tag; if (tag && tag.userData.t < 1) { tag.userData.t = Math.min(1, tag.userData.t + dt * 5.5); tag.scale.setScalar(1 + 0.9 * (1 - tag.userData.t) ** 2); }
     EAR.x = camera.position.x; EAR.z = camera.position.z; EAR.yaw = camera.rotation.y;
     for (let i = anim.length - 1; i >= 0; i--) {
       const a = anim[i]; a.t = Math.min(1, a.t + (dt * 1000) / a.dur); const e = ease(a.t);
@@ -1379,10 +1665,8 @@ async function start() {
     if (document.body.classList.contains("held") !== !!P.held) document.body.classList.toggle("held", !!P.held);
     if (!$("tv").hidden && watchScreen) placeVideo();
     if (frame % 3 === 0 && !CALM) drawStatic();
-    if (glow && Q.glow) glow.render(); else renderer.render(scene, camera);
-  });
-  drawStatic();
-  $("loading").hidden = true;
+    draw();
+  }
 }
 
-start().catch((e) => { $("loading").textContent = "The shop couldn't open its 3D view on this device: " + (e && e.message ? e.message : e); });
+start().catch((e) => { document.documentElement.classList.add("broken"); $("loading").innerHTML = `The shop couldn't open its 3D view on this device: ${esc(e && e.message ? e.message : e)}. <a href="/">Back to the wall</a>`; });
